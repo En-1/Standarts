@@ -1,0 +1,11 @@
+title: ""
+description: ""
+risk_level: "low|medium|high"
+route: "full|lightweight"
+task_spec_path: ""
+adr_path: ""
+plan_path: ""
+self_check_path: ""
+milestone_title: ""
+labels: []
+assignees: []
