@@ -1,8 +1,20 @@
 # Каталог документов
 
+Если вы открыли репозиторий впервые, лучше начать не с этого индекса, а с [README.md](/D:/archi_vibe/README.md) и [docs/01-start-here.md](/D:/archi_vibe/docs/01-start-here.md).
+
+## Быстрый вход
+
+- Для первого знакомства: [README.md](/D:/archi_vibe/README.md)
+- Для нетехнического пользователя: [01-start-here.md](/D:/archi_vibe/docs/01-start-here.md)
+- Для визуального понимания процесса: [02-visual-map.md](/D:/archi_vibe/docs/02-visual-map.md)
+- Для запуска новой задачи: [../templates/task-spec.md](/D:/archi_vibe/templates/task-spec.md)
+- Для работы с GitLab-задачами и этапами: [process/gitlab-issues-milestones.md](/D:/archi_vibe/docs/process/gitlab-issues-milestones.md)
+
 ## Основные документы
 
 - [00-glossary-ru.md](/D:/archi_vibe/docs/00-glossary-ru.md)
+- [01-start-here.md](/D:/archi_vibe/docs/01-start-here.md)
+- [02-visual-map.md](/D:/archi_vibe/docs/02-visual-map.md)
 - [language-policy.md](/D:/archi_vibe/docs/language-policy.md)
 - [README.md](/D:/archi_vibe/README.md)
 - [process/operating-model.md](/D:/archi_vibe/docs/process/operating-model.md)

@@ -1,88 +1,79 @@
-# Система разработки с ИИ-агентами
+# Стандарты управляемой разработки с LLM-агентами
 
-Этот репозиторий фиксирует управляемый процесс разработки и выпуска приложений с упором на ИИ-агентов.
+Этот репозиторий нужен, чтобы команда могла одинаково запускать и вести разработку с помощью LLM-агентов:
+- без хаоса в задачах и документах;
+- без споров о том, кто что делает;
+- без опасных shortcut-ов в выпуске;
+- с понятным порядком действий даже для человека без глубокого технического бэкграунда.
 
-Если в документах встречаются непонятные англоязычные термины, сначала смотрите [глоссарий](/D:/archi_vibe/docs/00-glossary-ru.md).
+Если вы открыли этот репозиторий впервые, начните с [документа «С чего начать»](/D:/archi_vibe/docs/01-start-here.md).
 
-## Цель
+## Для кого этот репозиторий
 
-Построить воспроизводимую систему разработки и выпуска, в которой:
-- бизнес-цели формализуются до начала реализации;
-- ИИ-агенты работают в четких ролях и границах;
-- архитектурные решения фиксируются как артефакты;
-- качество, безопасность и выпуск управляются через явные quality gates;
-- деплой и наблюдаемость закладываются как часть процесса, а не как постфактум.
+- Для руководителя, которому нужно понимать, как устроен процесс и где контрольные точки.
+- Для менеджера или владельца продукта, которому нужно запускать задачи и этапы без глубокого погружения в технику.
+- Для архитектора, разработчика, DevOps и техписа, которым нужны единые правила и шаблоны.
+- Для LLM-агентов, которые должны работать в понятных границах.
 
-## Роли
+## Что здесь можно сделать
 
-- `Руководитель разработки`: определяет приоритеты, утверждает рискованные изменения, отвечает за общую модель работы.
-- `Architect Agent`: формирует архитектурные решения, границы систем, паттерны и стандарты.
-- `Senior Dev Agent`: декомпозирует задачу, реализует изменения, пишет тесты и готовит change set.
-- `Review/QA Agent`: проверяет корректность, безопасность, готовность к выпуску и наблюдаемость.
-- `DevOps Lead`: отвечает за автоматические проверки и выпуск, платформенные ограничения, контроль цепочки поставки, поэтапный выпуск и откат.
-- `Tech Writer`: отвечает за шаблоны артефактов, журнал решений, рабочие инструкции, заметки к выпуску и согласованность документации.
+- понять, как запустить новую задачу или инициативу;
+- понять, кто должен принять решение;
+- посмотреть, как оформлять задачи, этапы, проверки и выпуск;
+- взять шаблон репозитория или шаблон документа;
+- проверить, какие действия агенту разрешены, а какие запрещены.
 
-## Базовый цикл
+## Как устроен процесс
 
-`Идея -> Описание задачи -> Архитектурное решение/проектирование -> План реализации -> Сборка -> Проверка -> Тестирование -> Выпуск -> Наблюдение -> Выводы`
+```mermaid
+flowchart LR
+    A["Идея или запрос"] --> B["Описание задачи"]
+    B --> C["Решение по архитектуре"]
+    C --> D["План реализации"]
+    D --> E["Разработка и проверки"]
+    E --> F["Выпуск"]
+    F --> G["Наблюдение"]
+    G --> H["Выводы и улучшения"]
+```
 
 Простыми словами:
-- появилась идея или задача;
-- мы описали, что именно нужно сделать;
-- зафиксировали важные технические решения;
-- составили план работ;
-- реализовали изменение;
-- проверили качество и безопасность;
-- выпустили в рабочую среду;
-- посмотрели, все ли работает как надо;
-- зафиксировали выводы на будущее.
+- сначала мы договариваемся, что именно нужно сделать;
+- потом фиксируем важные решения;
+- затем делаем работу маленькими и проверяемыми шагами;
+- перед выпуском обязательно проверяем риск;
+- после выпуска смотрим, все ли работает как надо.
 
-Каждый этап должен иметь:
-- входной артефакт;
-- владельца;
-- критерий перехода;
-- явный выходной результат.
+## Самый короткий маршрут для человека
 
-## Структура
+1. Откройте [docs/01-start-here.md](/D:/archi_vibe/docs/01-start-here.md).
+2. Если задача новая, используйте [templates/task-spec.md](/D:/archi_vibe/templates/task-spec.md).
+3. Если задача крупная или рискованная, проверьте [docs/process/risk-classification.md](/D:/archi_vibe/docs/process/risk-classification.md).
+4. Если нужно понять общий порядок работы, откройте [docs/02-visual-map.md](/D:/archi_vibe/docs/02-visual-map.md).
+5. Если нужна структура проектного репозитория, откройте [docs/process/repository-standard.md](/D:/archi_vibe/docs/process/repository-standard.md).
 
-- [docs/00-index.md](/D:/archi_vibe/docs/00-index.md)
-- [docs/process/operating-model.md](/D:/archi_vibe/docs/process/operating-model.md)
-- [docs/process/delivery-lifecycle.md](/D:/archi_vibe/docs/process/delivery-lifecycle.md)
-- [docs/process/governance.md](/D:/archi_vibe/docs/process/governance.md)
-- [docs/process/quality-gates.md](/D:/archi_vibe/docs/process/quality-gates.md)
-- [docs/process/security-baseline.md](/D:/archi_vibe/docs/process/security-baseline.md)
-- [docs/process/spec-kit-adoption.md](/D:/archi_vibe/docs/process/spec-kit-adoption.md)
-- [docs/process/gitlab-repositories-and-deploy.md](/D:/archi_vibe/docs/process/gitlab-repositories-and-deploy.md)
-- [docs/process/gitlab-issues-milestones.md](/D:/archi_vibe/docs/process/gitlab-issues-milestones.md)
-- [docs/process/risk-classification.md](/D:/archi_vibe/docs/process/risk-classification.md)
-- [docs/process/repository-standard.md](/D:/archi_vibe/docs/process/repository-standard.md)
-- [docs/language-policy.md](/D:/archi_vibe/docs/language-policy.md)
-- [docs/roadmap/README.md](/D:/archi_vibe/docs/roadmap/README.md)
-- [docs/roles/agent-roles.md](/D:/archi_vibe/docs/roles/agent-roles.md)
-- [docs/roles/work-management-agent.md](/D:/archi_vibe/docs/roles/work-management-agent.md)
-- [docs/patterns/pattern-catalog.md](/D:/archi_vibe/docs/patterns/pattern-catalog.md)
-- [docs/playbooks/release-flow.md](/D:/archi_vibe/docs/playbooks/release-flow.md)
-- [docs/discussions/2026-04-21-spec-kit-discussion-log.md](/D:/archi_vibe/docs/discussions/2026-04-21-spec-kit-discussion-log.md)
-- [docs/discussions/2026-04-21-gitlab-issues-milestones-discussion-log.md](/D:/archi_vibe/docs/discussions/2026-04-21-gitlab-issues-milestones-discussion-log.md)
-- [docs/memory/engineering-memory.md](/D:/archi_vibe/docs/memory/engineering-memory.md)
-- [ai/self-checks.md](/D:/archi_vibe/ai/self-checks.md)
-- [ai/gitlab-work-items.md](/D:/archi_vibe/ai/gitlab-work-items.md)
-- [examples/repo-product-example/README.md](/D:/archi_vibe/examples/repo-product-example/README.md)
-- [templates/task-spec.md](/D:/archi_vibe/templates/task-spec.md)
-- [templates/adr-template.md](/D:/archi_vibe/templates/adr-template.md)
-- [templates/implementation-plan.md](/D:/archi_vibe/templates/implementation-plan.md)
-- [templates/review-checklist.md](/D:/archi_vibe/templates/review-checklist.md)
-- [templates/release-readiness.md](/D:/archi_vibe/templates/release-readiness.md)
-- [templates/gitlab-ci.template.yml](/D:/archi_vibe/templates/gitlab-ci.template.yml)
-- [templates/gitlab-issue-template.md](/D:/archi_vibe/templates/gitlab-issue-template.md)
-- [templates/gitlab-milestone-template.md](/D:/archi_vibe/templates/gitlab-milestone-template.md)
-- [templates/merge-request-template.md](/D:/archi_vibe/templates/merge-request-template.md)
+## Если вы не технический специалист
 
-## Принципы
+Начните с этих документов:
+- [С чего начать](/D:/archi_vibe/docs/01-start-here.md)
+- [Визуальная карта процесса](/D:/archi_vibe/docs/02-visual-map.md)
+- [Дорожная карта внедрения](/D:/archi_vibe/docs/roadmap/README.md)
+- [Работа с задачами и этапами в GitLab](/D:/archi_vibe/docs/process/gitlab-issues-milestones.md)
 
-- `Сначала описание, потом код`: сначала цель, ограничения и критерии готовности, потом код.
-- `ADR-driven`: ключевые решения оформляются короткими ADR.
-- `Вертикальные срезы`: изменения поставляются малыми сквозными инкрементами.
-- `Агенты с границами`: у каждого агента есть роль, зона ответственности и ограничения.
-- `Правила в исполнимом виде`: обязательные проверки и правила выпуска должны быть автоматизируемыми.
-- `Человек участвует в важных шагах`: человек обязателен на этапах высокого риска.
+## Если вы отвечаете за процесс
+
+Ключевые документы:
+- [Модель работы](/D:/archi_vibe/docs/process/operating-model.md)
+- [Классификация риска](/D:/archi_vibe/docs/process/risk-classification.md)
+- [GitLab и выпуск](/D:/archi_vibe/docs/process/gitlab-repositories-and-deploy.md)
+- [GitLab Issues и Milestones](/D:/archi_vibe/docs/process/gitlab-issues-milestones.md)
+- [Правила для LLM](/D:/archi_vibe/ai/self-checks.md)
+
+## Карта репозитория
+
+- Входная навигация: [docs/00-index.md](/D:/archi_vibe/docs/00-index.md)
+- Правила и процесс: [docs/process](/D:/archi_vibe/docs/process)
+- Роли: [docs/roles](/D:/archi_vibe/docs/roles)
+- Визуальные и обзорные материалы: [docs/01-start-here.md](/D:/archi_vibe/docs/01-start-here.md), [docs/02-visual-map.md](/D:/archi_vibe/docs/02-visual-map.md)
+- Шаблоны: [templates](/D:/archi_vibe/templates)
+- Правила для агентов: [ai](/D:/archi_vibe/ai)
+- Примеры структур репозиториев: [examples](/D:/archi_vibe/examples)
