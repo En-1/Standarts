@@ -71,8 +71,8 @@ flowchart TD
 
 ## Как читать этот репозиторий
 
-- Для первого знакомства: [README.md](/D:/archi_vibe/README.md)
-- Для первого действия: [01-start-here.md](/D:/archi_vibe/docs/01-start-here.md)
-- Для выбора маршрута: [risk-classification.md](/D:/archi_vibe/docs/process/risk-classification.md)
-- Для работы с GitLab: [gitlab-issues-milestones.md](/D:/archi_vibe/docs/process/gitlab-issues-milestones.md)
-- Для репозиториев и выпуска: [gitlab-repositories-and-deploy.md](/D:/archi_vibe/docs/process/gitlab-repositories-and-deploy.md)
+- Для первого знакомства: [README.md](../README.md)
+- Для первого действия: [01-start-here.md](01-start-here.md)
+- Для выбора маршрута: [risk-classification.md](process/risk-classification.md)
+- Для работы с GitLab: [gitlab-issues-milestones.md](process/gitlab-issues-milestones.md)
+- Для репозиториев и выпуска: [gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md)

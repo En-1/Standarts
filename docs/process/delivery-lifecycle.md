@@ -8,30 +8,30 @@
 
 ### 1. Описание задачи
 
-- Используется [task-spec](/D:/archi_vibe/templates/task-spec.md).
+- Используется [task-spec](../../templates/task-spec.md).
 - Должны быть заполнены цель, scope, out of scope, acceptance criteria, риски.
 - Без этого реализация не начинается.
-- Для low-risk изменений допускается облегченный маршрут по [risk-classification.md](/D:/archi_vibe/docs/process/risk-classification.md).
+- Для low-risk изменений допускается облегченный маршрут по [risk-classification.md](risk-classification.md).
 
 ### 2. Проектирование
 
-- Для нетривиальных изменений оформляется [ADR](/D:/archi_vibe/templates/adr-template.md).
+- Для нетривиальных изменений оформляется [ADR](../../templates/adr-template.md).
 - Если ADR не нужен, причина фиксируется в implementation plan.
 
 ### 3. Реализация
 
-- Используется [implementation-plan](/D:/archi_vibe/templates/implementation-plan.md).
+- Используется [implementation-plan](../../templates/implementation-plan.md).
 - Изменение должно быть разбито на малые вертикальные срезы.
 - Для каждого среза должен существовать rollback path.
 
 ### 4. Проверка
 
-- Используется [review-checklist](/D:/archi_vibe/templates/review-checklist.md).
+- Используется [review-checklist](../../templates/review-checklist.md).
 - Проводится проверка корректности, безопасности, тестирования, наблюдаемости и обратной совместимости.
 
 ### 5. Выпуск
 
-- Используется [release-readiness](/D:/archi_vibe/templates/release-readiness.md).
+- Используется [release-readiness](../../templates/release-readiness.md).
 - Выпуск запрещен без явного статуса по миграции, наблюдаемости, откату и ответственному дежурному.
 
 ### 6. Наблюдение

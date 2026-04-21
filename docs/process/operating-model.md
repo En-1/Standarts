@@ -75,4 +75,4 @@
 - Основной путь изменения проходит через ветку, заявку на слияние, автоматические проверки и защищенные окружения GitLab.
 - Выкладку на тестовый стенд фактически выполняет GitLab CI/CD.
 - Выкладку в рабочую среду фактически выполняет GitLab CI/CD, но запускает только ограниченный круг людей через защищенный ручной job.
-- Подробные правила описаны в [gitlab-repositories-and-deploy.md](/D:/archi_vibe/docs/process/gitlab-repositories-and-deploy.md).
+- Подробные правила описаны в [gitlab-repositories-and-deploy.md](gitlab-repositories-and-deploy.md).

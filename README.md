@@ -6,7 +6,7 @@
 - без опасных shortcut-ов в выпуске;
 - с понятным порядком действий даже для человека без глубокого технического бэкграунда.
 
-Если вы открыли этот репозиторий впервые, начните с [документа «С чего начать»](/D:/archi_vibe/docs/01-start-here.md).
+Если вы открыли этот репозиторий впервые, начните с [документа «С чего начать»](docs/01-start-here.md).
 
 ## Для кого этот репозиторий
 
@@ -45,35 +45,38 @@ flowchart LR
 
 ## Самый короткий маршрут для человека
 
-1. Откройте [docs/01-start-here.md](/D:/archi_vibe/docs/01-start-here.md).
-2. Если задача новая, используйте [templates/task-spec.md](/D:/archi_vibe/templates/task-spec.md).
-3. Если задача крупная или рискованная, проверьте [docs/process/risk-classification.md](/D:/archi_vibe/docs/process/risk-classification.md).
-4. Если нужно понять общий порядок работы, откройте [docs/02-visual-map.md](/D:/archi_vibe/docs/02-visual-map.md).
-5. Если нужна структура проектного репозитория, откройте [docs/process/repository-standard.md](/D:/archi_vibe/docs/process/repository-standard.md).
+1. Откройте [docs/01-start-here.md](docs/01-start-here.md).
+2. Если задача новая, используйте [templates/task-spec.md](templates/task-spec.md).
+3. Если задача крупная или рискованная, проверьте [docs/process/risk-classification.md](docs/process/risk-classification.md).
+4. Если нужно понять общий порядок работы, откройте [docs/02-visual-map.md](docs/02-visual-map.md).
+5. Если нужна структура проектного репозитория, откройте [docs/process/repository-standard.md](docs/process/repository-standard.md).
+6. Если нужно инициализировать новый репозиторий, откройте [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md).
 
 ## Если вы не технический специалист
 
 Начните с этих документов:
-- [С чего начать](/D:/archi_vibe/docs/01-start-here.md)
-- [Визуальная карта процесса](/D:/archi_vibe/docs/02-visual-map.md)
-- [Дорожная карта внедрения](/D:/archi_vibe/docs/roadmap/README.md)
-- [Работа с задачами и этапами в GitLab](/D:/archi_vibe/docs/process/gitlab-issues-milestones.md)
+- [С чего начать](docs/01-start-here.md)
+- [Визуальная карта процесса](docs/02-visual-map.md)
+- [Как инициализировать новый репозиторий](docs/03-initialize-new-repo.md)
+- [Дорожная карта внедрения](docs/roadmap/README.md)
+- [Работа с задачами и этапами в GitLab](docs/process/gitlab-issues-milestones.md)
 
 ## Если вы отвечаете за процесс
 
 Ключевые документы:
-- [Модель работы](/D:/archi_vibe/docs/process/operating-model.md)
-- [Классификация риска](/D:/archi_vibe/docs/process/risk-classification.md)
-- [GitLab и выпуск](/D:/archi_vibe/docs/process/gitlab-repositories-and-deploy.md)
-- [GitLab Issues и Milestones](/D:/archi_vibe/docs/process/gitlab-issues-milestones.md)
-- [Правила для LLM](/D:/archi_vibe/ai/self-checks.md)
+- [Модель работы](docs/process/operating-model.md)
+- [Классификация риска](docs/process/risk-classification.md)
+- [GitLab и выпуск](docs/process/gitlab-repositories-and-deploy.md)
+- [GitLab Issues и Milestones](docs/process/gitlab-issues-milestones.md)
+- [Правила для LLM](ai/self-checks.md)
 
 ## Карта репозитория
 
-- Входная навигация: [docs/00-index.md](/D:/archi_vibe/docs/00-index.md)
-- Правила и процесс: [docs/process](/D:/archi_vibe/docs/process)
-- Роли: [docs/roles](/D:/archi_vibe/docs/roles)
-- Визуальные и обзорные материалы: [docs/01-start-here.md](/D:/archi_vibe/docs/01-start-here.md), [docs/02-visual-map.md](/D:/archi_vibe/docs/02-visual-map.md)
-- Шаблоны: [templates](/D:/archi_vibe/templates)
-- Правила для агентов: [ai](/D:/archi_vibe/ai)
-- Примеры структур репозиториев: [examples](/D:/archi_vibe/examples)
+- Входная навигация: [docs/00-index.md](docs/00-index.md)
+- Правила и процесс: [docs/process](docs/process)
+- Роли: [docs/roles](docs/roles)
+- Визуальные и обзорные материалы: [docs/01-start-here.md](docs/01-start-here.md), [docs/02-visual-map.md](docs/02-visual-map.md)
+- Инициализация нового репозитория: [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md)
+- Шаблоны: [templates](templates)
+- Правила для агентов: [ai](ai)
+- Примеры структур репозиториев: [examples](examples)

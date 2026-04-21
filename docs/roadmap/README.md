@@ -31,8 +31,8 @@
 
 ## Состав
 
-- [phases.md](/D:/archi_vibe/docs/roadmap/phases.md)
-- [metrics.md](/D:/archi_vibe/docs/roadmap/metrics.md)
+- [phases.md](phases.md)
+- [metrics.md](metrics.md)
 
 ## Принцип использования
 

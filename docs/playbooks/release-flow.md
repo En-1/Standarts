@@ -29,7 +29,7 @@
 - На рабочую среду выкладку выполняет GitLab CI/CD через защищенный ручной job.
 - На тестовый стенд запуск может быть автоматическим или разрешенным вручную для DevOps и ведущего разработчика.
 - На рабочую среду запуск выполняет только DevOps Lead или дежурный DevOps/SRE из защищенной группы.
-- Подробное распределение ролей описано в [gitlab-repositories-and-deploy.md](/D:/archi_vibe/docs/process/gitlab-repositories-and-deploy.md).
+- Подробное распределение ролей описано в [gitlab-repositories-and-deploy.md](../process/gitlab-repositories-and-deploy.md).
 
 ## Правила отката
 

@@ -32,32 +32,32 @@
 ## Если у вас новая задача
 
 Начните так:
-1. Откройте [templates/task-spec.md](/D:/archi_vibe/templates/task-spec.md).
+1. Откройте [templates/task-spec.md](../templates/task-spec.md).
 2. Коротко опишите цель, ограничения и ожидаемый результат.
-3. Проверьте [docs/process/risk-classification.md](/D:/archi_vibe/docs/process/risk-classification.md), чтобы понять уровень риска.
+3. Проверьте [docs/process/risk-classification.md](process/risk-classification.md), чтобы понять уровень риска.
 4. Если задача средняя или высокая по риску, используйте полный маршрут.
 5. Если задача маленькая и безопасная, используйте облегченный маршрут.
 
 ## Если вам нужно понять общий процесс
 
 Откройте в таком порядке:
-1. [README.md](/D:/archi_vibe/README.md)
-2. [docs/02-visual-map.md](/D:/archi_vibe/docs/02-visual-map.md)
-3. [docs/process/operating-model.md](/D:/archi_vibe/docs/process/operating-model.md)
+1. [README.md](../README.md)
+2. [docs/02-visual-map.md](02-visual-map.md)
+3. [docs/process/operating-model.md](process/operating-model.md)
 
 ## Если вам нужно понять, как ведутся задачи в GitLab
 
 Откройте:
-1. [docs/process/gitlab-issues-milestones.md](/D:/archi_vibe/docs/process/gitlab-issues-milestones.md)
-2. [docs/process/gitlab-repositories-and-deploy.md](/D:/archi_vibe/docs/process/gitlab-repositories-and-deploy.md)
-3. [docs/roadmap/README.md](/D:/archi_vibe/docs/roadmap/README.md)
+1. [docs/process/gitlab-issues-milestones.md](process/gitlab-issues-milestones.md)
+2. [docs/process/gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md)
+3. [docs/roadmap/README.md](roadmap/README.md)
 
 ## Если вы хотите понять, что можно LLM-агенту
 
 Откройте:
-1. [ai/guardrails.md](/D:/archi_vibe/ai/guardrails.md)
-2. [ai/self-checks.md](/D:/archi_vibe/ai/self-checks.md)
-3. [ai/gitlab-work-items.md](/D:/archi_vibe/ai/gitlab-work-items.md)
+1. [ai/guardrails.md](../ai/guardrails.md)
+2. [ai/self-checks.md](../ai/self-checks.md)
+3. [ai/gitlab-work-items.md](../ai/gitlab-work-items.md)
 
 ## Быстрая памятка
 
