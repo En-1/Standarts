@@ -1,53 +1,20 @@
 # Стандарт продуктового репозитория
 
-## Назначение
+Этот каркас нужен, чтобы и человек, и LLM одинаково понимали, где что лежит.
 
-Зафиксировать обязательный каркас продуктового репозитория, чтобы у людей и LLM-агентов был одинаковый порядок чтения, работы и проверки.
-
-## Владелец
-
-`DevOps Lead` совместно с `Tech Writer`
-
-## Статус
-
-Действует
-
-## Область действия
-
-Все продуктовые репозитории, создаваемые по корпоративному стандарту.
-
-## Входы
-
-- тип приложения;
-- шаблон репозитория;
-- требования GitLab;
-- правила для LLM-агентов.
-
-## Выходы
-
-- единая структура каталогов;
-- обязательные документы;
-- профильные надстройки по типам приложений.
-
-## Базовый каркас
+## Базовая структура
 
 ```text
 README.md
 docs/
   00-index.md
-  glossary-ru.md
-  language-policy.md
   project-profile.md
   deployment-profile.md
-  roadmap/
-  decisions/
-  memory/
-  discussions/
   runbooks/
 ai/
-  self-checks.md
   constraints.md
   allowed-tools.md
+  self-checks.md
   output-format.md
   anti-patterns.md
   escalation-rules.md
@@ -57,55 +24,49 @@ templates/
 CODEOWNERS
 ```
 
-## Профильные надстройки
+## Для web + backend проекта
 
-### Web
-
-```text
-apps/web/
-packages/ui/
-tests/e2e/
-public/
-docs/web-profile.md
-```
-
-### Mobile
+Рекомендуемая структура:
 
 ```text
-apps/mobile/
-android/
-ios/
-fastlane/
-release-notes/
-docs/mobile-profile.md
+apps/
+  web/
+services/
+  api/
+packages/
+  ui/
+  shared/
+tests/
+  e2e/
+  integration/
+docs/
 ```
 
-### Backend
+## Для backend-only проекта
 
 ```text
 services/
+  api/
 domain/
-api/
 contracts/
 migrations/
-docs/backend-profile.md
+tests/
+docs/
 ```
 
-### Integration
+## Что должно быть обязательно
 
-```text
-integrations/
-connectors/
-schemas/
-sandbox/
-fixtures/
-replay/
-docs/integration-profile.md
-```
+- `README.md`
+- `docs/project-profile.md`
+- `docs/deployment-profile.md`
+- `ai/*`
+- `templates/*`
+- `.gitlab-ci.yml`
+- `CODEOWNERS`
 
-## Правила
+## Что не стоит делать
 
-- Новый репозиторий создается только по шаблону.
-- `project-profile.md` определяет, какие профильные каталоги обязательны.
-- Профиль приложения расширяет общий стандарт, но не отменяет его.
-- Любое отклонение от каркаса должно быть зафиксировано отдельным решением.
+- смешивать документы процесса и случайные заметки в корне;
+- держать правила для ИИ только в чате;
+- хранить токены и пароли в репозитории;
+- делать такую структуру, которую нельзя объяснить новому человеку за 5 минут.

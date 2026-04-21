@@ -1,68 +1,47 @@
 # С чего начать
 
-## Назначение
+Этот документ помогает быстро выбрать следующий шаг без лишнего чтения.
 
-Помочь человеку без глубокого технического бэкграунда быстро понять, как пользоваться этим репозиторием и с какого документа начинать работу.
+## Если вы запускаете новый проект
 
-## Владелец
-
-`Tech Writer`
-
-## Статус
-
-Действует
-
-## Область действия
-
-Первое знакомство с репозиторием стандартов.
-
-## Входы
-
-- новая идея;
-- новая задача;
-- вопрос о порядке работы;
-- необходимость понять роли и контроль.
-
-## Выходы
-
-- понятный следующий шаг;
-- правильный стартовый документ;
-- понимание, кто за что отвечает.
+1. Откройте [03-initialize-new-repo.md](03-initialize-new-repo.md).
+2. Возьмите [templates/llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md).
+3. Дайте его LLM-разработчику.
+4. После результата проверьте структуру репозитория по [process/repository-standard.md](process/repository-standard.md).
 
 ## Если у вас новая задача
 
-Начните так:
-1. Откройте [templates/task-spec.md](../templates/task-spec.md).
-2. Коротко опишите цель, ограничения и ожидаемый результат.
-3. Проверьте [docs/process/risk-classification.md](process/risk-classification.md), чтобы понять уровень риска.
-4. Если задача средняя или высокая по риску, используйте полный маршрут.
-5. Если задача маленькая и безопасная, используйте облегченный маршрут.
+1. Заполните [templates/task-spec.md](../templates/task-spec.md).
+2. Определите риск по [process/risk-classification.md](process/risk-classification.md).
+3. Если риск средний или высокий, заполните еще [templates/implementation-plan.md](../templates/implementation-plan.md).
+4. Перед передачей в работу сверяйтесь с [ai/self-checks.md](../ai/self-checks.md).
 
-## Если вам нужно понять общий процесс
+## Если LLM уже пишет код
 
-Откройте в таком порядке:
-1. [README.md](../README.md)
-2. [docs/02-visual-map.md](02-visual-map.md)
-3. [docs/process/operating-model.md](process/operating-model.md)
+1. Проверьте ограничения в [ai/constraints.md](../ai/constraints.md).
+2. Проверьте разрешенные инструменты в [ai/allowed-tools.md](../ai/allowed-tools.md).
+3. Задайте результат по [ai/output-format.md](../ai/output-format.md).
+4. Держите рядом [04-control-tips.md](04-control-tips.md).
 
-## Если вам нужно понять, как ведутся задачи в GitLab
+## Если нужно понять, как выкладывать
 
-Откройте:
-1. [docs/process/gitlab-issues-milestones.md](process/gitlab-issues-milestones.md)
-2. [docs/process/gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md)
-3. [docs/roadmap/README.md](roadmap/README.md)
+1. Откройте [process/gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md).
+2. Потом откройте [playbooks/release-flow.md](playbooks/release-flow.md).
+3. Перед выкладкой используйте [templates/release-readiness.md](../templates/release-readiness.md).
 
-## Если вы хотите понять, что можно LLM-агенту
+## Если хотите увидеть весь путь сразу
 
-Откройте:
-1. [ai/guardrails.md](../ai/guardrails.md)
-2. [ai/self-checks.md](../ai/self-checks.md)
-3. [ai/gitlab-work-items.md](../ai/gitlab-work-items.md)
+- [02-visual-map.md](02-visual-map.md)
+- [process/delivery-lifecycle.md](process/delivery-lifecycle.md)
 
-## Быстрая памятка
+## Минимальный набор документов для работы
 
-- `Не знаете, с чего начать` -> начните с `task-spec`.
-- `Не знаете, задача опасная или нет` -> откройте классификацию риска.
-- `Нужно завести работу в GitLab` -> откройте правила для issues и milestones.
-- `Нужно понять, кто решает` -> откройте роли.
-- `Нужно понять весь путь` -> откройте визуальную карту.
+- `README.md`
+- `docs/00-index.md`
+- `docs/project-profile.md`
+- `docs/deployment-profile.md`
+- `templates/task-spec.md`
+- `ai/constraints.md`
+- `ai/self-checks.md`
+- `.gitlab-ci.yml`
+- `CODEOWNERS`

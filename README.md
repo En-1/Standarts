@@ -1,82 +1,72 @@
-# Стандарты управляемой разработки с LLM-агентами
+# Практическая инструкция по разработке с ИИ-агентами
 
-Этот репозиторий нужен, чтобы команда могла одинаково запускать и вести разработку с помощью LLM-агентов:
-- без хаоса в задачах и документах;
-- без споров о том, кто что делает;
-- без опасных shortcut-ов в выпуске;
-- с понятным порядком действий даже для человека без глубокого технического бэкграунда.
+Этот репозиторий нужен одному или двум людям, которые делают продукт с помощью LLM-агентов и хотят вести работу управляемо: без хаоса в задачах, без потери контекста и без опасных выпусков.
 
-Если вы открыли этот репозиторий впервые, начните с [документа «С чего начать»](docs/01-start-here.md).
+Основной сценарий, на который ориентирован стандарт:
+- один человек делает `web` или `backend` продукт с ИИ;
+- иногда подключается второй человек для проверки, согласования или выпуска;
+- GitLab используется для репозитория, задач, заявок на слияние и выкладки.
 
-## Для кого этот репозиторий
+## С чего начать
 
-- Для руководителя, которому нужно понимать, как устроен процесс и где контрольные точки.
-- Для менеджера или владельца продукта, которому нужно запускать задачи и этапы без глубокого погружения в технику.
-- Для архитектора, разработчика, DevOps и техписа, которым нужны единые правила и шаблоны.
-- Для LLM-агентов, которые должны работать в понятных границах.
+1. Откройте [docs/01-start-here.md](docs/01-start-here.md).
+2. Если запускаете новый проект, откройте [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md).
+3. Если уже есть задача, используйте [templates/task-spec.md](templates/task-spec.md).
+4. Если хотите понять весь маршрут от идеи до релиза, откройте [docs/02-visual-map.md](docs/02-visual-map.md).
+5. Если нужен контроль над работой ИИ, откройте [docs/04-control-tips.md](docs/04-control-tips.md).
 
-## Что здесь можно сделать
+## Что здесь есть
 
-- понять, как запустить новую задачу или инициативу;
-- понять, кто должен принять решение;
-- посмотреть, как оформлять задачи, этапы, проверки и выпуск;
-- взять шаблон репозитория или шаблон документа;
-- проверить, какие действия агенту разрешены, а какие запрещены.
+- пошаговый процесс: от идеи до релиза;
+- понятная структура продуктового репозитория;
+- шаблоны для LLM;
+- правила работы с GitLab `Issues`, `Milestones`, `Merge Request` и выкладкой;
+- ограничения, самопроверки и правила остановки для ИИ-агента.
 
-## Как устроен процесс
+## Базовый путь работы
 
 ```mermaid
 flowchart LR
-    A["Идея или запрос"] --> B["Описание задачи"]
-    B --> C["Решение по архитектуре"]
-    C --> D["План реализации"]
-    D --> E["Разработка и проверки"]
-    E --> F["Выпуск"]
-    F --> G["Наблюдение"]
-    G --> H["Выводы и улучшения"]
+    A["Идея или проблема"] --> B["Кратко описать задачу"]
+    B --> C["Определить риск"]
+    C --> D["Подготовить план"]
+    D --> E["Сделать изменение с ИИ"]
+    E --> F["Самопроверка и тесты"]
+    F --> G["Merge Request"]
+    G --> H["Выкладка на тест"]
+    H --> I["Выкладка в прод"]
+    I --> J["Проверка после релиза"]
 ```
 
-Простыми словами:
-- сначала мы договариваемся, что именно нужно сделать;
-- потом фиксируем важные решения;
-- затем делаем работу маленькими и проверяемыми шагами;
-- перед выпуском обязательно проверяем риск;
-- после выпуска смотрим, все ли работает как надо.
+## Главные документы
 
-## Самый короткий маршрут для человека
+- [docs/01-start-here.md](docs/01-start-here.md)
+- [docs/process/delivery-lifecycle.md](docs/process/delivery-lifecycle.md)
+- [docs/process/repository-standard.md](docs/process/repository-standard.md)
+- [docs/process/gitlab-repositories-and-deploy.md](docs/process/gitlab-repositories-and-deploy.md)
+- [docs/process/gitlab-issues-milestones.md](docs/process/gitlab-issues-milestones.md)
+- [docs/04-control-tips.md](docs/04-control-tips.md)
 
-1. Откройте [docs/01-start-here.md](docs/01-start-here.md).
-2. Если задача новая, используйте [templates/task-spec.md](templates/task-spec.md).
-3. Если задача крупная или рискованная, проверьте [docs/process/risk-classification.md](docs/process/risk-classification.md).
-4. Если нужно понять общий порядок работы, откройте [docs/02-visual-map.md](docs/02-visual-map.md).
-5. Если нужна структура проектного репозитория, откройте [docs/process/repository-standard.md](docs/process/repository-standard.md).
-6. Если нужно инициализировать новый репозиторий, откройте [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md).
+## Правила для ИИ
 
-## Если вы не технический специалист
+- [ai/constraints.md](ai/constraints.md)
+- [ai/self-checks.md](ai/self-checks.md)
+- [ai/allowed-tools.md](ai/allowed-tools.md)
+- [ai/output-format.md](ai/output-format.md)
+- [ai/anti-patterns.md](ai/anti-patterns.md)
+- [ai/escalation-rules.md](ai/escalation-rules.md)
 
-Начните с этих документов:
-- [С чего начать](docs/01-start-here.md)
-- [Визуальная карта процесса](docs/02-visual-map.md)
-- [Как инициализировать новый репозиторий](docs/03-initialize-new-repo.md)
-- [Дорожная карта внедрения](docs/roadmap/README.md)
-- [Работа с задачами и этапами в GitLab](docs/process/gitlab-issues-milestones.md)
+## Шаблоны
 
-## Если вы отвечаете за процесс
+- [templates/task-spec.md](templates/task-spec.md)
+- [templates/implementation-plan.md](templates/implementation-plan.md)
+- [templates/review-checklist.md](templates/review-checklist.md)
+- [templates/release-readiness.md](templates/release-readiness.md)
+- [templates/llm-repo-init-prompt.md](templates/llm-repo-init-prompt.md)
+- [templates/llm-task-prompt.md](templates/llm-task-prompt.md)
+- [templates/llm-review-prompt.md](templates/llm-review-prompt.md)
 
-Ключевые документы:
-- [Модель работы](docs/process/operating-model.md)
-- [Классификация риска](docs/process/risk-classification.md)
-- [GitLab и выпуск](docs/process/gitlab-repositories-and-deploy.md)
-- [GitLab Issues и Milestones](docs/process/gitlab-issues-milestones.md)
-- [Правила для LLM](ai/self-checks.md)
+## Важное правило
 
-## Карта репозитория
-
-- Входная навигация: [docs/00-index.md](docs/00-index.md)
-- Правила и процесс: [docs/process](docs/process)
-- Роли: [docs/roles](docs/roles)
-- Визуальные и обзорные материалы: [docs/01-start-here.md](docs/01-start-here.md), [docs/02-visual-map.md](docs/02-visual-map.md)
-- Инициализация нового репозитория: [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md)
-- Шаблоны: [templates](templates)
-- Правила для агентов: [ai](ai)
-- Примеры структур репозиториев: [examples](examples)
+Токены, пароли и другие секреты нельзя хранить в файлах репозитория.
+Если LLM должен помочь создать `Issue` или `Milestone`, он готовит текст или запрос, а реальное создание выполняется человеком или защищенным GitLab job.
