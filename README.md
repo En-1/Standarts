@@ -28,6 +28,23 @@ flowchart LR
 | Запускаю новый репозиторий | [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md) |
 | Хочу лучше управлять ИИ | [docs/04-control-tips.md](docs/04-control-tips.md) |
 
+## Быстрая инициализация проекта
+
+Семь шагов, чтобы запустить новый репозиторий и сразу начать работу.
+
+1. **Создать репозиторий в GitLab** и склонировать его локально.
+2. **Инициализировать spec-kit** — CLI для spec-driven разработки:
+   ```bash
+   uvx --from git+https://github.com/github/spec-kit.git specify init .
+   ```
+3. **Добавить `CLAUDE.md`** в корень — краткие правила проекта для ИИ: цели, стек, границы, ссылки на `docs/` и `ai/`.
+4. **Скопировать базовый набор** из этого репозитория-стандарта: `docs/`, `ai/`, `templates/`. Быстрый путь — передать LLM промпт [llm-repo-init-prompt.md](templates/llm-repo-init-prompt.md).
+5. **Положить в корень CI-конфиг и владельцев**: [.gitlab-ci.yml](templates/gitlab-ci.template.yml), [CODEOWNERS](templates/CODEOWNERS.template).
+6. **Заполнить профили**: [project-profile](templates/project-profile-template.md), [deployment-profile](templates/deployment-profile-template.md).
+7. **Вести разработку по GitHub Flow**: из `main` → короткая feature-ветка → Merge Request → merge → деплой. Ветки живут часы или дни, не недели.
+
+Подробности и контрольный список — в [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md).
+
 ## Минимальный маршрут для простой задачи
 
 Пять шагов, укладываются в одну рабочую сессию.
