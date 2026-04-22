@@ -1,47 +1,55 @@
 # С чего начать
 
-Этот документ помогает быстро выбрать следующий шаг без лишнего чтения.
+Единая точка входа. Выберите свой сценарий и идите только по нему — остальные можно прочитать позже.
 
-## Если вы запускаете новый проект
+## Сценарии за 30 секунд
 
-1. Откройте [03-initialize-new-repo.md](03-initialize-new-repo.md).
-2. Возьмите [templates/llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md).
-3. Дайте его LLM-разработчику.
-4. После результата проверьте структуру репозитория по [process/repository-standard.md](process/repository-standard.md).
+| Сценарий | Что открыть дальше |
+|---|---|
+| Веду простую задачу (низкий риск) | «Минимальный маршрут» ниже |
+| Веду важную задачу (средний или высокий риск) | [Полный маршрут](process/delivery-lifecycle.md) |
+| Запускаю новый проект | [Инициализация репозитория](03-initialize-new-repo.md) |
+| Хочу увидеть всё на одной схеме | [Визуальная карта](02-visual-map.md) |
 
-## Если у вас новая задача
+Не уверены в уровне задачи — откройте [Риск и выбор маршрута](process/risk-classification.md). Правило по умолчанию: если сомневаетесь между двумя уровнями, берите более высокий.
 
-1. Заполните [templates/task-spec.md](../templates/task-spec.md).
-2. Определите риск по [process/risk-classification.md](process/risk-classification.md).
-3. Если риск средний или высокий, заполните еще [templates/implementation-plan.md](../templates/implementation-plan.md).
-4. Перед передачей в работу сверяйтесь с [ai/self-checks.md](../ai/self-checks.md).
+## Минимальный маршрут (простая задача)
 
-## Если LLM уже пишет код
+Пять шагов, одна сессия.
 
-1. Проверьте ограничения в [ai/constraints.md](../ai/constraints.md).
-2. Проверьте разрешенные инструменты в [ai/allowed-tools.md](../ai/allowed-tools.md).
-3. Задайте результат по [ai/output-format.md](../ai/output-format.md).
-4. Держите рядом [04-control-tips.md](04-control-tips.md).
+1. **Описать задачу.** Откройте [task-spec](../templates/task-spec.md) и заполните первые четыре раздела. Коротко.
+2. **Определить риск.** Сверьтесь со списком примеров в [risk-classification.md](process/risk-classification.md).
+3. **Сформулировать промпт.** Возьмите [шаблон](../templates/llm-task-prompt.md), подставьте свою задачу и передайте ИИ.
+4. **Проверить результат.** Пройдите [самопроверку](../ai/self-checks.md). Если хотя бы в одном пункте «нет» — ИИ дорабатывает.
+5. **Оформить Merge Request.** Используйте [шаблон MR](../templates/merge-request-template.md). Дождитесь зелёного CI и выкладывайте.
 
-## Если нужно понять, как выкладывать
+## Полный маршрут (средний и высокий риск)
 
-1. Откройте [process/gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md).
-2. Потом откройте [playbooks/release-flow.md](playbooks/release-flow.md).
-3. Перед выкладкой используйте [templates/release-readiness.md](../templates/release-readiness.md).
+К минимальному маршруту добавляется:
 
-## Если хотите увидеть весь путь сразу
+- [implementation plan](../templates/implementation-plan.md) — перед шагом 3.
+- [review checklist](../templates/review-checklist.md) — после шага 4.
+- [release readiness](../templates/release-readiness.md) — перед прод-выкладкой.
+- Для высокого риска — проверка вторым человеком и усиленная проверка после релиза.
 
-- [02-visual-map.md](02-visual-map.md)
-- [process/delivery-lifecycle.md](process/delivery-lifecycle.md)
+Детальное описание каждого шага — в [delivery-lifecycle.md](process/delivery-lifecycle.md).
 
-## Минимальный набор документов для работы
+## Что обязательно, что — по ситуации
 
-- `README.md`
-- `docs/00-index.md`
-- `docs/project-profile.md`
-- `docs/deployment-profile.md`
-- `templates/task-spec.md`
-- `ai/constraints.md`
-- `ai/self-checks.md`
-- `.gitlab-ci.yml`
-- `CODEOWNERS`
+| Артефакт | Низкий риск | Средний риск | Высокий риск |
+|---|---|---|---|
+| task-spec | да | да | да |
+| Самопроверка | да | да | да |
+| implementation plan | — | да | да |
+| review checklist | — | да | да |
+| release readiness | — | да | да |
+| План отката | — | желательно | да |
+| Второй взгляд человека | — | желательно | да |
+| Проверка после релиза | базовая | да | усиленная |
+
+## Полезное под рукой
+
+- [Контроль над работой ИИ](04-control-tips.md)
+- [Ограничения для ИИ](../ai/constraints.md)
+- [Словарь терминов](00-glossary-ru.md)
+- [Полный каталог документов](00-index.md)

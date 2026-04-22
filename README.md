@@ -1,72 +1,66 @@
-# Практическая инструкция по разработке с ИИ-агентами
+# Разработка с ИИ-агентами: практический стандарт
 
-Этот репозиторий нужен одному или двум людям, которые делают продукт с помощью LLM-агентов и хотят вести работу управляемо: без хаоса в задачах, без потери контекста и без опасных выпусков.
+Репозиторий задаёт простую схему работы для одного-двух человек, которые делают продукт с LLM и хранят код в GitLab. Цель — вести работу управляемо: без хаоса в задачах, потери контекста и опасных релизов.
 
-Основной сценарий, на который ориентирован стандарт:
-- один человек делает `web` или `backend` продукт с ИИ;
-- иногда подключается второй человек для проверки, согласования или выпуска;
-- GitLab используется для репозитория, задач, заявок на слияние и выкладки.
-
-## С чего начать
-
-1. Откройте [docs/01-start-here.md](docs/01-start-here.md).
-2. Если запускаете новый проект, откройте [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md).
-3. Если уже есть задача, используйте [templates/task-spec.md](templates/task-spec.md).
-4. Если хотите понять весь маршрут от идеи до релиза, откройте [docs/02-visual-map.md](docs/02-visual-map.md).
-5. Если нужен контроль над работой ИИ, откройте [docs/04-control-tips.md](docs/04-control-tips.md).
-
-## Что здесь есть
-
-- пошаговый процесс: от идеи до релиза;
-- понятная структура продуктового репозитория;
-- шаблоны для LLM;
-- правила работы с GitLab `Issues`, `Milestones`, `Merge Request` и выкладкой;
-- ограничения, самопроверки и правила остановки для ИИ-агента.
-
-## Базовый путь работы
+## Путь от идеи до релиза
 
 ```mermaid
 flowchart LR
-    A["Идея или проблема"] --> B["Кратко описать задачу"]
-    B --> C["Определить риск"]
-    C --> D["Подготовить план"]
-    D --> E["Сделать изменение с ИИ"]
-    E --> F["Самопроверка и тесты"]
-    F --> G["Merge Request"]
-    G --> H["Выкладка на тест"]
-    H --> I["Выкладка в прод"]
-    I --> J["Проверка после релиза"]
+    A["1. Задача<br/>(task-spec)"] --> B{"2. Риск?"}
+    B -->|Низкий| C["3. Короткий<br/>промпт для ИИ"]
+    B -->|Средний или<br/>высокий| D["3. План<br/>реализации"]
+    C --> E["4. Изменение<br/>с ИИ"]
+    D --> E
+    E --> F["5. Самопроверка<br/>и Merge Request"]
+    F --> G["6. Тест → прод"]
+    G --> H["7. Проверка<br/>после релиза"]
 ```
 
-## Главные документы
+Нижняя ветка — короткий маршрут для простых задач: нужно два артефакта — `task-spec` и самопроверка. Верхняя — полный маршрут для задач, где цена ошибки выше.
 
-- [docs/01-start-here.md](docs/01-start-here.md)
-- [docs/process/delivery-lifecycle.md](docs/process/delivery-lifecycle.md)
-- [docs/process/repository-standard.md](docs/process/repository-standard.md)
-- [docs/process/gitlab-repositories-and-deploy.md](docs/process/gitlab-repositories-and-deploy.md)
-- [docs/process/gitlab-issues-milestones.md](docs/process/gitlab-issues-milestones.md)
-- [docs/04-control-tips.md](docs/04-control-tips.md)
+## Что делать прямо сейчас
 
-## Правила для ИИ
+| Ситуация | Куда открывать |
+|---|---|
+| Нужна единая точка входа | [docs/01-start-here.md](docs/01-start-here.md) |
+| Вижу весь процесс на одной схеме | [docs/02-visual-map.md](docs/02-visual-map.md) |
+| Начинаю новую задачу | [templates/task-spec.md](templates/task-spec.md) |
+| Запускаю новый репозиторий | [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md) |
+| Хочу лучше управлять ИИ | [docs/04-control-tips.md](docs/04-control-tips.md) |
 
-- [ai/constraints.md](ai/constraints.md)
-- [ai/self-checks.md](ai/self-checks.md)
-- [ai/allowed-tools.md](ai/allowed-tools.md)
-- [ai/output-format.md](ai/output-format.md)
-- [ai/anti-patterns.md](ai/anti-patterns.md)
-- [ai/escalation-rules.md](ai/escalation-rules.md)
+## Минимальный маршрут для простой задачи
 
-## Шаблоны
+Пять шагов, укладываются в одну рабочую сессию.
 
-- [templates/task-spec.md](templates/task-spec.md)
-- [templates/implementation-plan.md](templates/implementation-plan.md)
-- [templates/review-checklist.md](templates/review-checklist.md)
-- [templates/release-readiness.md](templates/release-readiness.md)
-- [templates/llm-repo-init-prompt.md](templates/llm-repo-init-prompt.md)
-- [templates/llm-task-prompt.md](templates/llm-task-prompt.md)
-- [templates/llm-review-prompt.md](templates/llm-review-prompt.md)
+1. Описать задачу в [task-spec](templates/task-spec.md) — 4–6 строк.
+2. Пометить риск как низкий (см. [классификацию](docs/process/risk-classification.md)). Если сомневаетесь — это уже не низкий.
+3. Передать задачу ИИ одним промптом ([шаблон](templates/llm-task-prompt.md)).
+4. Проверить результат по [самопроверке](ai/self-checks.md).
+5. Оформить Merge Request ([шаблон](templates/merge-request-template.md)), дождаться зелёного CI, выложить.
 
-## Важное правило
+Для среднего и высокого риска к этому добавляются план, чек-лист и готовность к релизу — см. [полный маршрут](docs/process/delivery-lifecycle.md).
 
-Токены, пароли и другие секреты нельзя хранить в файлах репозитория.
-Если LLM должен помочь создать `Issue` или `Milestone`, он готовит текст или запрос, а реальное создание выполняется человеком или защищенным GitLab job.
+## Полные правила и справочники
+
+**Процесс**
+- [Как работаем одному или вдвоём](docs/process/operating-model.md)
+- [Полный маршрут от идеи до релиза](docs/process/delivery-lifecycle.md)
+- [Риск и выбор маршрута](docs/process/risk-classification.md)
+- [Обязательные проверки](docs/process/quality-gates.md)
+- [Стандарт репозитория](docs/process/repository-standard.md)
+- [GitLab: репозитории и выкладка](docs/process/gitlab-repositories-and-deploy.md)
+
+**Правила для ИИ**
+[Ограничения](ai/constraints.md) · [Разрешённые инструменты](ai/allowed-tools.md) · [Самопроверка](ai/self-checks.md) · [Формат ответа](ai/output-format.md) · [Антипаттерны](ai/anti-patterns.md) · [Когда остановиться](ai/escalation-rules.md)
+
+**Шаблоны**
+[task-spec](templates/task-spec.md) · [implementation plan](templates/implementation-plan.md) · [review checklist](templates/review-checklist.md) · [release readiness](templates/release-readiness.md) · [merge request](templates/merge-request-template.md)
+
+**Промпты для LLM**
+[инициализация репо](templates/llm-repo-init-prompt.md) · [задача](templates/llm-task-prompt.md) · [проверка](templates/llm-review-prompt.md)
+
+Полный каталог — в [docs/00-index.md](docs/00-index.md).
+
+## Главное правило безопасности
+
+Токены, пароли и другие секреты не хранятся в файлах репозитория. Если LLM нужно создать `Issue` или `Milestone`, он готовит текст или запрос, а реальное действие выполняет человек или защищённая CI-job.

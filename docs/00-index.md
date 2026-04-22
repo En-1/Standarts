@@ -1,59 +1,61 @@
 # Каталог документов
 
-Если вы открыли репозиторий впервые, начните с [README.md](../README.md) и [01-start-here.md](01-start-here.md).
+Главная точка входа — [README.md](../README.md). Короткая навигация по сценариям — [01-start-here.md](01-start-here.md).
 
-## Быстрый вход
+## Быстрый старт
 
-- [README.md](../README.md)
-- [01-start-here.md](01-start-here.md)
-- [02-visual-map.md](02-visual-map.md)
-- [03-initialize-new-repo.md](03-initialize-new-repo.md)
-- [04-control-tips.md](04-control-tips.md)
+- [README.md](../README.md) — общая схема и путь от идеи до релиза.
+- [01-start-here.md](01-start-here.md) — сценарии, минимальный маршрут, матрица артефактов.
+- [02-visual-map.md](02-visual-map.md) — одна схема со ссылками на файлы шагов.
 
-## Процесс
+## Когда я веду задачу
 
-- [process/operating-model.md](process/operating-model.md)
-- [process/delivery-lifecycle.md](process/delivery-lifecycle.md)
-- [process/risk-classification.md](process/risk-classification.md)
-- [process/quality-gates.md](process/quality-gates.md)
-- [process/security-baseline.md](process/security-baseline.md)
-- [process/repository-standard.md](process/repository-standard.md)
-- [process/gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md)
-- [process/gitlab-issues-milestones.md](process/gitlab-issues-milestones.md)
+- [task-spec](../templates/task-spec.md) — описание задачи.
+- [implementation plan](../templates/implementation-plan.md) — план для среднего и высокого риска.
+- [lightweight implementation note](../templates/lightweight-implementation-note.md) — короткая заметка по реализации.
+- [review checklist](../templates/review-checklist.md) — чек-лист проверки.
+- [release readiness](../templates/release-readiness.md) — готовность к релизу.
+- [merge request template](../templates/merge-request-template.md) — шаблон MR.
+- [risk-classification.md](process/risk-classification.md) — как определять риск.
+- [delivery-lifecycle.md](process/delivery-lifecycle.md) — полный маршрут по шагам.
+- [quality-gates.md](process/quality-gates.md) — обязательные проверки.
 
-## Вспомогательные материалы
+## Когда я запускаю новый репозиторий
 
-- [00-glossary-ru.md](00-glossary-ru.md)
-- [language-policy.md](language-policy.md)
-- [patterns/pattern-catalog.md](patterns/pattern-catalog.md)
-- [playbooks/release-flow.md](playbooks/release-flow.md)
+- [03-initialize-new-repo.md](03-initialize-new-repo.md) — пошаговая инструкция.
+- [repository-standard.md](process/repository-standard.md) — стандарт структуры.
+- [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — готовый промпт для LLM.
 
-## Правила для ИИ
+## Когда я работаю с ИИ
 
-- [../ai/constraints.md](../ai/constraints.md)
-- [../ai/allowed-tools.md](../ai/allowed-tools.md)
-- [../ai/self-checks.md](../ai/self-checks.md)
-- [../ai/output-format.md](../ai/output-format.md)
-- [../ai/anti-patterns.md](../ai/anti-patterns.md)
-- [../ai/escalation-rules.md](../ai/escalation-rules.md)
-- [../ai/gitlab-work-items.md](../ai/gitlab-work-items.md)
+- [04-control-tips.md](04-control-tips.md) — как контролировать ИИ.
+- [constraints.md](../ai/constraints.md) — ограничения для агента.
+- [allowed-tools.md](../ai/allowed-tools.md) — разрешённые инструменты.
+- [self-checks.md](../ai/self-checks.md) — самопроверка перед сдачей.
+- [output-format.md](../ai/output-format.md) — формат результата.
+- [anti-patterns.md](../ai/anti-patterns.md) — чего избегать.
+- [escalation-rules.md](../ai/escalation-rules.md) — когда остановиться и позвать человека.
+- [llm-task-prompt.md](../templates/llm-task-prompt.md) — промпт на задачу.
+- [llm-review-prompt.md](../templates/llm-review-prompt.md) — промпт на проверку.
 
-## Шаблоны
+## Когда я работаю с GitLab
 
-- [../templates/task-spec.md](../templates/task-spec.md)
-- [../templates/implementation-plan.md](../templates/implementation-plan.md)
-- [../templates/review-checklist.md](../templates/review-checklist.md)
-- [../templates/release-readiness.md](../templates/release-readiness.md)
-- [../templates/lightweight-implementation-note.md](../templates/lightweight-implementation-note.md)
-- [../templates/self-check-template.md](../templates/self-check-template.md)
-- [../templates/merge-request-template.md](../templates/merge-request-template.md)
-- [../templates/gitlab-ci.template.yml](../templates/gitlab-ci.template.yml)
-- [../templates/CODEOWNERS.template](../templates/CODEOWNERS.template)
-- [../templates/llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md)
-- [../templates/llm-task-prompt.md](../templates/llm-task-prompt.md)
-- [../templates/llm-review-prompt.md](../templates/llm-review-prompt.md)
+- [gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md) — репозитории и выкладка.
+- [gitlab-issues-milestones.md](process/gitlab-issues-milestones.md) — задачи и этапы.
+- [gitlab-work-items.md](../ai/gitlab-work-items.md) — работа с issues через ИИ.
+- [playbooks/release-flow.md](playbooks/release-flow.md) — ход релиза.
+- [gitlab-ci.template.yml](../templates/gitlab-ci.template.yml) — шаблон пайплайна.
+- [CODEOWNERS.template](../templates/CODEOWNERS.template) — шаблон владельцев кода.
+
+## Справочники
+
+- [operating-model.md](process/operating-model.md) — как работаем вдвоём.
+- [security-baseline.md](process/security-baseline.md) — базовые требования безопасности.
+- [patterns/pattern-catalog.md](patterns/pattern-catalog.md) — каталог шаблонов решений.
+- [00-glossary-ru.md](00-glossary-ru.md) — короткий словарь терминов.
+- [language-policy.md](language-policy.md) — правила по языку документов.
 
 ## Примеры
 
-- [../examples/repo-product-example/README.md](../examples/repo-product-example/README.md)
-- [../examples/repo-spec-workspace-example/README.md](../examples/repo-spec-workspace-example/README.md)
+- [examples/repo-product-example/README.md](../examples/repo-product-example/README.md)
+- [examples/repo-spec-workspace-example/README.md](../examples/repo-spec-workspace-example/README.md)
