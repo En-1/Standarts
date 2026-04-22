@@ -41,7 +41,7 @@ flowchart LR
 4. **Скопировать базовый набор** из этого репозитория-стандарта: `docs/`, `ai/`, `templates/`. Быстрый путь — передать LLM промпт [llm-repo-init-prompt.md](templates/llm-repo-init-prompt.md).
 5. **Положить в корень CI-конфиг и владельцев**: [.gitlab-ci.yml](templates/gitlab-ci.template.yml), [CODEOWNERS](templates/CODEOWNERS.template).
 6. **Заполнить профили**: [project-profile](templates/project-profile-template.md), [deployment-profile](templates/deployment-profile-template.md).
-7. **Вести разработку по GitHub Flow**: из `main` → короткая feature-ветка → Merge Request → merge → деплой. Ветки живут часы или дни, не недели.
+7. **Вести разработку по модели `main` + `develop`**: feature-ветки идут в `develop` и автодеплоятся на тест; из `develop` релиз мержится в `main`; прод обновляется только вручную. Полная схема — в [docs/process/gitlab-repositories-and-deploy.md](docs/process/gitlab-repositories-and-deploy.md).
 
 Подробности и контрольный список — в [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md).
 

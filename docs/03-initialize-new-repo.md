@@ -66,24 +66,25 @@ Spec-kit создаст структуру для спецификаций и п
 - `docs/project-profile.md` — из [project-profile-template](../templates/project-profile-template.md).
 - `docs/deployment-profile.md` — из [deployment-profile-template](../templates/deployment-profile-template.md).
 
-### 7. Начать работу по GitHub Flow
+### 7. Начать работу по модели main + develop
 
-Схема работы с ветками:
+Две постоянные ветки: `main` равна проду, `develop` — интеграция. Feature-ветки идут от `develop` и мержатся в неё; из `develop` релиз катится в `main`, откуда прод деплоится вручную.
 
 ```
-main ──●──────●──────●──────●──────●──> (всегда рабочая, защищённая)
-        \    /        \    /
-         feat          fix   ← короткие ветки, 1-3 дня
+feature/* ──► develop ──► main ──(ручной деплой)──► production
+                │
+                └──► автодеплой на тест
 ```
 
-Правила:
+Ключевые правила:
 
-- `main` всегда пригоден к выкладке;
-- под каждую задачу — короткая ветка (`feat/…`, `fix/…`);
-- изменения попадают в `main` только через Merge Request;
-- MR проходит CI, самопроверку ИИ и ручную проверку по риску;
-- после merge запускается деплой на тест; прод — только ручным подтверждением;
-- длинные ветки — признак того, что задача слишком большая.
+- `main` всегда равен проду; никаких прямых коммитов, только MR из `develop` или `hotfix/*`;
+- `develop` — сюда попадают все feature-ветки; после merge — автодеплой на тест;
+- feature-ветки короткие: часы или дни, не недели;
+- прод-деплой только руками — защищённым `manual job` в GitLab CI;
+- hotfix делается от `main` и после merge возвращается в `develop`.
+
+Полная схема с пайплайном и правилами — в [docs/process/gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md).
 
 ## Минимальная контрольная проверка
 
