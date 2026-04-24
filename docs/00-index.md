@@ -54,6 +54,7 @@
 ## Справочники
 
 - [operating-model.md](process/operating-model.md) — как работаем вдвоём.
+- [observability.md](process/observability.md) — наблюдаемость сервисов: сигналы, SLO, алерты.
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности.
 - [patterns/pattern-catalog.md](patterns/pattern-catalog.md) — каталог шаблонов решений.
 - [00-glossary-ru.md](00-glossary-ru.md) — короткий словарь терминов.
