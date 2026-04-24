@@ -56,6 +56,7 @@
 - [operating-model.md](process/operating-model.md) — как работаем вдвоём.
 - [observability.md](process/observability.md) — наблюдаемость сервисов: сигналы, SLO, алерты.
 - [service-discovery.md](process/service-discovery.md) — поиск существующих сервисов и переиспользование вместо дублирования.
+- [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности.
 - [patterns/pattern-catalog.md](patterns/pattern-catalog.md) — каталог шаблонов решений.
 - [00-glossary-ru.md](00-glossary-ru.md) — короткий словарь терминов.

@@ -69,6 +69,7 @@ flowchart LR
 - [Среды: dev, test, prod](docs/process/environments.md)
 - [Наблюдаемость сервисов](docs/process/observability.md)
 - [Поиск существующих сервисов](docs/process/service-discovery.md)
+- [Установка MCP на сервере компании](docs/process/mcp-installation.md)
 - [Карта скиллов для ИИ](docs/process/skills-map.md)
 - [GitLab: репозитории и выкладка](docs/process/gitlab-repositories-and-deploy.md)
 

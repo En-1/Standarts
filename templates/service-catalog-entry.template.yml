@@ -1,6 +1,14 @@
 # Шаблон записи каталога сервисов.
-# Один сервис — один файл: catalog/<id>.yml в репозитории platform/service-catalog
-# (или аналоге). Правила и обоснование — в docs/process/service-discovery.md.
+#
+# Файл живёт в РЕПОЗИТОРИИ САМОГО ПРОЕКТА по пути:
+#     docs/service-catalog-entry.yml
+#
+# Отдельного репозитория-каталога нет. Service Catalog MCP на сервере
+# компании периодически обходит GitLab, читает этот файл из каждого
+# проекта и строит общий индекс.
+#
+# Правила и обоснование — в docs/process/service-discovery.md.
+# Развёртывание MCP-серверов — в docs/process/mcp-installation.md.
 
 # Уникальный человекочитаемый идентификатор. kebab-case. Стабилен во времени.
 id: example-service
