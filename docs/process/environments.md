@@ -133,6 +133,38 @@ feature/* ──► develop ──► main ──(ручной деплой)─�
 | `docs/deployment-profile.md` | Описание прод-БД и инфраструктуры |
 | `.gitlab-ci.yml` | Пайплайн сборки и деплоя |
 
+## Как агент выполняет команды
+
+Ниже — паттерн работы для ИИ и для человека в dev-среде. Всё идёт через контейнер, на хост ничего не ставится.
+
+```bash
+# Поднять стек
+docker compose -f docker-compose.dev.yml up -d
+
+# Выполнить разовую команду внутри контейнера app
+docker compose -f docker-compose.dev.yml exec app <команда>
+
+# Разовый запуск в свежем контейнере (удаляется после выхода)
+docker compose -f docker-compose.dev.yml run --rm app <команда>
+
+# Типовые сценарии
+docker compose -f docker-compose.dev.yml exec app npm test
+docker compose -f docker-compose.dev.yml exec app go test ./...
+docker compose -f docker-compose.dev.yml exec app pytest
+
+# Миграции БД
+docker compose -f docker-compose.dev.yml exec app <команда миграций>
+```
+
+Когда нужен новый пакет:
+
+1. Добавить его в манифест (`package.json` / `go.mod` / `requirements.txt` / аналог).
+2. Обновить `Dockerfile`, если нужно.
+3. Пересобрать образ: `docker compose -f docker-compose.dev.yml build app`.
+4. Запустить команду внутри контейнера.
+
+Команды вроде `pip install`, `npm install -g`, `apt install`, `brew install`, `choco install` на хост-машине не выполняются. Правила для ИИ — в [ai/constraints.md](../../ai/constraints.md) и [ai/anti-patterns.md](../../ai/anti-patterns.md).
+
 ## Правила безопасности сред
 
 - Реальные секреты не попадают в `.env.example` и не коммитятся в репозиторий.
