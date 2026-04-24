@@ -22,7 +22,7 @@ git clone http://<your-gitlab>/<group>/<project>.git
 cd <project>
 ```
 
-### 2. Инициализировать spec-kit
+### 2. Инициализировать spec-kit и ядровые скиллы
 
 Spec-kit — это CLI для spec-driven разработки. Несмотря на название, он не привязан к GitHub и нормально работает с GitLab.
 
@@ -30,7 +30,30 @@ Spec-kit — это CLI для spec-driven разработки. Несмотр�
 uvx --from git+https://github.com/github/spec-kit.git specify init .
 ```
 
-Spec-kit создаст структуру для спецификаций и промптов. Это хорошо сочетается с нашими `docs/` и `templates/`.
+Вместе со spec-kit разворачивается ядро скиллов — инструменты для опроса разработчика, фиксации цели и выбора стека:
+
+- `speckit-constitution` — принципы проекта;
+- `speckit-specify` → `speckit-clarify` → `speckit-plan` — цепочка «опрос → спека → стек»;
+- `speckit-tasks`, `speckit-checklist`, `speckit-analyze`, `speckit-implement` — разбиение на задачи и исполнение;
+- git-обвязка: `speckit-git-initialize`, `speckit-git-feature`, `speckit-git-commit`, `speckit-git-validate`, `speckit-git-remote`.
+
+Дополнительно подключите мост к GitLab и, при необходимости, стековые скиллы:
+
+- `gitlab-issue` — вместо штатного GitHub-экспорта задач;
+- специализированные скиллы по стеку (`cc-skills-golang`, `go-microservice-scaffold`, `db-migrations`, `grpc-proto`, `kafka-patterns`, `mantinedev`, `cc-1c-skills` и другие) — подключаются после того, как `speckit-plan` зафиксировал выбор стека в `research.md`.
+
+Полная карта скиллов и правила подключения — в [skills-map.md](process/skills-map.md).
+
+После `specify init` сразу запустите онбординг-цепочку:
+
+```
+/speckit-constitution     → цели, принципы, границы
+/speckit-specify «…»       → первая фича в specs/NNN-*/spec.md
+/speckit-clarify           → до 5 точечных вопросов, ответы зашиваются в spec
+/speckit-plan              → research.md с обоснованным выбором стека
+```
+
+После этого стек зафиксирован — можно подключать специализированные скиллы.
 
 ### 3. Создать `CLAUDE.md` в корне
 

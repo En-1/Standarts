@@ -67,6 +67,7 @@ flowchart LR
 - [Обязательные проверки](docs/process/quality-gates.md)
 - [Стандарт репозитория](docs/process/repository-standard.md)
 - [Среды: dev, test, prod](docs/process/environments.md)
+- [Карта скиллов для ИИ](docs/process/skills-map.md)
 - [GitLab: репозитории и выкладка](docs/process/gitlab-repositories-and-deploy.md)
 
 **Правила для ИИ**
