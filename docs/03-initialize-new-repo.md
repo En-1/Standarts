@@ -141,12 +141,14 @@ docker compose -f docker-compose.dev.yml up -d
 
 Полные правила по средам — в [environments.md](process/environments.md).
 
-### 7. Заполнить профили проекта
+### 7. Заполнить профили и зарегистрировать сервис в каталоге
 
 Два коротких документа:
 
-- `docs/project-profile.md` — из [project-profile-template](../templates/project-profile-template.md).
+- `docs/project-profile.md` — из [project-profile-template](../templates/project-profile-template.md). Обязательно заполните блоки «Предоставляемые возможности» и «Потребляемые возможности» — они питают каталог сервисов.
 - `docs/deployment-profile.md` — из [deployment-profile-template](../templates/deployment-profile-template.md). Здесь фиксируется прод-БД и порядок выкладки для этого проекта.
+
+Зарегистрируйте проект в общем каталоге сервисов — см. [service-discovery.md](process/service-discovery.md). Добавьте запись `catalog/<service-id>.yml` в репозиторий каталога по шаблону [service-catalog-entry.template.yml](../templates/service-catalog-entry.template.yml). Это исключает повторное создание уже существующих сервисов и позволяет ИИ при планировании находить готовые возможности.
 
 ### 8. Начать работу по модели main + develop
 

@@ -68,6 +68,7 @@ flowchart LR
 - [Стандарт репозитория](docs/process/repository-standard.md)
 - [Среды: dev, test, prod](docs/process/environments.md)
 - [Наблюдаемость сервисов](docs/process/observability.md)
+- [Поиск существующих сервисов](docs/process/service-discovery.md)
 - [Карта скиллов для ИИ](docs/process/skills-map.md)
 - [GitLab: репозитории и выкладка](docs/process/gitlab-repositories-and-deploy.md)
 
