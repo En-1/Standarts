@@ -30,7 +30,7 @@ flowchart LR
 
 ## Быстрая инициализация проекта
 
-Семь шагов, чтобы запустить новый репозиторий и сразу начать работу.
+Восемь шагов, чтобы запустить новый репозиторий и сразу начать работу.
 
 1. **Создать репозиторий в GitLab** и склонировать его локально.
 2. **Инициализировать spec-kit** — CLI для spec-driven разработки:
@@ -40,8 +40,9 @@ flowchart LR
 3. **Добавить `CLAUDE.md`** в корень — краткие правила проекта для ИИ: цели, стек, границы, ссылки на `docs/` и `ai/`.
 4. **Скопировать базовый набор** из этого репозитория-стандарта: `docs/`, `ai/`, `templates/`. Быстрый путь — передать LLM промпт [llm-repo-init-prompt.md](templates/llm-repo-init-prompt.md).
 5. **Положить в корень CI-конфиг и владельцев**: [.gitlab-ci.yml](templates/gitlab-ci.template.yml), [CODEOWNERS](templates/CODEOWNERS.template).
-6. **Заполнить профили**: [project-profile](templates/project-profile-template.md), [deployment-profile](templates/deployment-profile-template.md).
-7. **Вести разработку по модели `main` + `develop`**: feature-ветки идут в `develop` и автодеплоятся на тест; из `develop` релиз мержится в `main`; прод обновляется только вручную. Полная схема — в [docs/process/gitlab-repositories-and-deploy.md](docs/process/gitlab-repositories-and-deploy.md).
+6. **Настроить Docker-среду**: добавить `Dockerfile`, [docker-compose.dev.yml](templates/docker-compose.dev.template.yml) и [.env.example](templates/env.example.template). На машине — только Docker, Git и IDE; PostgreSQL и ClickHouse поднимаются в контейнерах. Правила — в [environments.md](docs/process/environments.md).
+7. **Заполнить профили**: [project-profile](templates/project-profile-template.md), [deployment-profile](templates/deployment-profile-template.md). Прод-БД определяется индивидуально для каждого проекта.
+8. **Вести разработку по модели `main` + `develop`**: feature-ветки идут в `develop` и автодеплоятся на тест; из `develop` релиз мержится в `main`; прод обновляется только вручную. Полная схема — в [docs/process/gitlab-repositories-and-deploy.md](docs/process/gitlab-repositories-and-deploy.md).
 
 Подробности и контрольный список — в [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md).
 
@@ -65,6 +66,7 @@ flowchart LR
 - [Риск и выбор маршрута](docs/process/risk-classification.md)
 - [Обязательные проверки](docs/process/quality-gates.md)
 - [Стандарт репозитория](docs/process/repository-standard.md)
+- [Среды: dev, test, prod](docs/process/environments.md)
 - [GitLab: репозитории и выкладка](docs/process/gitlab-repositories-and-deploy.md)
 
 **Правила для ИИ**

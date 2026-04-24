@@ -24,7 +24,10 @@
 
 - [03-initialize-new-repo.md](03-initialize-new-repo.md) — пошаговая инструкция.
 - [repository-standard.md](process/repository-standard.md) — стандарт структуры.
+- [environments.md](process/environments.md) — среды dev/test/prod и Docker.
 - [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — готовый промпт для LLM.
+- [docker-compose.dev.template.yml](../templates/docker-compose.dev.template.yml) — dev-стек с PG и CH.
+- [env.example.template](../templates/env.example.template) — шаблон переменных окружения.
 
 ## Когда я работаю с ИИ
 

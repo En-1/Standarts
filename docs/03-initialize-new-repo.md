@@ -11,7 +11,7 @@
 - кто имеет право запускать прод-выкладку;
 - нужна ли отдельная ветка `develop` (по умолчанию — нет, работаем по GitHub Flow).
 
-## Быстрый путь (7 шагов)
+## Быстрый путь (8 шагов)
 
 ### 1. Создать репозиторий в GitLab
 
@@ -59,14 +59,35 @@ Spec-kit создаст структуру для спецификаций и п
 - [.gitlab-ci.yml](../templates/gitlab-ci.template.yml) — базовый пайплайн с разделением test → prod и ручным подтверждением прод-выкладки.
 - [CODEOWNERS](../templates/CODEOWNERS.template) — правила владения кодом.
 
-### 6. Заполнить профили проекта
+### 6. Настроить среды: Docker-first
+
+Правило: на машине разработчика — только Docker, Git и IDE. Всё остальное (БД, сервисы) поднимается `docker compose`.
+
+Добавьте в репозиторий:
+
+- `Dockerfile` — сборка самого сервиса (под стек проекта);
+- `docker-compose.dev.yml` — локальный dev-стек, см. [шаблон](../templates/docker-compose.dev.template.yml) (PostgreSQL + ClickHouse + app);
+- `.env.example` — см. [шаблон](../templates/env.example.template). Сам `.env` не коммитится.
+
+Локальный запуск:
+
+```bash
+cp .env.example .env
+docker compose -f docker-compose.dev.yml up -d
+```
+
+Тестовые БД — PostgreSQL и ClickHouse. Если проекту нужна только одна — уберите лишний сервис из compose. Прод-БД определяется индивидуально и фиксируется в `deployment-profile.md`.
+
+Полные правила по средам — в [environments.md](process/environments.md).
+
+### 7. Заполнить профили проекта
 
 Два коротких документа:
 
 - `docs/project-profile.md` — из [project-profile-template](../templates/project-profile-template.md).
-- `docs/deployment-profile.md` — из [deployment-profile-template](../templates/deployment-profile-template.md).
+- `docs/deployment-profile.md` — из [deployment-profile-template](../templates/deployment-profile-template.md). Здесь фиксируется прод-БД и порядок выкладки для этого проекта.
 
-### 7. Начать работу по модели main + develop
+### 8. Начать работу по модели main + develop
 
 Две постоянные ветки: `main` равна проду, `develop` — интеграция. Feature-ветки идут от `develop` и мержатся в неё; из `develop` релиз катится в `main`, откуда прод деплоится вручную.
 
