@@ -9,7 +9,45 @@
 - тип: `web`, `backend`, `web + backend`, `mobile`, `integration`;
 - где тестовый стенд;
 - кто имеет право запускать прод-выкладку;
-- нужна ли отдельная ветка `develop` (по умолчанию — нет, работаем по GitHub Flow).
+- нужна ли отдельная ветка `develop` (по умолчанию — да, работаем по модели `main + develop`).
+
+## Памятка: первичная настройка git на машине
+
+Делается один раз на машине разработчика, не зависит от проекта.
+
+```bash
+# Имя и почта — попадут в каждый коммит
+git config --global user.name "Имя Фамилия"
+git config --global user.email "you@company.com"
+
+# Ветка по умолчанию для новых репозиториев
+git config --global init.defaultBranch main
+
+# Поведение pull — явный merge-коммит, без rebase по умолчанию
+git config --global pull.rebase false
+
+# Переводы строк:
+# Windows
+git config --global core.autocrlf true
+# Linux / macOS
+git config --global core.autocrlf input
+
+# Запомнить учётные данные HTTPS (или используйте SSH-ключ)
+git config --global credential.helper store
+```
+
+Проверить:
+
+```bash
+git config --global --list
+```
+
+Для GitLab настройте один из вариантов аутентификации:
+
+- **SSH-ключ** — `ssh-keygen -t ed25519 -C "you@company.com"`, содержимое `~/.ssh/id_ed25519.pub` добавьте в GitLab → Preferences → SSH Keys.
+- **HTTPS + personal access token** — создайте токен в GitLab → Preferences → Access Tokens, используйте его как пароль при первом `git push`.
+
+Секреты и токены не попадают в файлы репозитория.
 
 ## Быстрый путь (8 шагов)
 

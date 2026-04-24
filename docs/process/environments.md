@@ -12,6 +12,55 @@
 
 Базы данных, кеши, очереди и сам сервис поднимаются через `docker compose`. Никаких локальных установок PostgreSQL, ClickHouse, Redis и прочего на хост-машине.
 
+## ПО по месту разворачивания
+
+```mermaid
+flowchart LR
+    subgraph PC["ПК пользователя"]
+        IDE["IDE"]
+        GitCli["Git"]
+        DockerPC["Docker Desktop"]
+        ClaudePC["Claude Code<br/>ядровые + стек-скиллы"]
+        SpecKit["spec-kit CLI"]
+        subgraph DevStack["docker compose dev"]
+            AppDev["app:dev"]
+            PGDev["PostgreSQL 16"]
+            CHDev["ClickHouse 24"]
+        end
+    end
+
+    subgraph S1["Сервер1 — GitLab + CI"]
+        GitLab["GitLab (web, API, storage)"]
+        Runners["CI runners"]
+        Registry["Container Registry"]
+        Vars["Masked / protected variables"]
+    end
+
+    subgraph Test["СерверТест"]
+        DockerTest["Docker Engine"]
+        AppTest["app:test"]
+        PGTest["PostgreSQL 16"]
+        CHTest["ClickHouse 24"]
+    end
+
+    subgraph Prod["ПродСреда"]
+        AppProd["app:prod (Docker или K8s)"]
+        DBProd["БД — индивидуально"]
+        Secrets["Secret manager"]
+        Monitor["Monitoring + Alerts"]
+        Backups["Backups"]
+    end
+
+    PC -->|git push| S1
+    S1 -->|автодеплой из develop| Test
+    S1 -->|ручной job из main| Prod
+```
+
+- **ПК пользователя** — только Docker, Git и IDE; всё остальное в контейнерах.
+- **Сервер1** — GitLab и CI-инфраструктура. Здесь живут код, задачи, пайплайны и артефакты сборки.
+- **СерверТест** — тестовый стенд с Docker Engine и контейнерами приложения и БД.
+- **ПродСреда** — прод-инфраструктура; БД определяется индивидуально в `deployment-profile.md`.
+
 ## Три среды
 
 | Среда | Где | Как запускается | БД |
