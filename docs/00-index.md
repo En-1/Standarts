@@ -24,11 +24,16 @@
 
 - [03-initialize-new-repo.md](03-initialize-new-repo.md) — пошаговая инструкция.
 - [repository-standard.md](process/repository-standard.md) — стандарт структуры.
+- [environments.md](process/environments.md) — среды dev/test/prod и Docker.
 - [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — готовый промпт для LLM.
+- [docker-compose.dev.template.yml](../templates/docker-compose.dev.template.yml) — dev-стек с PG и CH.
+- [env.example.template](../templates/env.example.template) — шаблон переменных окружения.
 
 ## Когда я работаю с ИИ
 
 - [04-control-tips.md](04-control-tips.md) — как контролировать ИИ.
+- [skills-map.md](process/skills-map.md) — какие Claude-скиллы подключать и когда.
+- [../skills/README.md](../skills/README.md) — обязательные скиллы: готовый набор для копирования в новый проект.
 - [constraints.md](../ai/constraints.md) — ограничения для агента.
 - [allowed-tools.md](../ai/allowed-tools.md) — разрешённые инструменты.
 - [self-checks.md](../ai/self-checks.md) — самопроверка перед сдачей.
@@ -50,6 +55,9 @@
 ## Справочники
 
 - [operating-model.md](process/operating-model.md) — как работаем вдвоём.
+- [observability.md](process/observability.md) — наблюдаемость сервисов: сигналы, SLO, алерты.
+- [service-discovery.md](process/service-discovery.md) — поиск существующих сервисов и переиспользование вместо дублирования.
+- [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности.
 - [patterns/pattern-catalog.md](patterns/pattern-catalog.md) — каталог шаблонов решений.
 - [00-glossary-ru.md](00-glossary-ru.md) — короткий словарь терминов.
