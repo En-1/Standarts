@@ -33,6 +33,7 @@
 
 - [04-control-tips.md](04-control-tips.md) — как контролировать ИИ.
 - [skills-map.md](process/skills-map.md) — какие Claude-скиллы подключать и когда.
+- [../skills/README.md](../skills/README.md) — обязательные скиллы: готовый набор для копирования в новый проект.
 - [constraints.md](../ai/constraints.md) — ограничения для агента.
 - [allowed-tools.md](../ai/allowed-tools.md) — разрешённые инструменты.
 - [self-checks.md](../ai/self-checks.md) — самопроверка перед сдачей.

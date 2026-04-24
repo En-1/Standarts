@@ -82,6 +82,9 @@ flowchart LR
 **Промпты для LLM**
 [инициализация репо](templates/llm-repo-init-prompt.md) · [задача](templates/llm-task-prompt.md) · [проверка](templates/llm-review-prompt.md)
 
+**Обязательные скиллы**
+Набор из 14 скиллов, который копируется в каждый проект — [skills/README.md](skills/README.md).
+
 Полный каталог — в [docs/00-index.md](docs/00-index.md).
 
 ## Главное правило безопасности
