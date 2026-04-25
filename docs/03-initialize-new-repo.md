@@ -1,44 +1,190 @@
-# Как инициализировать новый репозиторий
+# Инициализация нового репозитория
 
-Этот сценарий рассчитан на одного человека или маленькую пару, которая запускает новый `web` или `backend` проект с помощью ИИ.
+Сценарий для одного человека или пары, которые запускают новый `web` или `backend` проект с помощью ИИ.
 
 ## Что подготовить заранее
 
 - название проекта;
 - короткое описание продукта;
-- тип проекта: `web`, `backend`, `web + backend`, `mobile`, `integration`;
-- где будет тестовый стенд;
+- тип: `web`, `backend`, `web + backend`, `mobile`, `integration`;
+- где тестовый стенд;
 - кто имеет право запускать прод-выкладку;
-- нужна ли отдельная ветка `develop`.
+- нужна ли отдельная ветка `develop` (по умолчанию — да, работаем по модели `main + develop`).
 
-## Пошагово
+## Памятка: первичная настройка git на машине
 
-1. Создайте пустой репозиторий в GitLab.
-2. Добавьте в него базовую структуру по [process/repository-standard.md](process/repository-standard.md).
-3. Подключите шаблоны:
-   - [templates/gitlab-ci.template.yml](../templates/gitlab-ci.template.yml)
-   - [templates/CODEOWNERS.template](../templates/CODEOWNERS.template)
-   - [templates/merge-request-template.md](../templates/merge-request-template.md)
-4. Создайте обязательные документы:
-   - `README.md`
-   - `docs/00-index.md`
-   - `docs/project-profile.md`
-   - `docs/deployment-profile.md`
-   - `ai/constraints.md`
-   - `ai/self-checks.md`
-5. Передайте LLM шаблон [templates/llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md).
-6. После генерации проверьте:
-   - ссылки открываются;
-   - структура соответствует стандарту;
-   - в репозитории нет токенов и секретов;
-   - README понятен нетехническому человеку.
+Делается один раз на машине разработчика, не зависит от проекта.
+
+```bash
+# Имя и почта — попадут в каждый коммит
+git config --global user.name "Имя Фамилия"
+git config --global user.email "you@company.com"
+
+# Ветка по умолчанию для новых репозиториев
+git config --global init.defaultBranch main
+
+# Поведение pull — явный merge-коммит, без rebase по умолчанию
+git config --global pull.rebase false
+
+# Переводы строк:
+# Windows
+git config --global core.autocrlf true
+# Linux / macOS
+git config --global core.autocrlf input
+
+# Запомнить учётные данные HTTPS (или используйте SSH-ключ)
+git config --global credential.helper store
+```
+
+Проверить:
+
+```bash
+git config --global --list
+```
+
+Для GitLab настройте один из вариантов аутентификации:
+
+- **SSH-ключ** — `ssh-keygen -t ed25519 -C "you@company.com"`, содержимое `~/.ssh/id_ed25519.pub` добавьте в GitLab → Preferences → SSH Keys.
+- **HTTPS + personal access token** — создайте токен в GitLab → Preferences → Access Tokens, используйте его как пароль при первом `git push`.
+
+Секреты и токены не попадают в файлы репозитория.
+
+## Быстрый путь (8 шагов)
+
+### 1. Создать репозиторий в GitLab
+
+Пустой проект, настроенная ветка `main` как защищённая.
+
+```bash
+git clone http://<your-gitlab>/<group>/<project>.git
+cd <project>
+```
+
+### 2. Инициализировать spec-kit и ядровые скиллы
+
+Spec-kit — это CLI для spec-driven разработки. Несмотря на название, он не привязан к GitHub и нормально работает с GitLab.
+
+```bash
+uvx --from git+https://github.com/github/spec-kit.git specify init .
+```
+
+Вместе со spec-kit разворачивается ядро скиллов — инструменты для опроса разработчика, фиксации цели и выбора стека:
+
+- `speckit-constitution` — принципы проекта;
+- `speckit-specify` → `speckit-clarify` → `speckit-plan` — цепочка «опрос → спека → стек»;
+- `speckit-tasks`, `speckit-checklist`, `speckit-analyze`, `speckit-implement` — разбиение на задачи и исполнение;
+- git-обвязка: `speckit-git-initialize`, `speckit-git-feature`, `speckit-git-commit`, `speckit-git-validate`, `speckit-git-remote`.
+
+Дополнительно подключите мост к GitLab и, при необходимости, стековые скиллы:
+
+- `gitlab-issue` — вместо штатного GitHub-экспорта задач;
+- специализированные скиллы по стеку (`cc-skills-golang`, `go-microservice-scaffold`, `db-migrations`, `grpc-proto`, `kafka-patterns`, `mantinedev`, `cc-1c-skills` и другие) — подключаются после того, как `speckit-plan` зафиксировал выбор стека в `research.md`.
+
+Полная карта скиллов и правила подключения — в [skills-map.md](process/skills-map.md).
+
+Если в проекте используется локальный каталог Claude Code со скиллами, скопируйте обязательный набор из этого репозитория в `.claude/skills/` проекта:
+
+```bash
+cp -r skills/* .claude/skills/
+```
+
+Состав обязательного набора и правила обновления — в [../skills/README.md](../skills/README.md).
+
+После `specify init` сразу запустите онбординг-цепочку:
+
+```
+/speckit-constitution     → цели, принципы, границы
+/speckit-specify «…»       → первая фича в specs/NNN-*/spec.md
+/speckit-clarify           → до 5 точечных вопросов, ответы зашиваются в spec
+/speckit-plan              → research.md с обоснованным выбором стека
+```
+
+После этого стек зафиксирован — можно подключать специализированные скиллы.
+
+### 3. Создать `CLAUDE.md` в корне
+
+Файл с правилами проекта для ИИ-агента. Минимум:
+
+- кратко — что это за проект;
+- стек и основные ограничения;
+- обязательные документы: ссылки на `docs/01-start-here.md`, `ai/constraints.md`, `ai/self-checks.md`;
+- правило «не хранить секреты» и «не запускать прод-выкладку самостоятельно»;
+- ссылка на шаблон задачи — `templates/task-spec.md`.
+
+`CLAUDE.md` — это быстрый контекст, который читается агентом при старте. Держите его коротким.
+
+### 4. Перенести базовый набор из стандарта
+
+Скопируйте из этого репозитория:
+
+- `docs/` — процесс, маршруты, точки контроля;
+- `ai/` — правила, самопроверка, ограничения;
+- `templates/` — шаблоны задач, планов, MR, релиза.
+
+Либо передайте LLM промпт [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — он соберёт структуру автоматически.
+
+### 5. Добавить CI и владельцев кода
+
+- [.gitlab-ci.yml](../templates/gitlab-ci.template.yml) — базовый пайплайн с разделением test → prod и ручным подтверждением прод-выкладки.
+- [CODEOWNERS](../templates/CODEOWNERS.template) — правила владения кодом.
+
+### 6. Настроить среды: Docker-first
+
+Правило: на машине разработчика — только Docker, Git и IDE. Всё остальное (БД, сервисы) поднимается `docker compose`.
+
+Добавьте в репозиторий:
+
+- `Dockerfile` — сборка самого сервиса (под стек проекта);
+- `docker-compose.dev.yml` — локальный dev-стек, см. [шаблон](../templates/docker-compose.dev.template.yml) (PostgreSQL + ClickHouse + app);
+- `.env.example` — см. [шаблон](../templates/env.example.template). Сам `.env` не коммитится.
+
+Локальный запуск:
+
+```bash
+cp .env.example .env
+docker compose -f docker-compose.dev.yml up -d
+```
+
+Тестовые БД — PostgreSQL и ClickHouse. Если проекту нужна только одна — уберите лишний сервис из compose. Прод-БД определяется индивидуально и фиксируется в `deployment-profile.md`.
+
+Полные правила по средам — в [environments.md](process/environments.md).
+
+### 7. Заполнить профили и зарегистрировать сервис в каталоге
+
+Два коротких документа:
+
+- `docs/project-profile.md` — из [project-profile-template](../templates/project-profile-template.md). Обязательно заполните блоки «Предоставляемые возможности» и «Потребляемые возможности» — они питают каталог сервисов.
+- `docs/deployment-profile.md` — из [deployment-profile-template](../templates/deployment-profile-template.md). Здесь фиксируется прод-БД и порядок выкладки для этого проекта.
+
+Зарегистрируйте проект в каталоге сервисов — создайте в своём репозитории файл `docs/service-catalog-entry.yml` по шаблону [service-catalog-entry.template.yml](../templates/service-catalog-entry.template.yml). Отдельного репозитория-каталога нет: Service Catalog MCP на сервере компании сам обойдёт GitLab и подхватит запись. Правила — в [service-discovery.md](process/service-discovery.md), установка MCP — в [mcp-installation.md](process/mcp-installation.md).
+
+### 8. Начать работу по модели main + develop
+
+Две постоянные ветки: `main` равна проду, `develop` — интеграция. Feature-ветки идут от `develop` и мержатся в неё; из `develop` релиз катится в `main`, откуда прод деплоится вручную.
+
+```
+feature/* ──► develop ──► main ──(ручной деплой)──► production
+                │
+                └──► автодеплой на тест
+```
+
+Ключевые правила:
+
+- `main` всегда равен проду; никаких прямых коммитов, только MR из `develop` или `hotfix/*`;
+- `develop` — сюда попадают все feature-ветки; после merge — автодеплой на тест;
+- feature-ветки короткие: часы или дни, не недели;
+- прод-деплой только руками — защищённым `manual job` в GitLab CI;
+- hotfix делается от `main` и после merge возвращается в `develop`.
+
+Полная схема с пайплайном и правилами — в [docs/process/gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md).
 
 ## Минимальная контрольная проверка
 
 - [ ] В README понятно, что это за проект.
-- [ ] Есть карта документов.
+- [ ] Есть карта документов (`docs/00-index.md`).
+- [ ] Есть `CLAUDE.md` с правилами для ИИ.
 - [ ] Есть профиль проекта и профиль выкладки.
-- [ ] Есть правила для LLM.
-- [ ] Есть шаблоны для задач и релизов.
+- [ ] Есть шаблоны `task-spec`, `implementation-plan`, `merge-request`.
 - [ ] Есть `.gitlab-ci.yml` и `CODEOWNERS`.
 - [ ] Нет токенов и паролей в файлах репозитория.
+- [ ] `main` защищена; прод-выкладка требует ручного подтверждения.
