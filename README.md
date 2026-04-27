@@ -8,6 +8,24 @@
 http://gitlab.karatov.co/ai_dev/standarts.git
 ```
 
+## Общая схема процесса
+
+```mermaid
+flowchart LR
+    Employee["Сотрудник"] --> Workstation["ПО на компе<br/>Docker, Codex/Claude, Git"]
+    Workstation --> GitLab["GitLab<br/>репозиторий, issues, MR, CI/CD"]
+    GitLab --> Prod["Прод-сервер<br/>выкладка из main/release"]
+```
+
+Минимальное ПО на рабочем компьютере:
+
+- **Git** — клонирование репозитория, ветки, коммиты и push в GitLab.
+- **Docker Desktop** или совместимый Docker Engine — локальный запуск сервисов и MCP.
+- **VSCode** — основная среда работы с проектом и файлами стандарта.
+- **Codex** или **Claude Code** — ИИ-агент для подготовки структуры, задач, MR и проверок.
+- **Терминал**: PowerShell, Windows Terminal, bash или другой shell для команд проекта.
+- **Доступ к GitLab** — пользователь, токен или SSH-ключ с минимально необходимыми правами.
+
 ## Быстрый старт: подготовить новый проект в VSCode
 
 1. Откройте в VSCode пустую папку будущего проекта.
