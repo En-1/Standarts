@@ -149,12 +149,13 @@ docker compose -f docker-compose.dev.yml up -d
 
 Полные правила по средам — в [environments.md](process/environments.md).
 
-### 7. Заполнить профили и зарегистрировать сервис в каталоге
+### 7. Заполнить профили, наблюдаемость и зарегистрировать сервис в каталоге
 
-Два коротких документа:
+Три коротких документа:
 
 - `docs/project-profile.md` — из [project-profile-template](../templates/project-profile-template.md). Обязательно заполните блоки «Предоставляемые возможности» и «Потребляемые возможности» — они питают каталог сервисов.
 - `docs/deployment-profile.md` — из [deployment-profile-template](../templates/deployment-profile-template.md). Здесь фиксируется прод-БД и порядок выкладки для этого проекта.
+- `docs/observability-profile.md` — из [observability-profile-template](../templates/observability-profile-template.md). Здесь фиксируются health endpoints, `/metrics`, формат логов, трейсы, дашборды, алерты, SLO и MCP наблюдаемости.
 
 Зарегистрируйте проект в каталоге сервисов — создайте в своём репозитории файл `docs/service-catalog-entry.yml` по шаблону [service-catalog-entry.template.yml](../templates/service-catalog-entry.template.yml). Отдельного репозитория-каталога нет: Service Catalog MCP на сервере компании сам обойдёт GitLab и подхватит запись. Правила — в [service-discovery.md](process/service-discovery.md), установка MCP — в [mcp-installation.md](process/mcp-installation.md).
 
@@ -184,6 +185,7 @@ feature/* ──► develop ──► main ──(ручной деплой)─�
 - [ ] Есть карта документов (`docs/00-index.md`).
 - [ ] Есть `CLAUDE.md` с правилами для ИИ.
 - [ ] Есть профиль проекта и профиль выкладки.
+- [ ] Есть профиль наблюдаемости.
 - [ ] Есть шаблоны `task-spec`, `implementation-plan`, `merge-request`.
 - [ ] Есть `.gitlab-ci.yml` и `CODEOWNERS`.
 - [ ] Нет токенов и паролей в файлах репозитория.

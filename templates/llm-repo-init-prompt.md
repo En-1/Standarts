@@ -26,7 +26,8 @@
 7. Подготовь `.gitlab-ci.yml` и `CODEOWNERS` по шаблону.
 8. Не добавляй токены, пароли, ключи и фиктивные секреты.
 9. Если данных не хватает, явно пометь, что нужно заполнить вручную.
-10. Разворачивай проект в Docker: добавь `Dockerfile`, `docker-compose.dev.yml` (PostgreSQL + ClickHouse как тестовые БД) и `.env.example`. Ничего не устанавливай на хост.
+10. Создай `docs/observability-profile.md` по шаблону: health endpoints, `/metrics`, логи, трейсы, дашборды, алерты, SLO и MCP наблюдаемости.
+11. Разворачивай проект в Docker: добавь `Dockerfile`, `docker-compose.dev.yml` (PostgreSQL + ClickHouse как тестовые БД) и `.env.example`. Ничего не устанавливай на хост.
 
 ## Обязательная структура
 
@@ -36,6 +37,7 @@ docs/
   00-index.md
   project-profile.md
   deployment-profile.md
+  observability-profile.md
 ai/
   constraints.md
   allowed-tools.md

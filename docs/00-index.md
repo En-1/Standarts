@@ -28,6 +28,7 @@
 - [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — готовый промпт для LLM.
 - [docker-compose.dev.template.yml](../templates/docker-compose.dev.template.yml) — dev-стек с PG и CH.
 - [env.example.template](../templates/env.example.template) — шаблон переменных окружения.
+- [observability-profile-template.md](../templates/observability-profile-template.md) — шаблон проектного файла `docs/observability-profile.md`.
 
 ## Когда я работаю с ИИ
 

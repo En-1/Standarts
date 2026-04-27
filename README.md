@@ -32,7 +32,7 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 1. Прочитай стандарт из указанного репозитория.
 2. Создай в текущем проекте минимальную рабочую структуру файлов.
 3. Подготовь README проекта понятным языком.
-4. Создай базовые документы в docs: индекс, профиль проекта, профиль выкладки.
+4. Создай базовые документы в docs: индекс, профиль проекта, профиль выкладки, профиль наблюдаемости.
 5. Создай правила для ИИ в ai: ограничения, разрешенные инструменты, самопроверку, формат ответа, анти-паттерны и правила эскалации.
 6. Добавь шаблоны для задач, плана реализации, проверки и релиза.
 7. Подготовь .gitlab-ci.yml и CODEOWNERS на основе шаблонов стандарта.
@@ -54,6 +54,7 @@ README.md
 docs/00-index.md
 docs/project-profile.md
 docs/deployment-profile.md
+docs/observability-profile.md
 ai/constraints.md
 ai/allowed-tools.md
 ai/self-checks.md
@@ -124,7 +125,7 @@ flowchart LR
    ```
 6. Положить в корень CI-конфиг и владельцев: [.gitlab-ci.yml](templates/gitlab-ci.template.yml), [CODEOWNERS](templates/CODEOWNERS.template).
 7. Настроить Docker-среду: `Dockerfile`, [docker-compose.dev.yml](templates/docker-compose.dev.template.yml), [.env.example](templates/env.example.template). На машине — только Docker, Git и IDE; PostgreSQL и ClickHouse поднимаются в контейнерах.
-8. Заполнить профили и правила процесса: [project-profile](templates/project-profile-template.md), [deployment-profile](templates/deployment-profile-template.md), [GitLab: репозитории и выкладка](docs/process/gitlab-repositories-and-deploy.md).
+8. Заполнить профили и правила процесса: [project-profile](templates/project-profile-template.md), [deployment-profile](templates/deployment-profile-template.md), [observability-profile](templates/observability-profile-template.md), [GitLab: репозитории и выкладка](docs/process/gitlab-repositories-and-deploy.md).
 
 Подробности и контрольный список — в [docs/03-initialize-new-repo.md](docs/03-initialize-new-repo.md).
 
