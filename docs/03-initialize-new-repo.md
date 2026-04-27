@@ -156,7 +156,7 @@ docker compose -f docker-compose.dev.yml up -d
 - `docs/project-profile.md` — из [project-profile-template](../templates/project-profile-template.md). Обязательно заполните блоки «Предоставляемые возможности» и «Потребляемые возможности» — они питают каталог сервисов.
 - `docs/deployment-profile.md` — из [deployment-profile-template](../templates/deployment-profile-template.md). Здесь фиксируется прод-БД и порядок выкладки для этого проекта.
 
-Зарегистрируйте проект в каталоге сервисов — создайте в своём репозитории файл `docs/service-catalog-entry.yml` по шаблону [service-catalog-entry.template.yml](../templates/service-catalog-entry.template.yml). Отдельного репозитория-каталога нет: Service Catalog MCP на сервере компании сам обойдёт GitLab и подхватит запись. Правила — в [service-discovery.md](process/service-discovery.md), установка MCP — в [mcp-installation.md](process/mcp-installation.md).
+Зарегистрируйте проект в каталоге сервисов — создайте в своём репозитории файл `docs/service-catalog-entry.yml` по шаблону [service-catalog-entry.template.yml](../templates/service-catalog-entry.template.yml). Это обязательный файл для любого проекта: он должен описывать не только технические capabilities, endpoints, tags и зависимости, но и бизнес-цели, ценность для продукта, целевую аудиторию, сценарии использования, функциональный охват и явные границы ответственности сервиса. Отдельного репозитория-каталога нет: Service Catalog MCP на сервере компании сам обойдёт GitLab и подхватит запись. Правила — в [service-discovery.md](process/service-discovery.md), установка MCP — в [mcp-installation.md](process/mcp-installation.md).
 
 Настройки MCP-серверов не задаются в проектном репозитории. Они регулируются корпоративным архитектором ПО и применяются из утверждённой конфигурации рабочей среды:
 
@@ -189,7 +189,7 @@ feature/* ──► develop ──► main ──(ручной деплой)─�
 - [ ] Есть карта документов (`docs/00-index.md`).
 - [ ] Есть `CLAUDE.md` с правилами для ИИ.
 - [ ] Есть профиль проекта и профиль выкладки.
-- [ ] Есть `docs/service-catalog-entry.yml`.
+- [ ] Есть заполненный `docs/service-catalog-entry.yml` с техническими полями и бизнес-смыслом: `business_value`, `audience`, `use_cases`, `functional_scope`, `out_of_scope`.
 - [ ] Есть шаблоны `task-spec`, `implementation-plan`, `merge-request`.
 - [ ] Есть `.gitlab-ci.yml` и `CODEOWNERS`.
 - [ ] Нет токенов и паролей в файлах репозитория.

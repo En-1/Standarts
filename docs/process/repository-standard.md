@@ -61,6 +61,8 @@ docs/
 - `docs/project-profile.md`
 - `docs/deployment-profile.md`
 - `docs/service-catalog-entry.yml`
+
+`docs/service-catalog-entry.yml` обязателен для любого проекта. Он должен быть заполнен как карточка сервиса для человека и агента: технические capabilities, dependencies, endpoints и tags дополняются бизнес-целями, ценностью, аудиторией, сценариями использования, функциональным охватом и явными границами ответственности.
 - `ai/*`
 - `templates/*`
 - `.gitlab-ci.yml`

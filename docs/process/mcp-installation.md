@@ -293,7 +293,7 @@ curl -N https://mcp.company.internal/catalog/mcp \
 
 На стороне проекта — один файл:
 
-1. Создать `docs/service-catalog-entry.yml` по [шаблону](../../templates/service-catalog-entry.template.yml).
+1. Создать и заполнить `docs/service-catalog-entry.yml` по [шаблону](../../templates/service-catalog-entry.template.yml). Файл обязателен для каждого проекта и должен содержать технические поля (`capabilities`, `dependencies`, `tags`, endpoints) и бизнес-поля (`business_value`, `audience`, `use_cases`, `functional_scope`, `out_of_scope`).
 2. Заполнить `id`, `capabilities`, `keywords`, `tags`, `api_contract`, `spec`.
 3. Смержить в `main`.
 

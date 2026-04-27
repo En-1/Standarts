@@ -77,10 +77,13 @@ def list_group_projects(group: str) -> list[dict[str, Any]]:
     return projects
 
 
-def fetch_catalog_entry(project_id: int | str) -> dict[str, Any] | None:
+def fetch_catalog_entry(project: dict[str, Any]) -> dict[str, Any] | None:
+    project_id = project["id"]
     encoded_path = quote(CATALOG_ENTRY_PATH, safe="")
-    refs = [CATALOG_DEFAULT_BRANCH, "main", "master"]
+    refs = [project.get("default_branch"), CATALOG_DEFAULT_BRANCH, "main", "master", "develop"]
     for ref in dict.fromkeys(refs):
+        if not ref:
+            continue
         try:
             file_info = gitlab_get_text(
                 f"/projects/{project_id}/repository/files/{encoded_path}/raw",
@@ -149,7 +152,7 @@ def refresh_entries() -> list[dict[str, Any]]:
             if project_id in seen_projects:
                 continue
             seen_projects.add(project_id)
-            entry = fetch_catalog_entry(project_id)
+            entry = fetch_catalog_entry(project)
             if entry:
                 entries.append(normalize_entry(project, entry))
 

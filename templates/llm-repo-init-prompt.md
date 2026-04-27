@@ -26,7 +26,7 @@
 7. Подготовь `.gitlab-ci.yml` и `CODEOWNERS` по шаблону.
 8. Не добавляй токены, пароли, ключи и фиктивные секреты.
 9. Если данных не хватает, явно пометь, что нужно заполнить вручную.
-10. Создай `docs/service-catalog-entry.yml` по шаблону и заполни capabilities, keywords, tags, dependencies и repository.
+10. Обязательно создай и заполни `docs/service-catalog-entry.yml` по шаблону. Заполни не только технические поля (`capabilities`, `keywords`, `tags`, `dependencies`, `repository`, endpoints), но и бизнес-смысл: `description`, `business_value`, `audience`, `use_cases`, `functional_scope`, `out_of_scope`, владельца и ссылки на спецификацию/контракт. Не оставляй эти поля пустыми без явного TODO.
 11. Не изменяй настройки MCP самостоятельно. Если MCP-серверы уже настроены в рабочей среде, используй утверждённую конфигурацию корпоративного архитектора ПО:
     - GitLab MCP: `http://10.0.3.71:8990/mcp`
     - Service Catalog MCP: `http://10.0.3.71:8991/mcp`
