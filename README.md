@@ -102,11 +102,11 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 
 - [GitLab: репозитории и выкладка](docs/process/gitlab-repositories-and-deploy.md)
 - [GitLab: issues и milestones](docs/process/gitlab-issues-milestones.md)
-- [Service discovery](docs/process/service-discovery.md)
+- [Service discovery](docs/process/service-discovery.md) — в разработке
 - [Регламент установки GitLab MCP и Service Catalog MCP](docs/process/mcp-installation.md)
 - [Текущая запись этого репозитория в каталоге](docs/service-catalog-entry.yml)
 
-### Наблюдаемость и архитектура
+### Наблюдаемость и архитектура — в разработке
 
 - [Наблюдаемость сервисов](docs/process/observability.md)
 - [MCP для наблюдаемости: раздел архитектора](docs/roles/architect-observability-mcp.md)
