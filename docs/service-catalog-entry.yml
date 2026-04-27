@@ -1,63 +1,65 @@
-id: ai-dev-standarts
-name: "AI Development Standards"
+id: ai-dev-mcp-servers
+name: "AI Dev MCP Servers"
 description: >
-  Практический стандарт разработки с ИИ-агентами для проектов в GitLab:
-  структура репозитория, шаблоны задач и MR, spec-driven workflow, правила
-  service discovery, observability, MCP и обязательный набор skills.
+  Локальные MCP-серверы для разработки с ИИ: GitLab MCP для работы с
+  репозиториями, файлами, issues и MR; Service Catalog MCP для поиска
+  существующих сервисов по capabilities, keywords и tags.
 
 status: active
 owner: "ai_dev"
 repository: "http://gitlab.karatov.co/ai_dev/standarts"
-spec: "http://gitlab.karatov.co/ai_dev/standarts/-/blob/main/README.md"
-api_contract: ""
+spec: "http://gitlab.karatov.co/ai_dev/standarts/-/blob/main/docs/process/mcp-installation.md"
+api_contract: "http://gitlab.karatov.co/ai_dev/standarts/-/blob/main/deploy/mcp/README.md"
 
 environments:
+  local:
+    gitlab_mcp: "http://192.168.0.81:8080/mcp"
+    service_catalog_mcp: "http://192.168.0.81:8081/mcp"
+    gitlab_mcp_health: "http://192.168.0.81:8080/healthz"
+    service_catalog_mcp_health: "http://192.168.0.81:8081/healthz"
   test: ""
   prod: ""
 
 capabilities:
-  - "standards.repository.bootstrap"
-  - "standards.ai-development.process-guidance"
-  - "standards.spec-driven.workflow"
-  - "standards.gitlab.delivery"
-  - "standards.gitlab.work-items"
-  - "standards.service-discovery.catalog-entry"
-  - "standards.observability.requirements"
-  - "standards.mcp.deployment"
-  - "standards.skills.bundle"
-  - "standards.docker-first.environment"
+  - "mcp.gitlab.repository.search"
+  - "mcp.gitlab.file.read"
+  - "mcp.gitlab.file.write"
+  - "mcp.gitlab.issue.create"
+  - "mcp.gitlab.merge-request.create"
+  - "mcp.service-catalog.refresh"
+  - "mcp.service-catalog.capability.search"
+  - "mcp.service-catalog.keyword.search"
+  - "mcp.service-catalog.tag.list"
+  - "mcp.service-catalog.service.details"
 
-consumers: []
+consumers:
+  - id: "ai-agent"
+    capability: "mcp.gitlab.repository.search"
+  - id: "ai-agent"
+    capability: "mcp.service-catalog.capability.search"
 
 dependencies:
   - service_id: "gitlab"
-    capability: "gitlab.repository.hosting"
+    capability: "gitlab.api.read"
   - service_id: "docker"
     capability: "docker.compose.runtime"
 
 keywords:
-  - "standard"
-  - "standarts"
-  - "стандарт разработки"
+  - "MCP"
+  - "GitLab MCP"
+  - "Service Catalog MCP"
+  - "service discovery"
+  - "каталог сервисов"
+  - "поиск сервисов"
+  - "capabilities"
+  - "GitLab API"
   - "ИИ-агенты"
   - "AI agents"
-  - "spec-kit"
-  - "spec-driven"
-  - "GitLab"
-  - "Merge Request"
-  - "MCP"
-  - "Service Catalog MCP"
-  - "GitLab MCP"
-  - "observability"
-  - "наблюдаемость"
-  - "skills"
-  - "Claude skills"
-  - "Docker-first"
 
 tags:
   domain: "platform"
-  type: "standard"
-  stack: "markdown"
+  type: "mcp"
+  stack: "node-python-docker"
   lifecycle: "active"
   owner: "ai_dev"
 

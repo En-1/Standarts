@@ -10,7 +10,7 @@ docs/
   00-index.md
   project-profile.md
   deployment-profile.md
-  observability-profile.md
+  service-catalog-entry.yml
   runbooks/
 ai/
   constraints.md
@@ -60,7 +60,7 @@ docs/
 - `README.md`
 - `docs/project-profile.md`
 - `docs/deployment-profile.md`
-- `docs/observability-profile.md`
+- `docs/service-catalog-entry.yml`
 - `ai/*`
 - `templates/*`
 - `.gitlab-ci.yml`
