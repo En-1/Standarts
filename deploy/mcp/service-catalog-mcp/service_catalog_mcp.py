@@ -48,7 +48,7 @@ def gitlab_get_text(path: str, params: dict[str, Any] | None = None) -> str:
     with httpx.Client(timeout=30.0, headers=gitlab_headers(), follow_redirects=True) as client:
         response = client.get(url, params=params)
         response.raise_for_status()
-        return response.text
+        return response.content.decode("utf-8")
 
 
 def project_web_url(project: dict[str, Any]) -> str:
