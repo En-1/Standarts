@@ -156,7 +156,7 @@ volumes:
 Замечания:
 
 - `image:` для `gitlab-mcp` — выбирается подходящая реализация (официальная Anthropic reference или проверенная community-сборка). Версия фиксируется явно, `latest` не используется.
-- `service-catalog-mcp` — ваш внутренний образ. Базовая логика: обойти проекты в `CATALOG_GROUPS`, прочитать `docs/service-catalog-entry.yml` из каждого через GitLab API, построить индекс, отдавать MCP-инструменты `search_by_capability`, `list_services_by_tag`, `get_service_details`.
+- `service-catalog-mcp` — ваш внутренний образ. Базовая логика: обойти проекты в `CATALOG_GROUPS`, прочитать `docs/service-catalog-entry.yml` из каждого через GitLab API, построить индекс, отдавать MCP-инструменты для машинного поиска (`search_by_capability`, `list_services_by_tag`, `get_service_details`) и человекочитаемых ответов (`catalog_overview`, `explain_service`, `search_services`).
 - Оба сервиса отдают HTTP/SSE на внутренние порты, наружу смотрит только nginx с TLS.
 
 ## Шаг 4. nginx.conf
@@ -220,6 +220,15 @@ docker compose logs -f
 ```bash
 curl -u <user>:<pass> https://mcp.company.internal/gitlab/healthz
 curl -u <user>:<pass> https://mcp.company.internal/catalog/healthz
+```
+
+Проверка человекочитаемого ответа каталога:
+
+```bash
+curl -N https://mcp.company.internal/catalog/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"catalog_overview","arguments":{"refresh":true}}}'
 ```
 
 ## Шаг 6. Настроить клиентов
@@ -304,8 +313,11 @@ curl -u <user>:<pass> https://mcp.company.internal/catalog/healthz
    - Для каждого — запросить файл `CATALOG_ENTRY_PATH` из ветки `main`.
    - Распарсить YAML, валидировать по схеме, добавить в индекс.
 2. Предоставить MCP-инструменты:
+   - `catalog_overview()` — человекочитаемая сводка всех сервисов: назначение, бизнес-ценность, capabilities, ссылки.
+   - `explain_service(service_id: str)` — карточка сервиса для пользователя и агента.
+   - `search_services(query: str)` — поиск с ответом в текстовом виде, пригодном для вставки в чат.
    - `search_by_capability(capability: str)` — точный и fuzzy-поиск по полю `capabilities`.
-   - `search_by_keywords(query: str)` — поиск по `keywords`, `name`, `description`.
+   - `search_by_keywords(query: str)` — поиск по `keywords`, `name`, `description`, `business_value`, `use_cases`, `functional_scope`.
    - `list_services_by_tag(tag_key: str, tag_value: str)`.
    - `get_service_details(id: str)` — полная запись + список потребителей.
 3. Принимать webhook на `POST /webhook` с проверкой подписи, обновлять запись одного проекта.

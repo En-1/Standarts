@@ -40,6 +40,32 @@ url = "http://10.0.3.71:8991/mcp"
 
 Запись этих MCP-серверов для каталога лежит в `docs/service-catalog-entry.yml`.
 
+### Человекочитаемые проверки
+
+`/mcp` — это JSON-RPC endpoint для агента, поэтому в браузере он не показывает обычную страницу. Для ответа, понятного человеку, используйте tools Service Catalog MCP:
+
+- `catalog_overview` — список сервисов с назначением, ценностью, capabilities и ссылками.
+- `explain_service` — карточка одного сервиса: зачем нужен, для кого, что умеет, что не входит в ответственность.
+- `search_services` — поиск по названию, бизнес-ценности, сценариям, capabilities, keywords и tags.
+
+Пример через `curl`:
+
+```bash
+curl -N http://10.0.3.71:8991/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"catalog_overview","arguments":{"refresh":true}}}'
+```
+
+Карточка конкретного сервиса:
+
+```bash
+curl -N http://10.0.3.71:8991/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"explain_service","arguments":{"service_id":"ai-dev-mcp-servers"}}}'
+```
+
 ## Секреты
 
 `.env` не коммитится. Токен GitLab хранится только локально в `deploy/mcp/.env`.

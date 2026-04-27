@@ -106,6 +106,11 @@ def normalize_entry(project: dict[str, Any], entry: dict[str, Any]) -> dict[str,
         "id": service_id,
         "name": entry.get("name") or project.get("name") or service_id,
         "description": entry.get("description") or "",
+        "business_value": entry.get("business_value") or "",
+        "audience": as_list(entry.get("audience")),
+        "use_cases": as_list(entry.get("use_cases")),
+        "functional_scope": as_list(entry.get("functional_scope")),
+        "out_of_scope": as_list(entry.get("out_of_scope")),
         "status": entry.get("status") or "active",
         "project_id": project.get("id"),
         "project_path": project_path,
@@ -164,11 +169,172 @@ def text_match(needle: str, values: list[Any]) -> bool:
     return any(normalized_needle in str(value).lower() for value in values)
 
 
+def as_list(value: Any) -> list[Any]:
+    if value is None or value == "":
+        return []
+    if isinstance(value, list):
+        return value
+    return [value]
+
+
+def clean_text(value: Any) -> str:
+    return " ".join(str(value or "").split())
+
+
+def bullet_list(values: list[Any], empty: str = "не указано") -> str:
+    normalized = [clean_text(value) for value in values if clean_text(value)]
+    if not normalized:
+        return f"- {empty}"
+    return "\n".join(f"- {value}" for value in normalized)
+
+
+def format_tags(tags: dict[str, Any]) -> str:
+    if not tags:
+        return "не указано"
+    return ", ".join(f"{key}={value}" for key, value in tags.items())
+
+
+def service_card(entry: dict[str, Any]) -> str:
+    raw = entry.get("raw") or {}
+    environments = raw.get("environments") or {}
+    local_environment = environments.get("local") if isinstance(environments, dict) else {}
+    if not isinstance(local_environment, dict):
+        local_environment = {}
+
+    endpoint_lines = [
+        f"- {key}: {value}"
+        for key, value in local_environment.items()
+        if clean_text(value)
+    ]
+    if not endpoint_lines:
+        endpoint_lines = ["- не указано"]
+
+    return "\n".join(
+        [
+            f"# {entry.get('name') or entry.get('id')}",
+            "",
+            f"**ID:** {entry.get('id')}",
+            f"**Статус:** {entry.get('status')}",
+            f"**Владелец:** {raw.get('owner') or 'не указан'}",
+            f"**Репозиторий:** {entry.get('web_url') or raw.get('repository') or 'не указан'}",
+            "",
+            "## Назначение",
+            clean_text(entry.get("description")) or "не указано",
+            "",
+            "## Бизнес-ценность",
+            clean_text(entry.get("business_value")) or "не указано",
+            "",
+            "## Для кого",
+            bullet_list(entry.get("audience", [])),
+            "",
+            "## Типовые сценарии",
+            bullet_list(entry.get("use_cases", [])),
+            "",
+            "## Функциональный охват",
+            bullet_list(entry.get("functional_scope", [])),
+            "",
+            "## Не входит в ответственность",
+            bullet_list(entry.get("out_of_scope", [])),
+            "",
+            "## Capabilities",
+            bullet_list(entry.get("capabilities", [])),
+            "",
+            "## Endpoint'ы",
+            "\n".join(endpoint_lines),
+            "",
+            "## Ссылки",
+            f"- spec: {entry.get('spec') or 'не указано'}",
+            f"- api_contract: {entry.get('api_contract') or 'не указано'}",
+            f"- tags: {format_tags(entry.get('tags', {}))}",
+        ]
+    )
+
+
+def short_service_summary(entry: dict[str, Any]) -> str:
+    business_value = clean_text(entry.get("business_value")) or "ценность не указана"
+    capabilities = ", ".join(str(item) for item in entry.get("capabilities", [])[:5])
+    if len(entry.get("capabilities", [])) > 5:
+        capabilities += ", ..."
+    return (
+        f"- {entry.get('id')} ({entry.get('status')}) — "
+        f"{clean_text(entry.get('description')) or entry.get('name')}. "
+        f"Ценность: {business_value}. "
+        f"Capabilities: {capabilities or 'не указано'}. "
+        f"Репозиторий: {entry.get('web_url') or 'не указан'}"
+    )
+
+
+def searchable_values(entry: dict[str, Any]) -> list[Any]:
+    return [
+        entry.get("id"),
+        entry.get("name"),
+        entry.get("description"),
+        entry.get("business_value"),
+        *entry.get("audience", []),
+        *entry.get("use_cases", []),
+        *entry.get("functional_scope", []),
+        *entry.get("keywords", []),
+        *entry.get("capabilities", []),
+        *entry.get("tags", {}).keys(),
+        *entry.get("tags", {}).values(),
+    ]
+
+
+def find_service_entry(service_id: str, refresh: bool = False) -> dict[str, Any] | None:
+    entries = get_entries(refresh=refresh)
+    for entry in entries:
+        if service_id in {entry.get("id"), entry.get("project_path"), entry.get("name")}:
+            return entry
+    return None
+
+
 @mcp.tool()
 def refresh_catalog() -> dict[str, Any]:
     """Refresh service catalog entries from GitLab."""
     entries = refresh_entries()
     return {"count": len(entries), "entries": entries}
+
+
+@mcp.tool()
+def catalog_overview(refresh: bool = False, limit: int = 20) -> str:
+    """Return a human-readable overview of services known to Service Catalog MCP."""
+    entries = get_entries(refresh=refresh)[:limit]
+    if not entries:
+        return "Каталог сервисов пуст: записи docs/service-catalog-entry.yml не найдены."
+
+    lines = [
+        "# Сервисы в каталоге",
+        "",
+        "Service Catalog MCP видит следующие сервисы. Это человекочитаемая сводка: назначение, бизнес-ценность, capabilities и ссылка на репозиторий.",
+        "",
+    ]
+    lines.extend(short_service_summary(entry) for entry in entries)
+    return "\n".join(lines)
+
+
+@mcp.tool()
+def explain_service(service_id: str, refresh: bool = False) -> str:
+    """Return a human-readable service card with purpose, business value, capabilities, links, and endpoints."""
+    entry = find_service_entry(service_id, refresh=refresh)
+    if not entry:
+        return f"Сервис `{service_id}` не найден в каталоге."
+    return service_card(entry)
+
+
+@mcp.tool()
+def search_services(query: str, limit: int = 10, refresh: bool = False) -> str:
+    """Search services and return a human-readable summary focused on business value and reuse."""
+    entries = get_entries(refresh=refresh)
+    matches = [entry for entry in entries if text_match(query, searchable_values(entry))]
+    if not matches:
+        return f"По запросу `{query}` сервисы не найдены."
+
+    lines = [
+        f"# Найденные сервисы по запросу: {query}",
+        "",
+    ]
+    lines.extend(short_service_summary(entry) for entry in matches[:limit])
+    return "\n".join(lines)
 
 
 @mcp.tool()
@@ -190,15 +356,7 @@ def search_by_keywords(query: str, limit: int = 20, refresh: bool = False) -> li
     entries = get_entries(refresh=refresh)
     matches = []
     for entry in entries:
-        searchable = [
-            entry.get("name"),
-            entry.get("description"),
-            *entry.get("keywords", []),
-            *entry.get("capabilities", []),
-            *entry.get("tags", {}).keys(),
-            *entry.get("tags", {}).values(),
-        ]
-        if text_match(query, searchable):
+        if text_match(query, searchable_values(entry)):
             matches.append(entry)
     return matches[:limit]
 
@@ -218,11 +376,7 @@ def list_services_by_tag(tag_key: str, tag_value: str = "", limit: int = 50, ref
 @mcp.tool()
 def get_service_details(service_id: str, refresh: bool = False) -> dict[str, Any] | None:
     """Return full service catalog entry by id or project path."""
-    entries = get_entries(refresh=refresh)
-    for entry in entries:
-        if service_id in {entry.get("id"), entry.get("project_path"), entry.get("name")}:
-            return entry
-    return None
+    return find_service_entry(service_id, refresh=refresh)
 
 
 if __name__ == "__main__":

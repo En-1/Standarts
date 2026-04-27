@@ -36,6 +36,12 @@
 
 - `id` — уникальный человекочитаемый идентификатор (`currency-rates`, `identity-auth`).
 - `name` — название.
+- `description` — краткое назначение сервиса.
+- `business_value` — какую бизнес- или продуктовую проблему решает сервис.
+- `audience` — для кого сервис предназначен.
+- `use_cases` — типовые сценарии использования.
+- `functional_scope` — что входит в ответственность сервиса.
+- `out_of_scope` — что явно не входит в ответственность сервиса.
 - `owner` — ответственная команда или человек.
 - `status` — `active` / `deprecated` / `planned`.
 - `repository` — ссылка на репозиторий в GitLab.
@@ -61,7 +67,9 @@
 | Инструмент | Назначение | Типовые вызовы |
 |---|---|---|
 | **GitLab MCP** | Поиск по проектам, файлам, issues, MR в GitLab. | `search_in_repositories`, `get_file_contents`, `list_projects`. |
-| **Service Catalog MCP** | Семантический поиск по каталогу по `capabilities`, `keywords`, `tags`. | `search_by_capability`, `list_services_by_tag`, `get_service_details`. |
+| **Service Catalog MCP** | Семантический поиск по каталогу по `capabilities`, `keywords`, `tags` и человекочитаемые карточки сервисов. | `catalog_overview`, `explain_service`, `search_services`, `search_by_capability`, `get_service_details`. |
+
+Для ответа человеку агент сначала вызывает `catalog_overview`, `search_services` или `explain_service`: эти tools возвращают готовый текст с назначением, бизнес-ценностью, владельцем, capabilities и ссылками. Структурные tools (`search_by_capability`, `get_service_details`) остаются для машинной обработки и построения планов.
 
 Порядок работы:
 
