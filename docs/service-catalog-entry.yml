@@ -13,10 +13,10 @@ api_contract: "http://gitlab.karatov.co/ai_dev/standarts/-/blob/main/deploy/mcp/
 
 environments:
   local:
-    gitlab_mcp: "http://192.168.0.81:8080/mcp"
-    service_catalog_mcp: "http://192.168.0.81:8081/mcp"
-    gitlab_mcp_health: "http://192.168.0.81:8080/healthz"
-    service_catalog_mcp_health: "http://192.168.0.81:8081/healthz"
+    gitlab_mcp: "http://10.0.3.71:8990/mcp"
+    service_catalog_mcp: "http://10.0.3.71:8991/mcp"
+    gitlab_mcp_health: "http://10.0.3.71:8990/healthz"
+    service_catalog_mcp_health: "http://10.0.3.71:8991/healthz"
   test: ""
   prod: ""
 

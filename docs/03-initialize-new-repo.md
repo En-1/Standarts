@@ -160,8 +160,8 @@ docker compose -f docker-compose.dev.yml up -d
 
 Настройки MCP-серверов не задаются в проектном репозитории. Они регулируются корпоративным архитектором ПО и применяются из утверждённой конфигурации рабочей среды:
 
-- GitLab MCP: `http://192.168.0.81:8080/mcp`
-- Service Catalog MCP: `http://192.168.0.81:8081/mcp`
+- GitLab MCP: `http://10.0.3.71:8990/mcp`
+- Service Catalog MCP: `http://10.0.3.71:8991/mcp`
 
 ### 8. Начать работу по модели main + develop
 

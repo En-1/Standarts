@@ -28,8 +28,8 @@
 9. Если данных не хватает, явно пометь, что нужно заполнить вручную.
 10. Создай `docs/service-catalog-entry.yml` по шаблону и заполни capabilities, keywords, tags, dependencies и repository.
 11. Не изменяй настройки MCP самостоятельно. Если MCP-серверы уже настроены в рабочей среде, используй утверждённую конфигурацию корпоративного архитектора ПО:
-    - GitLab MCP: `http://192.168.0.81:8080/mcp`
-    - Service Catalog MCP: `http://192.168.0.81:8081/mcp`
+    - GitLab MCP: `http://10.0.3.71:8990/mcp`
+    - Service Catalog MCP: `http://10.0.3.71:8991/mcp`
 12. Разворачивай проект в Docker: добавь `Dockerfile`, `docker-compose.dev.yml` (PostgreSQL + ClickHouse как тестовые БД) и `.env.example`. Ничего не устанавливай на хост.
 
 ## Обязательная структура
