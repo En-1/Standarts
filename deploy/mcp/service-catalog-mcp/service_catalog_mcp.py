@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -26,7 +28,9 @@ CATALOG_GROUPS = [part.strip() for part in env("CATALOG_GROUPS").split(",") if p
 CATALOG_ENTRY_PATH = env("CATALOG_ENTRY_PATH", "docs/service-catalog-entry.yml")
 CATALOG_DEFAULT_BRANCH = env("CATALOG_DEFAULT_BRANCH", "main")
 CATALOG_CACHE_PATH = Path(env("CATALOG_CACHE_PATH", "/data/service-catalog-cache.json"))
-CACHE_TTL_SECONDS = int(env("CATALOG_CACHE_TTL_SECONDS", "3600"))
+CACHE_TTL_SECONDS = int(env("CATALOG_CACHE_TTL_SECONDS", "1800"))
+REFRESH_INTERVAL_SECONDS = int(env("CATALOG_REFRESH_INTERVAL_SECONDS", "1800"))
+REFRESH_LOCK = threading.Lock()
 
 
 def gitlab_headers() -> dict[str, str]:
@@ -144,20 +148,53 @@ def refresh_entries() -> list[dict[str, Any]]:
     if not CATALOG_GROUPS:
         raise RuntimeError("CATALOG_GROUPS must contain at least one GitLab group path")
 
-    entries: list[dict[str, Any]] = []
-    seen_projects: set[int] = set()
-    for group in CATALOG_GROUPS:
-        for project in list_group_projects(group):
-            project_id = int(project["id"])
-            if project_id in seen_projects:
-                continue
-            seen_projects.add(project_id)
-            entry = fetch_catalog_entry(project)
-            if entry:
-                entries.append(normalize_entry(project, entry))
+    with REFRESH_LOCK:
+        entries: list[dict[str, Any]] = []
+        seen_projects: set[int] = set()
+        for group in CATALOG_GROUPS:
+            for project in list_group_projects(group):
+                project_id = int(project["id"])
+                if project_id in seen_projects:
+                    continue
+                seen_projects.add(project_id)
+                entry = fetch_catalog_entry(project)
+                if entry:
+                    entries.append(normalize_entry(project, entry))
 
-    save_cache(entries)
-    return entries
+        save_cache(entries)
+        return entries
+
+
+def refresh_loop() -> None:
+    if REFRESH_INTERVAL_SECONDS <= 0:
+        print("Service Catalog auto-refresh is disabled", file=sys.stderr, flush=True)
+        return
+
+    print(
+        f"Service Catalog auto-refresh interval: {REFRESH_INTERVAL_SECONDS}s",
+        file=sys.stderr,
+        flush=True,
+    )
+    while True:
+        time.sleep(REFRESH_INTERVAL_SECONDS)
+        try:
+            entries = refresh_entries()
+            print(
+                f"Service Catalog auto-refresh complete: {len(entries)} entries",
+                file=sys.stderr,
+                flush=True,
+            )
+        except Exception as error:
+            print(
+                f"Service Catalog auto-refresh failed: {error}",
+                file=sys.stderr,
+                flush=True,
+            )
+
+
+def start_refresh_loop() -> None:
+    thread = threading.Thread(target=refresh_loop, name="catalog-refresh-loop", daemon=True)
+    thread.start()
 
 
 def get_entries(refresh: bool = False) -> list[dict[str, Any]]:
@@ -388,4 +425,5 @@ def get_service_details(service_id: str, refresh: bool = False) -> dict[str, Any
 
 
 if __name__ == "__main__":
+    start_refresh_loop()
     mcp.run()

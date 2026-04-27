@@ -116,8 +116,9 @@ services:
       CATALOG_GROUPS: "product,platform,integrations"
       # Путь к файлу-записи внутри каждого проекта
       CATALOG_ENTRY_PATH: "docs/service-catalog-entry.yml"
-      # Расписание полного пересканирования
-      CATALOG_RESCAN_CRON: "0 * * * *"
+      # Полное автоматическое пересканирование каждые 30 минут
+      CATALOG_REFRESH_INTERVAL_SECONDS: "1800"
+      CATALOG_CACHE_TTL_SECONDS: "1800"
       MCP_TRANSPORT: "sse"
       MCP_HTTP_PORT: "8081"
     secrets:
@@ -271,7 +272,17 @@ curl -N https://mcp.company.internal/catalog/mcp \
 Правила использования — в docs/process/service-discovery.md.
 ```
 
-## Шаг 7. Webhook на обновление индекса (опционально)
+## Шаг 7. Автоматическое обновление индекса
+
+Service Catalog MCP сам пересобирает индекс каждые 30 минут:
+
+- `CATALOG_REFRESH_INTERVAL_SECONDS=1800` — фоновый scan GitLab-групп;
+- `CATALOG_CACHE_TTL_SECONDS=1800` — TTL локального cache для запросов;
+- `CATALOG_REFRESH_INTERVAL_SECONDS=0` — отключить фоновый scan, если обновление полностью вынесено во внешний планировщик.
+
+Ответственность за настройки интервала и список `CATALOG_GROUPS` — корпоративный архитектор ПО или платформа, эксплуатирующая MCP.
+
+## Шаг 8. Webhook на обновление индекса (опционально)
 
 В GitLab → нужная группа → Settings → Webhooks:
 
@@ -279,7 +290,7 @@ curl -N https://mcp.company.internal/catalog/mcp \
 - Триггеры: `Push events` только для веток `main`.
 - Secret token: общий с `service-catalog-mcp` (`CATALOG_WEBHOOK_SECRET`).
 
-При push'е в `main` MCP обновляет запись этого проекта мгновенно, не дожидаясь следующего scan'а.
+При push'е в `main` или default branch MCP обновляет запись этого проекта мгновенно, не дожидаясь следующего scan'а. Если webhook не настроен, актуализация произойдёт при ближайшем 30-минутном scan'е.
 
 ## Эксплуатация
 
@@ -297,7 +308,7 @@ curl -N https://mcp.company.internal/catalog/mcp \
 2. Заполнить `id`, `capabilities`, `keywords`, `tags`, `api_contract`, `spec`.
 3. Смержить в `main`.
 
-На стороне MCP ничего не нужно делать — либо дождитесь следующего scan'а (по расписанию), либо webhook обновит индекс сразу.
+На стороне MCP ничего не нужно делать — либо дождитесь ближайшего 30-минутного scan'а, либо вызовите `refresh_catalog` вручную, либо webhook обновит индекс сразу.
 
 ## Удаление проекта из индекса
 
@@ -308,9 +319,9 @@ curl -N https://mcp.company.internal/catalog/mcp \
 
 Если готового образа нет, внутренняя команда собирает тонкую обёртку. Базовая логика:
 
-1. При старте и по `CATALOG_RESCAN_CRON`:
+1. При старте по запросу, вручную через `refresh_catalog` и автоматически каждые `CATALOG_REFRESH_INTERVAL_SECONDS` секунд:
    - Получить список проектов в `CATALOG_GROUPS` через GitLab API.
-   - Для каждого — запросить файл `CATALOG_ENTRY_PATH` из ветки `main`.
+   - Для каждого — запросить файл `CATALOG_ENTRY_PATH` из default branch, затем из `main`, `master`, `develop`.
    - Распарсить YAML, валидировать по схеме, добавить в индекс.
 2. Предоставить MCP-инструменты:
    - `catalog_overview()` — человекочитаемая сводка всех сервисов: назначение, бизнес-ценность, capabilities, ссылки.

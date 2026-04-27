@@ -31,6 +31,8 @@ services:
       CATALOG_ENTRY_PATH: ${CATALOG_ENTRY_PATH:-docs/service-catalog-entry.yml}
       CATALOG_DEFAULT_BRANCH: ${CATALOG_DEFAULT_BRANCH:-main}
       CATALOG_CACHE_PATH: ${CATALOG_CACHE_PATH:-/data/service-catalog-cache.json}
+      CATALOG_CACHE_TTL_SECONDS: ${CATALOG_CACHE_TTL_SECONDS:-1800}
+      CATALOG_REFRESH_INTERVAL_SECONDS: ${CATALOG_REFRESH_INTERVAL_SECONDS:-1800}
       MCP_PORT: "8081"
     volumes:
       - service-catalog-cache:/data
