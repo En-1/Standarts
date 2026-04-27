@@ -1,0 +1,70 @@
+id: ai-dev-standarts
+name: "AI Development Standards"
+description: >
+  Практический стандарт разработки с ИИ-агентами для проектов в GitLab:
+  структура репозитория, шаблоны задач и MR, spec-driven workflow, правила
+  service discovery, observability, MCP и обязательный набор skills.
+
+status: active
+owner: "ai_dev"
+repository: "http://gitlab.karatov.co/ai_dev/standarts"
+spec: "http://gitlab.karatov.co/ai_dev/standarts/-/blob/main/README.md"
+api_contract: ""
+
+environments:
+  test: ""
+  prod: ""
+
+capabilities:
+  - "standards.repository.bootstrap"
+  - "standards.ai-development.process-guidance"
+  - "standards.spec-driven.workflow"
+  - "standards.gitlab.delivery"
+  - "standards.gitlab.work-items"
+  - "standards.service-discovery.catalog-entry"
+  - "standards.observability.requirements"
+  - "standards.mcp.deployment"
+  - "standards.skills.bundle"
+  - "standards.docker-first.environment"
+
+consumers: []
+
+dependencies:
+  - service_id: "gitlab"
+    capability: "gitlab.repository.hosting"
+  - service_id: "docker"
+    capability: "docker.compose.runtime"
+
+keywords:
+  - "standard"
+  - "standarts"
+  - "стандарт разработки"
+  - "ИИ-агенты"
+  - "AI agents"
+  - "spec-kit"
+  - "spec-driven"
+  - "GitLab"
+  - "Merge Request"
+  - "MCP"
+  - "Service Catalog MCP"
+  - "GitLab MCP"
+  - "observability"
+  - "наблюдаемость"
+  - "skills"
+  - "Claude skills"
+  - "Docker-first"
+
+tags:
+  domain: "platform"
+  type: "standard"
+  stack: "markdown"
+  lifecycle: "active"
+  owner: "ai_dev"
+
+contacts:
+  chat: ""
+  email: ""
+
+meta:
+  registered_at: "2026-04-27"
+  last_reviewed_at: "2026-04-27"

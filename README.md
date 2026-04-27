@@ -157,6 +157,7 @@ flowchart LR
 - [Стандарт репозитория](docs/process/repository-standard.md)
 - [Среды: dev, test, prod](docs/process/environments.md)
 - [Наблюдаемость сервисов](docs/process/observability.md)
+- [Раздел архитектора: MCP для наблюдаемости](docs/roles/architect-observability-mcp.md)
 - [Поиск существующих сервисов](docs/process/service-discovery.md)
 - [Установка MCP на сервере компании](docs/process/mcp-installation.md)
 - [Карта скиллов для ИИ](docs/process/skills-map.md)

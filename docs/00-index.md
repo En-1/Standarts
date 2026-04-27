@@ -52,6 +52,10 @@
 - [gitlab-ci.template.yml](../templates/gitlab-ci.template.yml) — шаблон пайплайна.
 - [CODEOWNERS.template](../templates/CODEOWNERS.template) — шаблон владельцев кода.
 
+## Для архитектора
+
+- [architect-observability-mcp.md](roles/architect-observability-mcp.md) — MCP для наблюдаемости: архитектурная схема и docker-compose примеры.
+
 ## Справочники
 
 - [operating-model.md](process/operating-model.md) — как работаем вдвоём.

@@ -1,0 +1,46 @@
+services:
+  gitlab-mcp:
+    build:
+      context: ./gitlab-mcp
+    image: archi-vibe/gitlab-mcp:local
+    container_name: archi-vibe-gitlab-mcp
+    restart: unless-stopped
+    environment:
+      GITLAB_API_URL: ${GITLAB_API_URL}
+      GITLAB_PERSONAL_ACCESS_TOKEN: ${GITLAB_PERSONAL_ACCESS_TOKEN}
+      MCP_PORT: "8080"
+    ports:
+      - "${MCP_BIND_HOST:-127.0.0.1}:${GITLAB_MCP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  service-catalog-mcp:
+    build:
+      context: ./service-catalog-mcp
+    image: archi-vibe/service-catalog-mcp:local
+    container_name: archi-vibe-service-catalog-mcp
+    restart: unless-stopped
+    environment:
+      GITLAB_URL: ${GITLAB_URL}
+      GITLAB_API_URL: ${GITLAB_API_URL}
+      GITLAB_PERSONAL_ACCESS_TOKEN: ${GITLAB_PERSONAL_ACCESS_TOKEN}
+      CATALOG_GROUPS: ${CATALOG_GROUPS}
+      CATALOG_ENTRY_PATH: ${CATALOG_ENTRY_PATH:-docs/service-catalog-entry.yml}
+      CATALOG_DEFAULT_BRANCH: ${CATALOG_DEFAULT_BRANCH:-main}
+      CATALOG_CACHE_PATH: ${CATALOG_CACHE_PATH:-/data/service-catalog-cache.json}
+      MCP_PORT: "8081"
+    volumes:
+      - service-catalog-cache:/data
+    ports:
+      - "${MCP_BIND_HOST:-127.0.0.1}:${SERVICE_CATALOG_MCP_PORT:-8081}:8081"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  service-catalog-cache:
