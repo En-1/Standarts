@@ -149,7 +149,7 @@ docker compose -f docker-compose.dev.yml up -d
 
 Полные правила по средам — в [environments.md](process/environments.md).
 
-### 7. Заполнить профили, подключить MCP и зарегистрировать сервис в каталоге
+### 7. Заполнить профили и зарегистрировать сервис в каталоге
 
 Два профиля и запись каталога:
 
@@ -158,7 +158,7 @@ docker compose -f docker-compose.dev.yml up -d
 
 Зарегистрируйте проект в каталоге сервисов — создайте в своём репозитории файл `docs/service-catalog-entry.yml` по шаблону [service-catalog-entry.template.yml](../templates/service-catalog-entry.template.yml). Отдельного репозитория-каталога нет: Service Catalog MCP на сервере компании сам обойдёт GitLab и подхватит запись. Правила — в [service-discovery.md](process/service-discovery.md), установка MCP — в [mcp-installation.md](process/mcp-installation.md).
 
-Подключите MCP-серверы в конфигурации агента:
+Настройки MCP-серверов не задаются в проектном репозитории. Они регулируются корпоративным архитектором ПО и применяются из утверждённой конфигурации рабочей среды:
 
 - GitLab MCP: `http://192.168.0.81:8080/mcp`
 - Service Catalog MCP: `http://192.168.0.81:8081/mcp`

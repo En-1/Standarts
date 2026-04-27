@@ -12,7 +12,7 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 
 ```mermaid
 flowchart LR
-    Employee["Сотрудник"] --> Workstation["ПО на компе<br/>Docker, Codex/Claude, Git"]
+    Employee["Сотрудник"] --> Workstation["Рабочая среда сотрудника<br/>Git, Docker, VSCode, ИИ-агент"]
     Workstation --> GitLab["GitLab<br/>репозиторий, issues, MR, CI/CD"]
     GitLab --> Prod["Прод-сервер<br/>выкладка из main/release"]
 ```
@@ -20,11 +20,13 @@ flowchart LR
 Минимальное ПО на рабочем компьютере:
 
 - **Git** — клонирование репозитория, ветки, коммиты и push в GitLab.
-- **Docker Desktop** или совместимый Docker Engine — локальный запуск сервисов и MCP.
+- **Docker** или корпоративная контейнерная среда — запуск контейнеризированных зависимостей проекта при необходимости.
 - **VSCode** — основная среда работы с проектом и файлами стандарта.
 - **Codex** или **Claude Code** — ИИ-агент для подготовки структуры, задач, MR и проверок.
 - **Терминал**: PowerShell, Windows Terminal, bash или другой shell для команд проекта.
 - **Доступ к GitLab** — пользователь, токен или SSH-ключ с минимально необходимыми правами.
+
+Настройки MCP-серверов регулируются корпоративным архитектором ПО и применяются только из утверждённой конфигурации рабочей среды.
 
 ## Быстрый старт: подготовить новый проект в VSCode
 
@@ -53,7 +55,7 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 6. Добавь шаблоны для задач, плана реализации, проверки и релиза.
 7. Подготовь .gitlab-ci.yml и CODEOWNERS на основе шаблонов стандарта.
 8. Скопируй обязательные скиллы из skills/ в .claude/skills/ проекта.
-9. Подключи MCP-серверы в конфигурации агента:
+9. Не изменяй настройки MCP самостоятельно. Если в рабочей среде уже настроены MCP-серверы, используй утверждённую конфигурацию корпоративного архитектора ПО:
    - GitLab MCP: http://192.168.0.81:8080/mcp
    - Service Catalog MCP: http://192.168.0.81:8081/mcp
 10. Не добавляй токены, пароли, ключи и фиктивные секреты.
@@ -86,7 +88,7 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 - [Стандарт структуры репозитория](docs/process/repository-standard.md)
 - [Промпт для LLM-инициализации](templates/llm-repo-init-prompt.md)
 - [Шаблон записи каталога сервисов](templates/service-catalog-entry.template.yml)
-- [Локальный Docker Compose для MCP](deploy/mcp/README.md)
+- [Docker Compose MCP-серверов для архитектора ПО](deploy/mcp/README.md)
 
 ### Работа по задачам
 
@@ -96,18 +98,18 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 - [Классификация риска](docs/process/risk-classification.md)
 - [Обязательные проверки](docs/process/quality-gates.md)
 
-### GitLab, MCP и каталог сервисов
+### GitLab, каталог сервисов и MCP-регламенты
 
 - [GitLab: репозитории и выкладка](docs/process/gitlab-repositories-and-deploy.md)
 - [GitLab: issues и milestones](docs/process/gitlab-issues-milestones.md)
 - [Service discovery](docs/process/service-discovery.md)
-- [Установка GitLab MCP и Service Catalog MCP](docs/process/mcp-installation.md)
+- [Регламент установки GitLab MCP и Service Catalog MCP](docs/process/mcp-installation.md)
 - [Текущая запись этого репозитория в каталоге](docs/service-catalog-entry.yml)
 
 ### Наблюдаемость и архитектура
 
 - [Наблюдаемость сервисов](docs/process/observability.md)
-- [MCP для наблюдаемости](docs/roles/architect-observability-mcp.md)
+- [MCP для наблюдаемости: раздел архитектора](docs/roles/architect-observability-mcp.md)
 - [Среды dev/test/prod](docs/process/environments.md)
 - [Базовая безопасность](docs/process/security-baseline.md)
 
@@ -136,4 +138,4 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 
 ## Главное правило безопасности
 
-Токены, пароли и другие секреты не хранятся в файлах репозитория. MCP подключаются через конфигурацию агента или защищённое окружение, а не через коммит в проект.
+Токены, пароли и другие секреты не хранятся в файлах репозитория. Настройки MCP находятся в зоне ответственности корпоративного архитектора ПО и не коммитятся в проект.

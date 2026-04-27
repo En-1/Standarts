@@ -6,7 +6,7 @@
 
 На машине разработчика устанавливается только:
 
-- Docker Desktop (Windows/macOS) или Docker Engine + Compose (Linux);
+- Docker или корпоративная контейнерная среда;
 - Git;
 - Любая IDE.
 
@@ -16,10 +16,10 @@
 
 ```mermaid
 flowchart LR
-    subgraph PC["ПК пользователя"]
+    subgraph PC["Рабочая станция сотрудника"]
         IDE["IDE"]
         GitCli["Git"]
-        DockerPC["Docker Desktop"]
+        DockerPC["Docker или корпоративная<br/>контейнерная среда"]
         ClaudePC["Claude Code<br/>ядровые + стек-скиллы"]
         SpecKit["spec-kit CLI"]
         subgraph DevStack["docker compose dev"]
@@ -56,7 +56,7 @@ flowchart LR
     S1 -->|ручной job из main| Prod
 ```
 
-- **ПК пользователя** — только Docker, Git и IDE; всё остальное в контейнерах.
+- **Рабочая станция сотрудника** — только контейнерная среда, Git и IDE; всё остальное в контейнерах.
 - **Сервер1** — GitLab и CI-инфраструктура. Здесь живут код, задачи, пайплайны и артефакты сборки.
 - **СерверТест** — тестовый стенд с Docker Engine и контейнерами приложения и БД.
 - **ПродСреда** — прод-инфраструктура; БД определяется индивидуально в `deployment-profile.md`.

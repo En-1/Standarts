@@ -41,10 +41,10 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    subgraph PC["ПК пользователя"]
+    subgraph PC["Рабочая станция сотрудника"]
         IDE["IDE"]
         GitCli["Git"]
-        DockerPC["Docker Desktop"]
+        DockerPC["Docker или корпоративная<br/>контейнерная среда"]
         ClaudePC["Claude Code<br/>ядровые + стек-скиллы"]
         SpecKit["spec-kit CLI"]
         subgraph DevStack["docker compose dev"]
