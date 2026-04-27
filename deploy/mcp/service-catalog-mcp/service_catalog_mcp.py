@@ -181,6 +181,10 @@ def clean_text(value: Any) -> str:
     return " ".join(str(value or "").split())
 
 
+def sentence_fragment(value: Any) -> str:
+    return clean_text(value).rstrip(".")
+
+
 def bullet_list(values: list[Any], empty: str = "не указано") -> str:
     normalized = [clean_text(value) for value in values if clean_text(value)]
     if not normalized:
@@ -251,13 +255,14 @@ def service_card(entry: dict[str, Any]) -> str:
 
 
 def short_service_summary(entry: dict[str, Any]) -> str:
-    business_value = clean_text(entry.get("business_value")) or "ценность не указана"
+    description = sentence_fragment(entry.get("description")) or str(entry.get("name") or entry.get("id"))
+    business_value = sentence_fragment(entry.get("business_value")) or "ценность не указана"
     capabilities = ", ".join(str(item) for item in entry.get("capabilities", [])[:5])
     if len(entry.get("capabilities", [])) > 5:
         capabilities += ", ..."
     return (
         f"- {entry.get('id')} ({entry.get('status')}) — "
-        f"{clean_text(entry.get('description')) or entry.get('name')}. "
+        f"{description}. "
         f"Ценность: {business_value}. "
         f"Capabilities: {capabilities or 'не указано'}. "
         f"Репозиторий: {entry.get('web_url') or 'не указан'}"
