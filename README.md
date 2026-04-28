@@ -12,14 +12,8 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 
 Бизнес-схема полного пути сервиса:
 
-![Как создаётся и запускается новый сервис](docs/assets/service-development-infographic.svg)
+![Как создаётся и запускается новый сервис](docs/assets/service-development-infographic.png)
 
-```mermaid
-flowchart LR
-    Employee["Сотрудник"] --> Workstation["Рабочая среда сотрудника<br/>Git, Docker, VSCode, ИИ-агент"]
-    Workstation --> GitLab["GitLab<br/>репозиторий, issues, MR, CI/CD"]
-    GitLab --> Prod["Прод-сервер<br/>выкладка из protected ветки prod"]
-```
 
 Минимальное ПО на рабочем компьютере:
 
