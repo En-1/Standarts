@@ -117,7 +117,7 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 - [GitLab: issues и milestones](docs/process/gitlab-issues-milestones.md)
 - [Service discovery](docs/process/service-discovery.md) — в разработке
 - [Регламент установки GitLab MCP и Service Catalog MCP](docs/process/mcp-installation.md)
-- [Адреса MCP-серверов: где взять и как применять](docs/process/mcp-endpoints.md)
+- [Адреса MCP-серверов: где взять и как применять](docs/process/mcp-endpoints.md) — единая точка правды `~/.archi-vibe/mcp-endpoints.env`, скрипты [bash](scripts/setup-mcp-endpoints.sh) / [PowerShell](scripts/setup-mcp-endpoints.ps1).
 - [Политика GitLab-токена для ИИ-агента](docs/process/gitlab-token-policy.md)
 - [Текущая запись этого репозитория в каталоге](docs/service-catalog-entry.yml)
 

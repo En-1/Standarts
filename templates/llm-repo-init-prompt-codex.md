@@ -17,20 +17,24 @@ Codex читает `AGENTS.md` (либо `CODEX.md`/`.codex/agent.md` в зав�
 
 ### MCP-конфигурация
 
-MCP для Codex настраивается в пользовательском `~/.codex/config.toml`. В сам репозиторий конфиг не коммитится. В `README.md` или `AGENTS.md` подскажи пользователю, как добавить серверы:
+MCP для Codex настраивается **один раз** в пользовательском `~/.codex/config.toml`. В сам репозиторий конфиг не коммитится.
 
-```toml
-[features]
-"rmcp_client" = true
+1. Проверь, заданы ли `MCP_GITLAB_URL` и `MCP_CATALOG_URL` в окружении.
+2. В `AGENTS.md` или `README.md` проекта добавь блок-инструкцию пользователю — какой раздел нужно один раз добавить в его `~/.codex/config.toml`:
 
-[mcp_servers.gitlab]
-url = "${MCP_GITLAB_URL}"
+   ```toml
+   [features]
+   "rmcp_client" = true
 
-[mcp_servers."service-catalog"]
-url = "${MCP_CATALOG_URL}"
-```
+   [mcp_servers.gitlab]
+   url = "${MCP_GITLAB_URL}"
 
-Если значения переменных неизвестны — оставь TODO и не подставляй сам.
+   [mcp_servers."service-catalog"]
+   url = "${MCP_CATALOG_URL}"
+   ```
+
+3. Если переменные **не заданы** — оставь TODO и попроси пользователя выполнить `bash scripts/setup-mcp-endpoints.sh` (см. [docs/process/mcp-endpoints.md](../docs/process/mcp-endpoints.md) стандарта).
+4. Не запрашивай URL у пользователя в чате открытым текстом и не подставляй реальные значения в файлы репозитория — точка правды остаётся `~/.archi-vibe/mcp-endpoints.env`.
 
 ### Скиллы
 
