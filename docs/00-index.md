@@ -68,7 +68,6 @@
 - [observability.md](process/observability.md) — наблюдаемость сервисов: сигналы, SLO, алерты.
 - [service-discovery.md](process/service-discovery.md) — поиск существующих сервисов и переиспользование вместо дублирования.
 - [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.
-- [mcp-endpoints.md](process/mcp-endpoints.md) — где взять адреса MCP и как их применять.
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности (первоисточник).
 - [service-development-infographic.png](assets/service-development-infographic.png) — бизнес-инфографика пути нового сервиса.
 - [service-deployment-architecture.svg](assets/service-deployment-architecture.svg) — техническая схема production-деплоя.

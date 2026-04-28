@@ -24,13 +24,11 @@ MCP для Codex настраивается в пользовательском 
 "rmcp_client" = true
 
 [mcp_servers.gitlab]
-url = "${MCP_GITLAB_URL}"
+url = "http://10.0.3.71:8990/mcp"
 
 [mcp_servers."service-catalog"]
-url = "${MCP_CATALOG_URL}"
+url = "http://10.0.3.71:8991/mcp"
 ```
-
-Если значения переменных неизвестны — оставь TODO и не подставляй сам.
 
 ### Скиллы
 

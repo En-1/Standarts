@@ -63,10 +63,8 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 7. Подготовь .gitlab-ci.yml и CODEOWNERS на основе шаблонов стандарта.
 8. Скопируй обязательные скиллы из skills/ в .claude/skills/ проекта.
 9. Не изменяй настройки MCP самостоятельно. Если в рабочей среде уже настроены MCP-серверы, используй утверждённую конфигурацию корпоративного архитектора ПО:
-   - GitLab MCP: `${MCP_GITLAB_URL}`
-   - Service Catalog MCP: `${MCP_CATALOG_URL}`
-
-   Где взять значения и как применять — см. [docs/process/mcp-endpoints.md](docs/process/mcp-endpoints.md).
+   - GitLab MCP: http://10.0.3.71:8990/mcp
+   - Service Catalog MCP: http://10.0.3.71:8991/mcp
 10. Не добавляй токены, пароли, ключи и фиктивные секреты.
 11. Если данных не хватает, оставь понятные TODO и перечисли их в конце ответа.
 
@@ -117,7 +115,6 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 - [GitLab: issues и milestones](docs/process/gitlab-issues-milestones.md)
 - [Service discovery](docs/process/service-discovery.md) — в разработке
 - [Регламент установки GitLab MCP и Service Catalog MCP](docs/process/mcp-installation.md)
-- [Адреса MCP-серверов: где взять и как применять](docs/process/mcp-endpoints.md)
 - [Политика GitLab-токена для ИИ-агента](docs/process/gitlab-token-policy.md)
 - [Текущая запись этого репозитория в каталоге](docs/service-catalog-entry.yml)
 

@@ -30,13 +30,11 @@
 ```json
 {
   "mcpServers": {
-    "gitlab": { "url": "${MCP_GITLAB_URL}" },
-    "service-catalog": { "url": "${MCP_CATALOG_URL}" }
+    "gitlab": { "transport": "sse", "url": "http://10.0.3.71:8990/mcp" },
+    "service-catalog": { "transport": "sse", "url": "http://10.0.3.71:8991/mcp" }
   }
 }
 ```
-
-Если значения переменных неизвестны — оставь TODO и не подставляй сам.
 
 ### Структура каталогов проекта
 
