@@ -33,7 +33,7 @@ out_of_scope:
   - "не хранит секреты в репозитории; токены находятся только в защищённом окружении развертывания"
 
 status: active
-owner: "ai_dev"
+owner: "@vbelyakov"
 repository: "http://gitlab.karatov.co/ai_dev/standarts"
 spec: "http://gitlab.karatov.co/ai_dev/standarts/-/blob/main/docs/process/mcp-installation.md"
 api_contract: "http://gitlab.karatov.co/ai_dev/standarts/-/blob/main/deploy/mcp/README.md"
@@ -88,11 +88,11 @@ tags:
   type: "mcp"
   stack: "node-python-docker"
   lifecycle: "active"
-  owner: "ai_dev"
+  owner: "@vbelyakov"
 
 contacts:
   chat: ""
-  email: ""
+  email: "vbelyakov@jeroomjewelry.kz"
 
 meta:
   registered_at: "2026-04-27"
