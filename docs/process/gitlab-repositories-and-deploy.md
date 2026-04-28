@@ -2,6 +2,8 @@
 
 Документ описывает, как устроены ветки, как изменение движется от разработки в прод и что за это отвечает.
 
+Для малых Docker-сервисов с production-деплоем через Traefik и `docker compose` применяйте отдельный формальный стандарт: [service-deployment-standard.md](service-deployment-standard.md). В нём production-веткой является protected `prod`.
+
 ## Базовая схема веток
 
 Используем модель с двумя постоянными ветками: `main` и `develop`.

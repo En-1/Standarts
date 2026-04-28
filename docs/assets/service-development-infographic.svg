@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1120 720" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" role="img">
+  <title>Путь разработки и развёртывания сервиса</title>
+  <desc>Бизнес-схема показывает путь нового сервиса: подготовка рабочего места, создание репозитория, разработка, ревью, сборка, деплой, маршрутизация через Traefik и наблюдаемость.</desc>
+  <style>
+    .bg { fill: #fbfaf6; }
+    .title { font-size: 28px; font-weight: 700; fill: #1f2937; }
+    .lead { font-size: 15px; fill: #4b5563; }
+    .lane-title { font-size: 16px; font-weight: 700; fill: #111827; }
+    .box { rx: 16; stroke-width: 1.4; }
+    .box-title { font-size: 15px; font-weight: 700; }
+    .box-text { font-size: 12px; fill: #4b5563; }
+    .note { font-size: 12px; fill: #6b7280; }
+    .arrow { fill: none; stroke: #6b7280; stroke-width: 2; marker-end: url(#arrow); }
+    .thin { fill: none; stroke: #c7c7c7; stroke-width: 1.2; stroke-dasharray: 5 5; }
+    .blue { fill: #e8f1ff; stroke: #2563eb; }
+    .blue-text { fill: #1d4ed8; }
+    .green { fill: #e8f8ef; stroke: #16a34a; }
+    .green-text { fill: #15803d; }
+    .amber { fill: #fff3d6; stroke: #d97706; }
+    .amber-text { fill: #b45309; }
+    .purple { fill: #f0eaff; stroke: #7c3aed; }
+    .purple-text { fill: #6d28d9; }
+    .red { fill: #ffecec; stroke: #dc2626; }
+    .red-text { fill: #b91c1c; }
+    .gray { fill: #f3f4f6; stroke: #6b7280; }
+    .gray-text { fill: #374151; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="720"/>
+  <text class="title" x="560" y="42" text-anchor="middle">Как создаётся и запускается новый сервис</text>
+  <text class="lead" x="560" y="68" text-anchor="middle">От рабочего места сотрудника до production-домена, логов и метрик</text>
+
+  <rect x="35" y="100" width="1050" height="118" rx="22" fill="#ffffff" stroke="#e5e7eb"/>
+  <text class="lane-title" x="60" y="130">1. Подготовка и старт проекта</text>
+
+  <rect class="box blue" x="60" y="150" width="185" height="52"/>
+  <text class="box-title blue-text" x="76" y="173">Рабочее место</text>
+  <text class="box-text" x="76" y="191">Git, Docker, VSCode, ИИ-агент</text>
+
+  <rect class="box blue" x="292" y="150" width="185" height="52"/>
+  <text class="box-title blue-text" x="308" y="173">GitLab repo</text>
+  <text class="box-text" x="308" y="191">repo = service = поддомен</text>
+
+  <rect class="box blue" x="524" y="150" width="185" height="52"/>
+  <text class="box-title blue-text" x="540" y="173">SDD-описание</text>
+  <text class="box-text" x="540" y="191">цель, ценность, границы</text>
+
+  <rect class="box blue" x="756" y="150" width="285" height="52"/>
+  <text class="box-title blue-text" x="772" y="173">Каталог сервиса</text>
+  <text class="box-text" x="772" y="191">docs/service-catalog-entry.yml</text>
+
+  <path class="arrow" d="M245 176 H292"/>
+  <path class="arrow" d="M477 176 H524"/>
+  <path class="arrow" d="M709 176 H756"/>
+
+  <rect x="35" y="252" width="1050" height="132" rx="22" fill="#ffffff" stroke="#e5e7eb"/>
+  <text class="lane-title" x="60" y="282">2. Разработка и контроль качества</text>
+
+  <rect class="box green" x="60" y="304" width="185" height="58"/>
+  <text class="box-title green-text" x="76" y="327">Feature-ветка</text>
+  <text class="box-text" x="76" y="345">код + тесты + документация</text>
+
+  <rect class="box green" x="292" y="304" width="185" height="58"/>
+  <text class="box-title green-text" x="308" y="327">Merge Request</text>
+  <text class="box-text" x="308" y="345">обязательное ревью</text>
+
+  <rect class="box green" x="524" y="304" width="185" height="58"/>
+  <text class="box-title green-text" x="540" y="327">Ветка prod</text>
+  <text class="box-text" x="540" y="345">protected, без прямого push</text>
+
+  <rect class="box amber" x="756" y="304" width="285" height="58"/>
+  <text class="box-title amber-text" x="772" y="327">CI quality gate</text>
+  <text class="box-text" x="772" y="345">линтеры, тесты, Docker build</text>
+
+  <path class="arrow" d="M245 333 H292"/>
+  <path class="arrow" d="M477 333 H524"/>
+  <path class="arrow" d="M709 333 H756"/>
+
+  <rect x="35" y="418" width="1050" height="132" rx="22" fill="#ffffff" stroke="#e5e7eb"/>
+  <text class="lane-title" x="60" y="448">3. Публикация и production-деплой</text>
+
+  <rect class="box amber" x="60" y="470" width="185" height="58"/>
+  <text class="box-title amber-text" x="76" y="493">Container Registry</text>
+  <text class="box-text" x="76" y="511">теги SHA и latest</text>
+
+  <rect class="box purple" x="292" y="470" width="185" height="58"/>
+  <text class="box-title purple-text" x="308" y="493">Production SSH</text>
+  <text class="box-text" x="308" y="511">scp compose, pull, up -d</text>
+
+  <rect class="box purple" x="524" y="470" width="185" height="58"/>
+  <text class="box-title purple-text" x="540" y="493">Docker Compose</text>
+  <text class="box-text" x="540" y="511">без ports, сеть web</text>
+
+  <rect class="box red" x="756" y="470" width="285" height="58"/>
+  <text class="box-title red-text" x="772" y="493">Traefik + HTTPS</text>
+  <text class="box-text" x="772" y="511">hostname → контейнер сервиса</text>
+
+  <path class="arrow" d="M245 499 H292"/>
+  <path class="arrow" d="M477 499 H524"/>
+  <path class="arrow" d="M709 499 H756"/>
+
+  <rect x="35" y="584" width="1050" height="90" rx="22" fill="#ffffff" stroke="#e5e7eb"/>
+  <text class="lane-title" x="60" y="614">4. Эксплуатация и развитие</text>
+
+  <rect class="box gray" x="60" y="630" width="220" height="30"/>
+  <text class="box-title gray-text" x="76" y="650">Пользователи работают с сервисом</text>
+
+  <rect class="box gray" x="335" y="630" width="220" height="30"/>
+  <text class="box-title gray-text" x="351" y="650">Логи, метрики, healthcheck</text>
+
+  <rect class="box gray" x="610" y="630" width="220" height="30"/>
+  <text class="box-title gray-text" x="626" y="650">Каталог сервисов обновлён</text>
+
+  <rect class="box gray" x="885" y="630" width="156" height="30"/>
+  <text class="box-title gray-text" x="901" y="650">Renovate / улучшения</text>
+
+  <path class="arrow" d="M898 528 C898 560, 170 560, 170 630"/>
+  <path class="arrow" d="M280 645 H335"/>
+  <path class="arrow" d="M555 645 H610"/>
+  <path class="arrow" d="M830 645 H885"/>
+
+  <path class="thin" d="M900 202 V304"/>
+  <text class="note" x="912" y="250">качество проверяется до деплоя</text>
+  <path class="thin" d="M900 362 V470"/>
+  <text class="note" x="912" y="416">в прод попадает только проверенный образ</text>
+</svg>

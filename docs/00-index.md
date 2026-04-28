@@ -24,6 +24,7 @@
 
 - [03-initialize-new-repo.md](03-initialize-new-repo.md) — пошаговая инструкция.
 - [repository-standard.md](process/repository-standard.md) — стандарт структуры.
+- [service-deployment-standard.md](process/service-deployment-standard.md) — Docker Compose + Traefik стандарт для малых сервисов.
 - [environments.md](process/environments.md) — среды dev/test/prod и Docker.
 - [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — готовый промпт для LLM.
 - [docker-compose.dev.template.yml](../templates/docker-compose.dev.template.yml) — dev-стек с PG и CH.
@@ -47,6 +48,7 @@
 ## Когда я работаю с GitLab
 
 - [gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md) — репозитории и выкладка.
+- [service-deployment-standard.md](process/service-deployment-standard.md) — protected `prod`, Container Registry, SSH deploy на production Docker host.
 - [gitlab-issues-milestones.md](process/gitlab-issues-milestones.md) — задачи и этапы.
 - [gitlab-work-items.md](../ai/gitlab-work-items.md) — работа с issues через ИИ.
 - [playbooks/release-flow.md](playbooks/release-flow.md) — ход релиза.
@@ -64,6 +66,8 @@
 - [service-discovery.md](process/service-discovery.md) — поиск существующих сервисов и переиспользование вместо дублирования.
 - [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности.
+- [service-development-infographic.svg](assets/service-development-infographic.svg) — бизнес-инфографика пути нового сервиса.
+- [service-deployment-architecture.svg](assets/service-deployment-architecture.svg) — техническая схема production-деплоя.
 - [patterns/pattern-catalog.md](patterns/pattern-catalog.md) — каталог шаблонов решений.
 - [00-glossary-ru.md](00-glossary-ru.md) — короткий словарь терминов.
 - [language-policy.md](language-policy.md) — правила по языку документов.
