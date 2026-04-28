@@ -156,6 +156,9 @@ Pipeline для production **MUST** запускаться на push или merg
 - Production-сервер **SHOULD** использовать Loki + Promtail + Grafana для логов.
 - Production-сервер **SHOULD** использовать Prometheus для метрик Traefik и сервисов.
 - Для каждого сервиса **SHOULD** быть ссылка на dashboard или инструкция проверки в `docs/deployment-profile.md`.
+- Observability MCP **SHOULD** предоставлять read-only доступ к статусам, логам, метрикам и алертам для архитектора и ИИ-агента.
+- GitLab MCP и Service Catalog MCP **SHOULD** использоваться для связи репозитория, MR, CI/CD, `docs/service-catalog-entry.yml` и бизнес-контекста сервиса.
+- MCP-серверы **MUST NOT** разворачиваться внутри каждого сервиса; их настройка находится в зоне ответственности корпоративного архитектора ПО.
 
 ## 11. Сопутствующий стек
 
@@ -260,4 +263,3 @@ Python API:
 - [Dockerfile](../../templates/service-python/Dockerfile)
 - [docker-compose.yml](../../templates/service-python/docker-compose.yml)
 - [.gitlab-ci.yml](../../templates/service-python/gitlab-ci.yml)
-
