@@ -128,14 +128,16 @@ cp -r skills/* .claude/skills/
 - [.gitlab-ci.yml](../templates/gitlab-ci.template.yml) — базовый пайплайн с разделением test → prod и ручным подтверждением прод-выкладки.
 - [CODEOWNERS](../templates/CODEOWNERS.template) — правила владения кодом.
 
-### 6. Настроить среды: Docker-first
+### 6. Настроить воспроизводимую среду
 
-Правило: на машине разработчика — только Docker, Git и IDE. Всё остальное (БД, сервисы) поднимается `docker compose`.
+Цель: чтобы любая команда сборки, тестов и линтинга воспроизводилась в CI и на машине другого разработчика. Достигается через манифест проекта (`Dockerfile`, `requirements.txt`, `package.json`, `go.mod`) и/или изоляцию (Docker-контейнер, venv, nvm, asdf).
+
+На машине разработчика глобально устанавливаются только Git, Docker, IDE. Остальное живёт в манифесте проекта.
 
 Добавьте в репозиторий:
 
 - `Dockerfile` — сборка самого сервиса (под стек проекта);
-- `docker-compose.dev.yml` — локальный dev-стек, см. [шаблон](../templates/docker-compose.dev.template.yml) (PostgreSQL + ClickHouse + app);
+- `docker-compose.dev.yml` — локальный dev-стек, см. [шаблон](../templates/docker-compose.dev.template.yml). По умолчанию — только сервис приложения. БД (PostgreSQL, ClickHouse, Redis и т.п.) добавляются как отдельные сервисы в compose, **только если они нужны проекту** и зафиксированы в `project-profile.md`;
 - `.env.example` — см. [шаблон](../templates/env.example.template). Сам `.env` не коммитится.
 
 Локальный запуск:
@@ -145,7 +147,7 @@ cp .env.example .env
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-Тестовые БД — PostgreSQL и ClickHouse. Если проекту нужна только одна — уберите лишний сервис из compose. Прод-БД определяется индивидуально и фиксируется в `deployment-profile.md`.
+Прод-БД определяется индивидуально и фиксируется в `deployment-profile.md`.
 
 Полные правила по средам — в [environments.md](process/environments.md).
 

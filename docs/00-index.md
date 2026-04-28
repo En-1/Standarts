@@ -26,8 +26,10 @@
 - [repository-standard.md](process/repository-standard.md) — стандарт структуры.
 - [service-deployment-standard.md](process/service-deployment-standard.md) — Docker Compose + Traefik стандарт для малых сервисов.
 - [environments.md](process/environments.md) — среды dev/test/prod и Docker.
-- [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — готовый промпт для LLM.
-- [docker-compose.dev.template.yml](../templates/docker-compose.dev.template.yml) — dev-стек с PG и CH.
+- [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — универсальный промпт для LLM.
+- [llm-repo-init-prompt-claude.md](../templates/llm-repo-init-prompt-claude.md) — дополнение для Claude Code.
+- [llm-repo-init-prompt-codex.md](../templates/llm-repo-init-prompt-codex.md) — дополнение для Codex.
+- [docker-compose.dev.template.yml](../templates/docker-compose.dev.template.yml) — dev-стек (по умолчанию только app, БД опционально).
 - [env.example.template](../templates/env.example.template) — шаблон переменных окружения.
 - [service-catalog-entry.template.yml](../templates/service-catalog-entry.template.yml) — шаблон проектного файла `docs/service-catalog-entry.yml`.
 
@@ -47,8 +49,9 @@
 
 ## Когда я работаю с GitLab
 
-- [gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md) — репозитории и выкладка.
-- [service-deployment-standard.md](process/service-deployment-standard.md) — protected `prod`, Container Registry, SSH deploy на production Docker host.
+- [gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md) — репозитории, ветки `main + develop`, выкладка.
+- [service-deployment-standard.md](process/service-deployment-standard.md) — Container Registry, SSH deploy на production Docker host из `main` через manual job.
+- [gitlab-token-policy.md](process/gitlab-token-policy.md) — политика GitLab-токена для ИИ-агента.
 - [gitlab-issues-milestones.md](process/gitlab-issues-milestones.md) — задачи и этапы.
 - [gitlab-work-items.md](../ai/gitlab-work-items.md) — работа с issues через ИИ.
 - [playbooks/release-flow.md](playbooks/release-flow.md) — ход релиза.
@@ -65,8 +68,8 @@
 - [observability.md](process/observability.md) — наблюдаемость сервисов: сигналы, SLO, алерты.
 - [service-discovery.md](process/service-discovery.md) — поиск существующих сервисов и переиспользование вместо дублирования.
 - [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.
-- [security-baseline.md](process/security-baseline.md) — базовые требования безопасности.
-- [service-development-infographic.svg](assets/service-development-infographic.svg) — бизнес-инфографика пути нового сервиса.
+- [security-baseline.md](process/security-baseline.md) — базовые требования безопасности (первоисточник).
+- [service-development-infographic.png](assets/service-development-infographic.png) — бизнес-инфографика пути нового сервиса.
 - [service-deployment-architecture.svg](assets/service-deployment-architecture.svg) — техническая схема production-деплоя.
 - [patterns/pattern-catalog.md](patterns/pattern-catalog.md) — каталог шаблонов решений.
 - [00-glossary-ru.md](00-glossary-ru.md) — короткий словарь терминов.

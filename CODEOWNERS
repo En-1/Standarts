@@ -1,0 +1,5 @@
+# Владельцы репозитория http://gitlab.karatov.co/ai_dev/standarts
+# Формат GitLab CODEOWNERS: pattern → @user или @group.
+# Подробнее: https://docs.gitlab.com/ee/user/project/codeowners/
+
+* @vbelyakov

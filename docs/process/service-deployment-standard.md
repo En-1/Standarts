@@ -6,9 +6,11 @@
 
 ## Термины RFC 2119
 
-- **MUST / ОБЯЗАТЕЛЬНО** — требование обязательно для merge в `prod` и первого production-деплоя.
+- **MUST / ОБЯЗАТЕЛЬНО** — требование обязательно для merge в `main` и первого production-деплоя.
 - **SHOULD / РЕКОМЕНДУЕТСЯ** — требование должно выполняться по умолчанию; отклонение фиксируется в `docs/deployment-profile.md`.
 - **MAY / ДОПУСКАЕТСЯ** — разрешённый вариант, если он не нарушает обязательные требования.
+
+Веточная модель и правила MR описаны в [gitlab-repositories-and-deploy.md](gitlab-repositories-and-deploy.md). В этом стандарте веточная модель **не переопределяется** — используется та же `main + develop` с защищённой `main` как зеркалом прода и автодеплоем `develop` на тестовый стенд.
 
 ## 1. Структура стандарта
 
@@ -18,13 +20,13 @@
 4. Требования к Dockerfile и runtime-контейнеру.
 5. Требования к `docker-compose.yml`.
 6. Требования к Traefik routing и TLS.
-7. CI/CD pipeline для ветки `prod`.
+7. CI/CD pipeline для веток `main` и `develop`.
 8. Веточная модель и правила merge.
 9. Секреты, переменные и доступы.
 10. Наблюдаемость и эксплуатационные сигналы.
 11. Онбординг нового сервиса.
 12. Чек-лист code review.
-13. Definition of Done для merge в `prod`.
+13. Definition of Done для merge в `main`.
 14. Эталонные шаблоны файлов.
 
 ## 2. Целевая архитектура
@@ -68,8 +70,7 @@ Production-контур строится вокруг одного Docker-хос
 - Dockerfile **MUST** задавать `HEALTHCHECK`.
 - Healthcheck **MUST** проверять локальный HTTP endpoint контейнера.
 - Контейнер **MUST** запускаться не от root, если базовый образ и приложение это позволяют.
-- Сервис **SHOULD** отдавать `/healthz` и `/readyz`.
-- Сервис **SHOULD** отдавать `/metrics` в Prometheus-формате.
+- Сервис **MUST** отдавать `/healthz`. Требования к `/readyz` и `/metrics` зависят от выбранного профиля наблюдаемости — см. раздел 10.
 - Образ **MUST NOT** содержать секреты, `.env`, SSH-ключи, GitLab tokens и приватные сертификаты.
 
 ## 5. Требования к docker-compose.yml
@@ -96,7 +97,7 @@ Production-контур строится вокруг одного Docker-хос
 
 ## 7. CI/CD pipeline
 
-Pipeline для production **MUST** запускаться на push или merge в protected ветку `prod`.
+Pipeline **MUST** запускаться на push или merge в protected ветки `main` и `develop`. Production-деплой **MUST** быть отдельным защищённым `manual` job-ом, доступным только для `main`.
 
 Минимальный pipeline:
 
@@ -109,7 +110,10 @@ Pipeline для production **MUST** запускаться на push или merg
 2. **push**:
    - залогиниться в GitLab Container Registry;
    - отправить image с тегами `${CI_COMMIT_SHORT_SHA}` и `latest`.
-3. **deploy**:
+3. **deploy_test** (auto, на push в `develop`):
+   - выкатить новый image на тестовый стенд;
+   - вывести `docker compose ps` и последние логи.
+4. **deploy_prod** (manual, только из `main`):
    - подключиться по SSH к production-серверу;
    - создать директорию сервиса;
    - передать `docker-compose.yml`;
@@ -132,32 +136,43 @@ Pipeline для production **MUST** запускаться на push или merg
 
 ## 8. Веточная модель
 
-- `prod` **MUST** быть protected-веткой.
-- Merge в `prod` **MUST** проходить только через MR.
-- MR в `prod` **MUST** иметь обязательное review.
-- `feature/*` **SHOULD** использоваться для рабочих веток.
-- `staging` **MAY** использоваться для предпрод-проверки.
-- Модель `feature/* → main → prod` **MAY** использоваться, если `main` является интеграционной веткой и это зафиксировано в `docs/project-profile.md`.
-- Прямой push в `prod` **MUST NOT** быть разрешён.
+Применяется единая модель `main + develop`, описанная в [gitlab-repositories-and-deploy.md](gitlab-repositories-and-deploy.md). Здесь фиксируются только специфичные для деплой-стандарта обязательности:
+
+- `main` и `develop` **MUST** быть protected-ветками.
+- Merge в `main` и `develop` **MUST** проходить только через MR.
+- MR в `main` **MUST** иметь обязательное review.
+- `feature/*` и `fix/*` ветки **SHOULD** создаваться от `develop` под одну задачу.
+- `hotfix/*` **MAY** создаваться от `main` для срочных правок прода и **MUST** возвращаться в `develop` после merge.
+- Прямой push в `main` и `develop` **MUST NOT** быть разрешён.
 
 ## 9. Секреты и доступы
 
-- Секреты **MUST NOT** храниться в репозитории открытым текстом.
-- Секреты **MUST** храниться в group/project CI variables, SOPS или Vault.
-- Production SSH key **MUST** быть protected и доступен только protected pipeline.
-- Production deploy user **SHOULD** иметь минимальные права, достаточные для `docker compose pull/up/logs` в директории сервисов.
-- Ротация ключей **SHOULD** быть описана в `docs/deployment-profile.md`.
+Полный набор правил — в [security-baseline.md](security-baseline.md). Этот раздел только фиксирует, что эти правила **MUST** выполняться для всех сервисов под этот стандарт развёртывания. Дополнительные требования, специфичные для деплоя, не вводятся.
 
 ## 10. Наблюдаемость
 
+Применяется выбранный для сервиса **профиль наблюдаемости** — `basic`, `standard` или `full` (см. [observability.md](observability.md), раздел «Профили наблюдаемости»). Профиль фиксируется в `docs/deployment-profile.md`. Если профиль не указан, применяется `basic`.
+
+Минимальные требования (профиль `basic` — обязательно для всех):
+
 - Сервис **MUST** писать логи в `stdout/stderr`.
-- Сервис **SHOULD** писать структурированные JSON-логи с полями `service`, `env`, `trace_id`, `level`, `msg`.
-- Сервис **SHOULD** отдавать `/metrics` для Prometheus.
-- Production-сервер **SHOULD** использовать Loki + Promtail + Grafana для логов.
-- Production-сервер **SHOULD** использовать Prometheus для метрик Traefik и сервисов.
-- Для каждого сервиса **SHOULD** быть ссылка на dashboard или инструкция проверки в `docs/deployment-profile.md`.
-- Observability MCP **SHOULD** предоставлять read-only доступ к статусам, логам, метрикам и алертам для архитектора и ИИ-агента.
-- GitLab MCP и Service Catalog MCP **SHOULD** использоваться для связи репозитория, MR, CI/CD, `docs/service-catalog-entry.yml` и бизнес-контекста сервиса.
+- Сервис **MUST** отвечать на `/healthz` (liveness).
+- В health- или version-эндпоинте **SHOULD** быть commit SHA и/или тег релиза.
+
+Дополнительно (профили `standard` и `full`):
+
+- `/readyz` (readiness, проверка зависимостей) — **SHOULD** для `standard`, **MUST** для `full`.
+- `/metrics` для Prometheus (RED по ключевым операциям) — **SHOULD** для `standard`, **MUST** для `full`.
+- Структурированные JSON-логи с `service`, `env`, `trace_id`, `level`, `msg` — **SHOULD** для `standard`, **MUST** для `full`.
+- OpenTelemetry с пропагацией trace-context — **SHOULD** для `standard`, **MUST** для `full`.
+- Явный SLO в `deployment-profile.md` — **MUST** для `full`.
+
+Общие правила инфраструктуры (раздел в активной доработке):
+
+- Production-сервер **SHOULD** использовать общий стек Prometheus / Loki / Promtail / Grafana как централизованную инфраструктуру; сервис не поднимает свой Prometheus/Grafana.
+- Для сервисов уровня `standard` и `full` **SHOULD** быть ссылка на dashboard или инструкция проверки в `docs/deployment-profile.md`.
+- Observability MCP **MAY** предоставлять read-only доступ к статусам, логам, метрикам и алертам.
+- GitLab MCP и Service Catalog MCP **SHOULD** использоваться для связи репозитория, MR, CI/CD и `docs/service-catalog-entry.yml`.
 - MCP-серверы **MUST NOT** разворачиваться внутри каждого сервиса; их настройка находится в зоне ответственности корпоративного архитектора ПО.
 
 ## 11. Сопутствующий стек
@@ -172,7 +187,7 @@ Pipeline для production **MUST** запускаться на push или merg
 
 ## 12. Чек-лист code review
 
-Используется в MR перед merge в `prod`.
+Используется в MR перед merge в `main`.
 
 ### Репозиторий
 
@@ -202,7 +217,7 @@ Pipeline для production **MUST** запускаться на push или merg
 
 ### CI/CD
 
-- [ ] Pipeline запускается для protected ветки `prod`.
+- [ ] Pipeline запускается для protected веток `main` и `develop`; production-деплой — отдельный manual job только из `main`.
 - [ ] Линтеры и тесты выполняются до push image.
 - [ ] Image публикуется с тегами `${CI_COMMIT_SHORT_SHA}` и `latest`.
 - [ ] Деплой выполняется по SSH через protected variables.
@@ -211,16 +226,16 @@ Pipeline для production **MUST** запускаться на push или merg
 ### Наблюдаемость и эксплуатация
 
 - [ ] `/healthz` отвечает штатно.
-- [ ] `/readyz` проверяет критичные зависимости или зафиксировано исключение.
 - [ ] Логи пишутся в stdout/stderr.
-- [ ] Ссылка на dashboard или процедура проверки указана в `deployment-profile`.
+- [ ] Профиль наблюдаемости (`basic` / `standard` / `full`) явно указан в `deployment-profile.md`.
+- [ ] Для `standard` и `full`: `/readyz`, `/metrics`, ссылка на dashboard.
 - [ ] Описан rollback.
 
 ## 13. Онбординг нового сервиса
 
 1. Согласовать техническое имя сервиса: `repo = service = subdomain`.
 2. Создать GitLab-репозиторий из template-репозитория.
-3. Проверить protected ветку `prod` и правила MR.
+3. Проверить protected ветки `main` и `develop`, защищённый manual job для прод-деплоя и правила MR.
 4. Заполнить `README.md`: назначение, локальный запуск, владелец.
 5. Заполнить `docs/service-catalog-entry.yml`: бизнес-цель, ценность, аудитория, capabilities, endpoints, dependencies.
 6. Заполнить `docs/deployment-profile.md`: hostname, ресурсы, переменные, секреты, rollback, наблюдаемость.
@@ -231,13 +246,13 @@ Pipeline для production **MUST** запускаться на push или merg
 11. Настроить `.gitlab-ci.yml` и group-level CI variables.
 12. Создать feature-ветку и первый MR.
 13. Дождаться успешного pipeline: lint, test, docker build, image push.
-14. Выполнить merge в protected `prod` после review.
+14. Выполнить merge в protected `main` после review и запустить manual job production-деплоя.
 15. Проверить deploy job, Traefik route, `/healthz`, логи и dashboard.
 16. Зафиксировать первый production URL в `README.md` и `docs/service-catalog-entry.yml`.
 
-## 14. Definition of Done для merge в prod
+## 14. Definition of Done для merge в main
 
-MR допускается к merge в `prod`, если выполнены условия:
+MR допускается к merge в `main`, если выполнены условия:
 
 - [ ] Бизнес-назначение изменения понятно из MR.
 - [ ] Есть связанная задача или решение владельца продукта.
