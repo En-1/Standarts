@@ -32,9 +32,8 @@
 8. Если данных не хватает, явно пометь TODO и перечисли их в конце ответа.
 9. Обязательно создай и заполни `docs/service-catalog-entry.yml` по шаблону: технические поля (`capabilities`, `keywords`, `tags`, `dependencies`, `repository`, endpoints) и бизнес-смысл (`description`, `business_value`, `audience`, `use_cases`, `functional_scope`, `out_of_scope`, `owner`, ссылки на spec/контракт). Не оставляй эти поля пустыми без явного TODO.
 10. Не изменяй настройки MCP самостоятельно. Если MCP-серверы уже настроены, используй утверждённую конфигурацию корпоративного архитектора ПО:
-    - GitLab MCP: `${MCP_GITLAB_URL}`
-    - Service Catalog MCP: `${MCP_CATALOG_URL}`
-    Где взять значения — см. `docs/process/mcp-endpoints.md` стандарта. Если переменные не заданы и значения неизвестны, оставь TODO и не подставляй сам.
+    - GitLab MCP: `http://10.0.3.71:8990/mcp`
+    - Service Catalog MCP: `http://10.0.3.71:8991/mcp`
 11. Подготовь среду:
     - `Dockerfile` — сборка сервиса под выбранный стек.
     - `docker-compose.dev.yml` — **только сервис приложения**. БД (PostgreSQL/ClickHouse/Redis/др.) добавляются ТОЛЬКО если они указаны в контексте выше или в `project-profile.md`. По умолчанию compose не содержит БД.

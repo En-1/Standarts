@@ -94,4 +94,4 @@ export GITLAB_TOKEN="$(cat ~/.config/gitlab/token)"
 
 - Общая политика секретов — [security-baseline.md](security-baseline.md).
 - Что ИИ может/не может — [ai/constraints.md](../../ai/constraints.md), [ai/gitlab-work-items.md](../../ai/gitlab-work-items.md).
-- Конфигурация MCP — [mcp-installation.md](mcp-installation.md), [mcp-endpoints.md](mcp-endpoints.md).
+- Конфигурация MCP — [mcp-installation.md](mcp-installation.md).

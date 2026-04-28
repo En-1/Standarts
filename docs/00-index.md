@@ -68,9 +68,6 @@
 - [observability.md](process/observability.md) — наблюдаемость сервисов: сигналы, SLO, алерты.
 - [service-discovery.md](process/service-discovery.md) — поиск существующих сервисов и переиспользование вместо дублирования.
 - [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.
-- [mcp-endpoints.md](process/mcp-endpoints.md) — где взять адреса MCP и как их применять (точка правды — `~/.archi-vibe/mcp-endpoints.env`).
-- [mcp-endpoints.env.example](../templates/mcp-endpoints.env.example) — шаблон env-файла для локальной настройки.
-- [setup-mcp-endpoints.sh](../scripts/setup-mcp-endpoints.sh) / [setup-mcp-endpoints.ps1](../scripts/setup-mcp-endpoints.ps1) — скрипт первичной настройки.
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности (первоисточник).
 - [service-development-infographic.png](assets/service-development-infographic.png) — бизнес-инфографика пути нового сервиса.
 - [service-deployment-architecture.svg](assets/service-deployment-architecture.svg) — техническая схема production-деплоя.
