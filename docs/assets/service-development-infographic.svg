@@ -50,62 +50,62 @@
   <rect class="box blue" x="56" y="150" width="170" height="86"/>
   <text class="role blue-t" x="72" y="171">СОТРУДНИК / ЗАКАЗЧИК</text>
   <text class="box-title blue-t" x="72" y="193">Формулирует цель</text>
-  <text class="box-text" x="72" y="212">что нужно бизнесу</text>
-  <text class="box-text" x="72" y="229">и критерии успеха</text>
+  <text class="box-text" x="72" y="212">заявка, ценность</text>
+  <text class="box-text" x="72" y="229">критерии успеха</text>
 
   <rect class="box blue" x="270" y="150" width="170" height="86"/>
-  <text class="role blue-t" x="286" y="171">РАЗРАБОТЧИК</text>
-  <text class="box-title blue-t" x="286" y="193">Готовит среду</text>
-  <text class="box-text" x="286" y="212">Git, Docker, VSCode</text>
-  <text class="box-text" x="286" y="229">Codex / Claude Code</text>
+  <text class="role blue-t" x="286" y="171">ОТДЕЛ РАЗРАБОТКИ</text>
+  <text class="box-title blue-t" x="286" y="193">Согласует заявку</text>
+  <text class="box-text" x="286" y="212">выбирает разработчика</text>
+  <text class="box-text" x="286" y="229">и production-площадку</text>
 
   <rect class="box green" x="484" y="150" width="170" height="86"/>
-  <text class="role green-t" x="500" y="171">РАЗРАБОТЧИК + ИИ</text>
-  <text class="box-title green-t" x="500" y="193">Создаёт репозиторий</text>
-  <text class="box-text" x="500" y="212">template-структура</text>
-  <text class="box-text" x="500" y="229">repo = service = DNS</text>
+  <text class="role green-t" x="500" y="171">СОТРУДНИК / ЗАКАЗЧИК</text>
+  <text class="box-title green-t" x="500" y="193">Готовит среду</text>
+  <text class="box-text" x="500" y="212">Git, Docker, VSCode</text>
+  <text class="box-text" x="500" y="229">Codex / Claude Code</text>
 
   <rect class="box green" x="698" y="150" width="170" height="86"/>
-  <text class="role green-t" x="714" y="171">РАЗРАБОТЧИК + ИИ</text>
-  <text class="box-title green-t" x="714" y="193">Описывает сервис</text>
-  <text class="box-text" x="714" y="212">SDD, README</text>
-  <text class="box-text" x="714" y="229">service-catalog-entry.yml</text>
+  <text class="role green-t" x="714" y="171">СОТРУДНИК / ЗАКАЗЧИК</text>
+  <text class="box-title green-t" x="714" y="193">Создаёт репозиторий</text>
+  <text class="box-text" x="714" y="212">template-структура</text>
+  <text class="box-text" x="714" y="229">repo = service = DNS</text>
 
   <rect class="box amber" x="912" y="150" width="170" height="86"/>
-  <text class="role amber-t" x="928" y="171">КОМАНДА</text>
-  <text class="box-title amber-t" x="928" y="193">Делает MR</text>
-  <text class="box-text" x="928" y="212">ревью, DoD</text>
-  <text class="box-text" x="928" y="229">merge в protected prod</text>
+  <text class="role amber-t" x="928" y="171">СОТРУДНИК / ЗАКАЗЧИК</text>
+  <text class="box-title amber-t" x="928" y="193">Описывает сервис</text>
+  <text class="box-text" x="928" y="212">SDD, README</text>
+  <text class="box-text" x="928" y="229">service-catalog-entry.yml</text>
 
   <rect class="box amber" x="56" y="298" width="170" height="86"/>
-  <text class="role amber-t" x="72" y="319">GITLAB CI/CD</text>
-  <text class="box-title amber-t" x="72" y="341">Проверяет</text>
-  <text class="box-text" x="72" y="360">линтеры, тесты</text>
-  <text class="box-text" x="72" y="377">Docker build</text>
+  <text class="role amber-t" x="72" y="319">СОТРУДНИК / ЗАКАЗЧИК</text>
+  <text class="box-title amber-t" x="72" y="341">Делает MR</text>
+  <text class="box-text" x="72" y="360">на ревью</text>
+  <text class="box-text" x="72" y="377">в protected prod</text>
 
   <rect class="box amber" x="270" y="298" width="170" height="86"/>
-  <text class="role amber-t" x="286" y="319">GITLAB REGISTRY</text>
-  <text class="box-title amber-t" x="286" y="341">Хранит образ</text>
-  <text class="box-text" x="286" y="360">tag: commit SHA</text>
-  <text class="box-text" x="286" y="377">tag: latest</text>
+  <text class="role amber-t" x="286" y="319">REVIEWER / CODEOWNER</text>
+  <text class="box-title amber-t" x="286" y="341">Проверяет MR</text>
+  <text class="box-text" x="286" y="360">требования, риски</text>
+  <text class="box-text" x="286" y="377">Definition of Done</text>
 
   <rect class="box purple" x="484" y="298" width="170" height="86"/>
   <text class="role purple-t" x="500" y="319">GITLAB CI/CD</text>
-  <text class="box-title purple-t" x="500" y="341">Деплоит по SSH</text>
-  <text class="box-text" x="500" y="360">scp compose</text>
-  <text class="box-text" x="500" y="377">pull + up -d</text>
+  <text class="box-title purple-t" x="500" y="341">Собирает образ</text>
+  <text class="box-text" x="500" y="360">линтеры, тесты</text>
+  <text class="box-text" x="500" y="377">push в registry</text>
 
   <rect class="box red" x="698" y="298" width="170" height="86"/>
-  <text class="role red-t" x="714" y="319">PRODUCTION</text>
-  <text class="box-title red-t" x="714" y="341">Запускает сервис</text>
-  <text class="box-text" x="714" y="360">Docker Compose</text>
-  <text class="box-text" x="714" y="377">сеть web, без ports</text>
+  <text class="role red-t" x="714" y="319">GITLAB CI/CD</text>
+  <text class="box-title red-t" x="714" y="341">Деплоит по SSH</text>
+  <text class="box-text" x="714" y="360">scp compose</text>
+  <text class="box-text" x="714" y="377">pull + up -d</text>
 
   <rect class="box red" x="912" y="298" width="170" height="86"/>
-  <text class="role red-t" x="928" y="319">TRAEFIK</text>
-  <text class="box-title red-t" x="928" y="341">Даёт HTTPS URL</text>
-  <text class="box-text" x="928" y="360">hostname → контейнер</text>
-  <text class="box-text" x="928" y="377">TLS Let's Encrypt</text>
+  <text class="role red-t" x="928" y="319">PRODUCTION + TRAEFIK</text>
+  <text class="box-title red-t" x="928" y="341">Запускает сервис</text>
+  <text class="box-text" x="928" y="360">Docker Compose, сеть web</text>
+  <text class="box-text" x="928" y="377">HTTPS hostname</text>
 
   <rect class="box gray" x="1112" y="224" width="112" height="86"/>
   <text class="role gray-t" x="1126" y="245">ПОЛЬЗОВАТЕЛИ</text>
@@ -125,8 +125,8 @@
   <path class="arrow" d="M1082 341 C1100 341, 1100 267, 1112 267"/>
 
   <rect class="box gray" x="56" y="420" width="1168" height="48"/>
-  <text class="note" x="76" y="441">Ключевое правило: в production попадает не исходный код, а проверенный Docker-образ. Сервис не публикует порты на хост; внешний вход только через Traefik.</text>
-  <text class="small" x="76" y="459">Ветка `prod` protected, merge только через MR и review. Секреты — только через CI variables, SOPS или Vault.</text>
+  <text class="note" x="76" y="441">Ключевое правило: после согласования отдела разработки фиксируются ответственный разработчик и production-площадка; в production попадает проверенный Docker-образ.</text>
+  <text class="small" x="76" y="459">Сервис не публикует порты на хост; внешний вход только через Traefik. Секреты — только через CI variables, SOPS или Vault.</text>
 
   <rect class="panel" x="30" y="522" width="590" height="338" rx="24"/>
   <text class="section" x="56" y="554">2. Кто за что отвечает</text>
