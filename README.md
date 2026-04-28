@@ -28,7 +28,7 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 - **Git** — клонирование репозитория, ветки, коммиты и push в GitLab.
 - **Docker** или корпоративная контейнерная среда — запуск контейнеризированных зависимостей проекта при необходимости.
 - **VSCode** — основная среда работы с проектом и файлами стандарта.
-- **Codex** или **Claude Code** — ИИ-агент для подготовки структуры, задач, MR и проверок.
+- **Claude Code** или **Codex** — один из поддерживаемых ИИ-агентов для подготовки структуры, задач, MR и проверок. Это разные продукты с разными форматами конфигурации; стандарт даёт агент-специфичные шаблоны (см. `templates/llm-repo-init-prompt-claude.md` и `templates/llm-repo-init-prompt-codex.md`).
 - **Терминал**: PowerShell, Windows Terminal, bash или другой shell для команд проекта.
 - **Доступ к GitLab** — пользователь, токен или SSH-ключ с минимально необходимыми правами.
 
@@ -63,8 +63,10 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 7. Подготовь .gitlab-ci.yml и CODEOWNERS на основе шаблонов стандарта.
 8. Скопируй обязательные скиллы из skills/ в .claude/skills/ проекта.
 9. Не изменяй настройки MCP самостоятельно. Если в рабочей среде уже настроены MCP-серверы, используй утверждённую конфигурацию корпоративного архитектора ПО:
-   - GitLab MCP: http://10.0.3.71:8990/mcp
-   - Service Catalog MCP: http://10.0.3.71:8991/mcp
+   - GitLab MCP: `${MCP_GITLAB_URL}`
+   - Service Catalog MCP: `${MCP_CATALOG_URL}`
+
+   Где взять значения и как применять — см. [docs/process/mcp-endpoints.md](docs/process/mcp-endpoints.md).
 10. Не добавляй токены, пароли, ключи и фиктивные секреты.
 11. Если данных не хватает, оставь понятные TODO и перечисли их в конце ответа.
 
@@ -94,7 +96,9 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 - [Инициализация нового репозитория](docs/03-initialize-new-repo.md)
 - [Стандарт структуры репозитория](docs/process/repository-standard.md)
 - [Стандарт развёртывания малых сервисов](docs/process/service-deployment-standard.md)
-- [Промпт для LLM-инициализации](templates/llm-repo-init-prompt.md)
+- [Промпт для LLM-инициализации (универсальный)](templates/llm-repo-init-prompt.md)
+- [— дополнение для Claude Code](templates/llm-repo-init-prompt-claude.md)
+- [— дополнение для Codex](templates/llm-repo-init-prompt-codex.md)
 - [Шаблон записи каталога сервисов](templates/service-catalog-entry.template.yml)
 - [Docker Compose MCP-серверов для архитектора ПО](deploy/mcp/README.md)
 
@@ -113,6 +117,8 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 - [GitLab: issues и milestones](docs/process/gitlab-issues-milestones.md)
 - [Service discovery](docs/process/service-discovery.md) — в разработке
 - [Регламент установки GitLab MCP и Service Catalog MCP](docs/process/mcp-installation.md)
+- [Адреса MCP-серверов: где взять и как применять](docs/process/mcp-endpoints.md)
+- [Политика GitLab-токена для ИИ-агента](docs/process/gitlab-token-policy.md)
 - [Текущая запись этого репозитория в каталоге](docs/service-catalog-entry.yml)
 
 ### Наблюдаемость и архитектура — в разработке

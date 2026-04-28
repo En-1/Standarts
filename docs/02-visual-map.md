@@ -63,8 +63,7 @@ flowchart LR
         SpecKit["spec-kit CLI"]
         subgraph DevStack["docker compose dev"]
             AppDev["app:dev"]
-            PGDev["PostgreSQL 16"]
-            CHDev["ClickHouse 24"]
+            DevDeps["БД и др. зависимости — опционально,<br/>по profile проекта"]
         end
     end
 
@@ -78,8 +77,7 @@ flowchart LR
     subgraph Test["СерверТест"]
         DockerTest["Docker Engine"]
         AppTest["app:test"]
-        PGTest["PostgreSQL 16"]
-        CHTest["ClickHouse 24"]
+        TestDeps["БД и др. зависимости — опционально"]
     end
 
     subgraph Prod["ПродСреда"]

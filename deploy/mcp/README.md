@@ -12,16 +12,16 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Текущий серверный контур развёрнут на `10.0.3.71`:
+Конкретные адреса инстанса (host, порты, путь развёртывания) задаются переменными окружения в `.env` и публикуются архитектором ПО. В файлах стандарта используются плейсхолдеры `${MCP_GITLAB_URL}` и `${MCP_CATALOG_URL}` — см. [docs/process/mcp-endpoints.md](../../docs/process/mcp-endpoints.md).
 
-- GitLab MCP: `http://10.0.3.71:8990/mcp`
-- Service Catalog MCP: `http://10.0.3.71:8991/mcp`
-- GitLab MCP health: `http://10.0.3.71:8990/healthz`
-- Service Catalog MCP health: `http://10.0.3.71:8991/healthz`
+Пример (только пример, не коммитить реальные адреса в шаблоны):
 
-На сервере файлы размещены в `/home/user/archi-vibe-mcp`.
+- GitLab MCP: `http://mcp.<company>.local:8990/mcp`
+- Service Catalog MCP: `http://mcp.<company>.local:8991/mcp`
+- GitLab MCP health: `…:8990/healthz`
+- Service Catalog MCP health: `…:8991/healthz`
 
-Для локальной отладки только с этой машины можно заменить `MCP_BIND_HOST` в `.env` на `127.0.0.1`.
+Для локальной отладки только с одной машины замените `MCP_BIND_HOST` в `.env` на `127.0.0.1`.
 
 ## Codex config example
 
@@ -30,10 +30,10 @@ docker compose up -d --build
 "rmcp_client" = true
 
 [mcp_servers.gitlab-local]
-url = "http://10.0.3.71:8990/mcp"
+url = "${MCP_GITLAB_URL}"
 
 [mcp_servers.service-catalog-local]
-url = "http://10.0.3.71:8991/mcp"
+url = "${MCP_CATALOG_URL}"
 ```
 
 ## Service catalog
@@ -56,10 +56,10 @@ url = "http://10.0.3.71:8991/mcp"
 - `explain_service` — карточка одного сервиса: зачем нужен, для кого, что умеет, что не входит в ответственность.
 - `search_services` — поиск по названию, бизнес-ценности, сценариям, capabilities, keywords и tags.
 
-Пример через `curl`:
+Пример через `curl` (адрес подставляется из `${MCP_CATALOG_URL}`):
 
 ```bash
-curl -N http://10.0.3.71:8991/mcp \
+curl -N "$MCP_CATALOG_URL" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"catalog_overview","arguments":{"refresh":true}}}'
@@ -68,7 +68,7 @@ curl -N http://10.0.3.71:8991/mcp \
 Карточка конкретного сервиса:
 
 ```bash
-curl -N http://10.0.3.71:8991/mcp \
+curl -N "$MCP_CATALOG_URL" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"explain_service","arguments":{"service_id":"ai-dev-mcp-servers"}}}'
