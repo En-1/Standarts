@@ -1,50 +1,18 @@
 # docker-compose.dev.yml — локальная разработка
 #
-# Запуск:   docker compose -f docker-compose.dev.yml up -d
-# Логи:     docker compose -f docker-compose.dev.yml logs -f
+# Запуск:    docker compose -f docker-compose.dev.yml up -d
+# Логи:      docker compose -f docker-compose.dev.yml logs -f
 # Остановка: docker compose -f docker-compose.dev.yml down
 # Очистка:   docker compose -f docker-compose.dev.yml down -v
 #
-# Базовый стек: PostgreSQL и ClickHouse. Если проекту не нужна одна из БД,
-# удалите соответствующий сервис и связанные параметры в сервисе app.
+# По умолчанию здесь поднят только сервис приложения. БД — опционально:
+# секции postgres и clickhouse ниже закомментированы. Раскомментируйте
+# нужный сервис, если он реально нужен проекту, и зафиксируйте это
+# в docs/project-profile.md.
 #
 # Прод-БД определяется индивидуально и описывается в docs/deployment-profile.md.
 
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: ${COMPOSE_PROJECT_NAME:-app}-postgres
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
-      POSTGRES_DB: ${POSTGRES_DB:-app}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
-    volumes:
-      - pg_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app}"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-  clickhouse:
-    image: clickhouse/clickhouse-server:24-alpine
-    container_name: ${COMPOSE_PROJECT_NAME:-app}-clickhouse
-    environment:
-      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-app}
-      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-app}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-app}
-    ports:
-      - "${CLICKHOUSE_HTTP_PORT:-8123}:8123"
-      - "${CLICKHOUSE_NATIVE_PORT:-9000}:9000"
-    volumes:
-      - ch_data:/var/lib/clickhouse
-    ulimits:
-      nofile:
-        soft: 262144
-        hard: 262144
-
   app:
     build:
       context: .
@@ -57,15 +25,51 @@ services:
       - "${APP_PORT:-8080}:8080"
     volumes:
       - .:/app
-    depends_on:
-      postgres:
-        condition: service_healthy
-      clickhouse:
-        condition: service_started
+    # Раскомментируйте depends_on, если включаете БД ниже.
+    # depends_on:
+    #   postgres:
+    #     condition: service_healthy
     # Команду старта определяет проект. Примеры:
     #   web:     command: ["npm", "run", "dev"]
     #   backend: command: ["python", "-m", "app"]
 
-volumes:
-  pg_data:
-  ch_data:
+  # ---- ОПЦИОНАЛЬНО: PostgreSQL ----
+  # postgres:
+  #   image: postgres:16-alpine
+  #   container_name: ${COMPOSE_PROJECT_NAME:-app}-postgres
+  #   environment:
+  #     POSTGRES_USER: ${POSTGRES_USER:-app}
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+  #     POSTGRES_DB: ${POSTGRES_DB:-app}
+  #   ports:
+  #     - "${POSTGRES_PORT:-5432}:5432"
+  #   volumes:
+  #     - pg_data:/var/lib/postgresql/data
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app}"]
+  #     interval: 5s
+  #     timeout: 3s
+  #     retries: 10
+
+  # ---- ОПЦИОНАЛЬНО: ClickHouse ----
+  # clickhouse:
+  #   image: clickhouse/clickhouse-server:24-alpine
+  #   container_name: ${COMPOSE_PROJECT_NAME:-app}-clickhouse
+  #   environment:
+  #     CLICKHOUSE_DB: ${CLICKHOUSE_DB:-app}
+  #     CLICKHOUSE_USER: ${CLICKHOUSE_USER:-app}
+  #     CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-app}
+  #   ports:
+  #     - "${CLICKHOUSE_HTTP_PORT:-8123}:8123"
+  #     - "${CLICKHOUSE_NATIVE_PORT:-9000}:9000"
+  #   volumes:
+  #     - ch_data:/var/lib/clickhouse
+  #   ulimits:
+  #     nofile:
+  #       soft: 262144
+  #       hard: 262144
+
+# Раскомментируйте нужные тома, если включаете соответствующие сервисы.
+# volumes:
+#   pg_data:
+#   ch_data:

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 880 760" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" role="img">
   <title>Архитектура развёртывания сервисов</title>
-  <desc>Схема развёртывания: разработчик мерджит в prod-ветку, GitLab CI собирает образ и пушит в registry, production-сервер пуллит образ, Traefik в общей docker-сети маршрутизирует HTTPS-трафик пользователей по hostname к контейнерам сервисов.</desc>
+  <desc>Схема развёртывания: разработчик мерджит в main, GitLab CI собирает образ и пушит в registry, production-сервер пуллит образ через manual job из main, Traefik в общей docker-сети маршрутизирует HTTPS-трафик пользователей по hostname к контейнерам сервисов.</desc>
 
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -45,7 +45,7 @@
   <g>
     <rect x="60" y="60" width="180" height="60" rx="8" class="gray-fill" stroke-width="1"/>
     <text x="150" y="86" text-anchor="middle" class="title gray-text">Разработчик</text>
-    <text x="150" y="106" text-anchor="middle" class="subtitle gray-sub">git push, MR в prod</text>
+    <text x="150" y="106" text-anchor="middle" class="subtitle gray-sub">git push, MR в main</text>
   </g>
 
   <line x1="240" y1="90" x2="318" y2="90" class="arrow-line" marker-end="url(#arrow)"/>
@@ -54,7 +54,7 @@
   <g>
     <rect x="320" y="60" width="240" height="60" rx="8" class="purple-fill" stroke-width="1"/>
     <text x="440" y="86" text-anchor="middle" class="title purple-text">GitLab репозиторий</text>
-    <text x="440" y="106" text-anchor="middle" class="subtitle purple-sub">protected ветка prod</text>
+    <text x="440" y="106" text-anchor="middle" class="subtitle purple-sub">protected ветки main и develop</text>
   </g>
 
   <line x1="440" y1="120" x2="440" y2="148" class="arrow-line" marker-end="url(#arrow)"/>
@@ -64,7 +64,7 @@
   <g>
     <rect x="40" y="152" width="800" height="170" rx="12" class="group-bg"/>
     <text x="60" y="178" class="title gray-text">GitLab CI/CD pipeline</text>
-    <text x="222" y="178" class="subtitle gray-sub">срабатывает на merge в prod</text>
+    <text x="222" y="178" class="subtitle gray-sub">срабатывает на merge в main или develop</text>
   </g>
 
   <!-- Stage 1: Build -->
