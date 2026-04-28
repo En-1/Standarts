@@ -1,6 +1,6 @@
 ﻿<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1280 920" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" role="img">
   <title>Путь разработки, деплоя и вспомогательных сервисов</title>
-  <desc>Бизнес-схема показывает кто и что делает при создании сервиса: сотрудник формулирует задачу, ИИ Архитектор работы согласует заявку, определяет production-площадку и проверяет MR, ИИ-агент готовит репозиторий и код, GitLab выполняет CI/CD, production-сервер запускает Docker Compose за Traefik, а вспомогательные сервисы дают агенту и архитектору доступ к GitLab, каталогу сервисов и наблюдаемости.</desc>
+  <desc>Бизнес-схема показывает кто и что делает при создании сервиса: сотрудник формулирует задачу, ИИ Архитектор согласует заявку, определяет production-площадку и проверяет MR, ИИ-агент готовит репозиторий и код, GitLab выполняет CI/CD, production-сервер запускает Docker Compose за Traefik, а вспомогательные сервисы дают агенту и архитектору доступ к GitLab, каталогу сервисов и наблюдаемости.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280"/>
@@ -54,7 +54,7 @@
   <text class="box-text" x="72" y="229">критерии успеха</text>
 
   <rect class="box blue" x="270" y="150" width="170" height="86"/>
-  <text class="role blue-t" x="286" y="171" font-size="9.2">ИИ АРХИТЕКТОР РАБОТЫ</text>
+  <text class="role blue-t" x="286" y="171">ИИ АРХИТЕКТОР</text>
   <text class="box-title blue-t" x="286" y="193">Согласует заявку</text>
   <text class="box-text" x="286" y="212">определяет прод площадку</text>
   <text class="box-text" x="286" y="229">и детали разработки</text>
@@ -84,7 +84,7 @@
   <text class="box-text" x="72" y="377">в protected prod</text>
 
   <rect class="box amber" x="270" y="298" width="170" height="86"/>
-  <text class="role amber-t" x="286" y="319" font-size="9.2">ИИ АРХИТЕКТОР РАБОТЫ</text>
+  <text class="role amber-t" x="286" y="319">ИИ АРХИТЕКТОР</text>
   <text class="box-title amber-t" x="286" y="341">Проверяет MR</text>
   <text class="box-text" x="286" y="360">требования, риски</text>
   <text class="box-text" x="286" y="377">Definition of Done</text>
@@ -125,7 +125,7 @@
   <path class="arrow" d="M1082 341 C1100 341, 1100 267, 1112 267"/>
 
   <rect class="box gray" x="56" y="420" width="1168" height="48"/>
-  <text class="note" x="76" y="441">Ключевое правило: после согласования ИИ Архитектором работы фиксируются прод площадка, детали разработки и критерии проверки.</text>
+  <text class="note" x="76" y="441">Ключевое правило: после согласования ИИ Архитектором фиксируются прод площадка, детали разработки и критерии проверки.</text>
   <text class="small" x="76" y="459">Сервис не публикует порты на хост; внешний вход только через Traefik. Секреты — только через CI variables, SOPS или Vault.</text>
 
   <rect class="panel" x="30" y="522" width="590" height="338" rx="24"/>
@@ -136,7 +136,7 @@
   <text class="box-text" x="74" y="620">цель, приоритет, приёмка, бизнес-эффект</text>
 
   <rect class="box green" x="334" y="580" width="250" height="52"/>
-  <text class="box-title green-t" x="352" y="602">ИИ Архитектор работы</text>
+  <text class="box-title green-t" x="352" y="602">ИИ Архитектор</text>
   <text class="box-text" x="352" y="620">прод площадка, детали, проверка MR</text>
 
   <rect class="box green" x="56" y="650" width="250" height="52"/>
