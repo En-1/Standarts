@@ -66,7 +66,7 @@
 - [service-discovery.md](process/service-discovery.md) — поиск существующих сервисов и переиспользование вместо дублирования.
 - [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности.
-- [service-development-infographic.svg](assets/service-development-infographic.svg) — бизнес-инфографика пути нового сервиса.
+- [service-development-infographic.png](assets/service-development-infographic.png) — бизнес-инфографика пути нового сервиса.
 - [service-deployment-architecture.svg](assets/service-deployment-architecture.svg) — техническая схема production-деплоя.
 - [patterns/pattern-catalog.md](patterns/pattern-catalog.md) — каталог шаблонов решений.
 - [00-glossary-ru.md](00-glossary-ru.md) — короткий словарь терминов.
