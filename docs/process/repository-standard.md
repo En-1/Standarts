@@ -68,6 +68,11 @@ docs/
 - `.gitlab-ci.yml`
 - `CODEOWNERS`
 
+Для React SPA и Python API, которые разворачиваются на production Docker host через Traefik, дополнительно применяйте [service-deployment-standard.md](service-deployment-standard.md) и эталонные шаблоны:
+
+- `templates/service-react/`
+- `templates/service-python/`
+
 ## Что не стоит делать
 
 - смешивать документы процесса и случайные заметки в корне;

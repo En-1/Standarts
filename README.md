@@ -10,11 +10,15 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 
 ## Общая схема процесса
 
+Бизнес-схема полного пути сервиса:
+
+![Как создаётся и запускается новый сервис](docs/assets/service-development-infographic.svg)
+
 ```mermaid
 flowchart LR
     Employee["Сотрудник"] --> Workstation["Рабочая среда сотрудника<br/>Git, Docker, VSCode, ИИ-агент"]
     Workstation --> GitLab["GitLab<br/>репозиторий, issues, MR, CI/CD"]
-    GitLab --> Prod["Прод-сервер<br/>выкладка из main/release"]
+    GitLab --> Prod["Прод-сервер<br/>выкладка из protected ветки prod"]
 ```
 
 Минимальное ПО на рабочем компьютере:
@@ -87,6 +91,7 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 
 - [Инициализация нового репозитория](docs/03-initialize-new-repo.md)
 - [Стандарт структуры репозитория](docs/process/repository-standard.md)
+- [Стандарт развёртывания малых сервисов](docs/process/service-deployment-standard.md)
 - [Промпт для LLM-инициализации](templates/llm-repo-init-prompt.md)
 - [Шаблон записи каталога сервисов](templates/service-catalog-entry.template.yml)
 - [Docker Compose MCP-серверов для архитектора ПО](deploy/mcp/README.md)
@@ -102,6 +107,7 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 ### GitLab, каталог сервисов и MCP-регламенты
 
 - [GitLab: репозитории и выкладка](docs/process/gitlab-repositories-and-deploy.md)
+- [Docker Compose + Traefik: production-деплой сервисов](docs/process/service-deployment-standard.md)
 - [GitLab: issues и milestones](docs/process/gitlab-issues-milestones.md)
 - [Service discovery](docs/process/service-discovery.md) — в разработке
 - [Регламент установки GitLab MCP и Service Catalog MCP](docs/process/mcp-installation.md)
@@ -134,6 +140,8 @@ git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
 - [Merge request](templates/merge-request-template.md)
 - [Project profile](templates/project-profile-template.md)
 - [Deployment profile](templates/deployment-profile-template.md)
+- [React service templates](templates/service-react/)
+- [Python service templates](templates/service-python/)
 
 Полный каталог документов — [docs/00-index.md](docs/00-index.md).
 
