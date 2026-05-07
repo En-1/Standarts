@@ -164,3 +164,26 @@ CODEOWNERS
 ## Главное правило безопасности
 
 Токены, пароли и другие секреты не хранятся в файлах репозитория. Настройки MCP находятся в зоне ответственности корпоративного архитектора ПО и не коммитятся в проект.
+
+## GitLab Runner для integration services
+
+Для задач этого репозитория используется отдельный GitLab Runner с тегом `int_service`.
+
+Рекомендованные параметры runner:
+
+- **Description:** `int-service-10.0.3.61`
+- **Tags:** `int_service`
+- **Run untagged jobs:** выключено
+- **Executor:** `shell`, если runner установлен как systemd-служба на хосте `10.0.3.61`
+
+Если GitLab выдаёт `glrt-*` authentication token, тег `int_service` задаётся в GitLab UI при создании runner, а не через CLI. При регистрации systemd-службы используйте:
+
+```bash
+sudo gitlab-runner register \
+  --url http://gitlab.karatov.co \
+  --executor shell \
+  --description "int-service-10.0.3.61" \
+  --token "<GITLAB_RUNNER_AUTH_TOKEN>"
+```
+
+Текущая временная конфигурация на `10.0.3.61` может работать в Docker-контейнере `gitlab-runner` с `docker` executor и mount `/var/run/docker.sock`, если нет sudo-доступа для установки systemd-службы.
