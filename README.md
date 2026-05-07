@@ -27,7 +27,7 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 ## Быстрый старт
 
 1. Создайте в GitLab новый пустой репозиторий и скопируйте путь к нему: HTTPS или SSH URL.
-2. Откройте Claude Desktop / Claude Code, Codex или VSCode в пустой папке будущего проекта.
+2. Откройте Claude Desktop / Claude Code, Codex в VSCode в пустой папке будущего проекта.
 3. Откройте чат с ИИ-агентом.
 4. Вставьте промпт ниже и замените значения в квадратных скобках.
 
