@@ -6,6 +6,8 @@
 
 ## Специфика Codex
 
+> Поле «Контур развёртывания» из универсального блока — обязательное; ответ модели должен начинаться с подтверждения выбранного контура и его влияния на `.gitlab-ci.yml`.
+
 ### AGENTS.md в корне проекта
 
 Codex читает `AGENTS.md` (либо `CODEX.md`/`.codex/agent.md` в зависимости от версии) как стартовый контекст. Создай `AGENTS.md` со следующими разделами:
@@ -54,7 +56,11 @@ ai/
   output-format.md
   anti-patterns.md
   escalation-rules.md
+src/                # весь прикладной исходный код; для монорепо — apps/<имя>/src/, services/<имя>/src/
+tests/              # модульные и интеграционные тесты, отдельно от src/
 templates/
+Dockerfile
+docker-compose.dev.yml
 .gitlab-ci.yml
 CODEOWNERS
 ```

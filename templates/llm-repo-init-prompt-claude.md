@@ -6,6 +6,8 @@
 
 ## Специфика Claude Code
 
+> Поле «Контур развёртывания» из универсального блока — обязательное; ответ модели должен начинаться с подтверждения выбранного контура и его влияния на `.gitlab-ci.yml`.
+
 ### Скиллы
 
 1. Скопируй обязательный набор скиллов из `skills/` стандарта в `.claude/skills/` нового проекта. Состав и правила — `skills/README.md` стандарта.
@@ -53,10 +55,14 @@ ai/
   output-format.md
   anti-patterns.md
   escalation-rules.md
+src/                # весь прикладной исходный код; для монорепо — apps/<имя>/src/, services/<имя>/src/
+tests/              # модульные и интеграционные тесты, отдельно от src/
 .claude/
   skills/
   mcp.json    # либо настроено в пользовательском конфиге
 templates/
+Dockerfile
+docker-compose.dev.yml
 .gitlab-ci.yml
 CODEOWNERS
 ```
