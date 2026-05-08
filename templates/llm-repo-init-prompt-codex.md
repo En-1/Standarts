@@ -10,12 +10,11 @@
 
 ### AGENTS.md в корне проекта
 
-Codex читает `AGENTS.md` (либо `CODEX.md`/`.codex/agent.md` в зависимости от версии) как стартовый контекст. Создай `AGENTS.md` со следующими разделами:
+Codex читает `AGENTS.md` (либо `CODEX.md`/`.codex/agent.md` в зависимости от версии) как стартовый контекст. Структура `AGENTS.md` целиком задана пунктом 4 универсального блока (Спецификация → План → Разработка, веточная модель, обязательные ссылки, запрет кодинга без spec/plan). Здесь — только Codex-специфика, которую нужно добавить:
 
-- что это за проект (1-2 предложения);
-- стек и основные ограничения;
-- ссылки: `docs/01-start-here.md`, `ai/constraints.md`, `ai/self-checks.md`, `templates/task-spec.md`;
-- правило безопасности: «не хранить секреты в репозитории, не запускать прод-выкладку самостоятельно».
+- В разделе «Маршрут разработки» опиши шаги без слэш-команд: spec заполняется по `templates/task-spec.md`, план — по `templates/implementation-plan.md`, шаги задачи и self-check — по `templates/llm-task-prompt.md` и `ai/self-checks.md`. Перед стартом любой задачи модель открывает `templates/llm-task-prompt.md` и подставляет контекст в него.
+- Если в проекте используется spec-kit CLI, отдельно укажи: установить его по инструкции из `docs/03-initialize-new-repo.md`, шаг 2; запуск spec-kit команд — отдельный шаг до начала задачи.
+- В разделе «Установленные скиллы» — карта скиллов проекта со ссылками; для Codex это документы стандарта (`ai/constraints.md`, `ai/self-checks.md`, `docs/01-start-here.md`, `templates/task-spec.md`).
 
 ### MCP-конфигурация
 
@@ -49,6 +48,7 @@ docs/
   project-profile.md
   deployment-profile.md
   service-catalog-entry.yml
+  architecture-brief.md
 ai/
   constraints.md
   allowed-tools.md
