@@ -16,14 +16,11 @@
 
 ### CLAUDE.md в корне проекта
 
-Создай файл `CLAUDE.md` со следующими разделами:
+Структура `CLAUDE.md` целиком задана пунктом 4 универсального блока (Спецификация → План → Разработка, веточная модель, обязательные ссылки, запрет кодинга без spec/plan). Здесь — только Claude-специфика, которую нужно добавить:
 
-- что это за проект (1-2 предложения);
-- стек и основные ограничения;
-- ссылки: `docs/01-start-here.md`, `ai/constraints.md`, `ai/self-checks.md`, `templates/task-spec.md`;
-- правило безопасности: «не хранить секреты в репозитории, не запускать прод-выкладку самостоятельно».
-
-Файл должен быть коротким — это быстрый контекст, а не дублирование документации.
+- В разделе «Маршрут разработки» используй именно слэш-команды Claude Code: `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, `/speckit-git-commit`. Если spec-kit ещё не установлен — первой командой пользователю пройти `uvx --from git+https://github.com/github/spec-kit.git specify init .` (см. `docs/03-initialize-new-repo.md`, шаг 2).
+- В разделе «Установленные скиллы» перечисли, что лежит в `.claude/skills/`, с одной строкой «когда вызывать» на каждый скилл.
+- Если стек ещё не выбран (т.е. `/speckit-plan` не запускался), прямо напиши: «Стековые скиллы (Go, React, 1С, DB и т.п.) подключаются после `/speckit-plan` по результатам выбора стека».
 
 ### MCP-конфигурация
 
@@ -48,6 +45,7 @@ docs/
   project-profile.md
   deployment-profile.md
   service-catalog-entry.yml
+  architecture-brief.md
 ai/
   constraints.md
   allowed-tools.md

@@ -80,6 +80,7 @@ docs/
 - `docs/project-profile.md`
 - `docs/deployment-profile.md`
 - `docs/service-catalog-entry.yml`
+- `docs/architecture-brief.md` — короткий обзорный документ для архитектурного контроля и надзора (см. [templates/architecture-brief-template.md](../../templates/architecture-brief-template.md)).
 - `src/` (или `<под-проект>/src/` для монорепо)
 - `tests/`
 
