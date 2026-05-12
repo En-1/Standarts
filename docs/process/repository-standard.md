@@ -19,11 +19,24 @@ ai/
   output-format.md
   anti-patterns.md
   escalation-rules.md
+src/                # весь прикладной исходный код
+tests/              # модульные и интеграционные тесты, отдельно от src/
 specs/
 templates/
+Dockerfile
+docker-compose.dev.yml
 .gitlab-ci.yml
 CODEOWNERS
 ```
+
+## Раскладка исходного кода
+
+Правило едино для любого типа проекта:
+
+- весь прикладной исходный код **должен** лежать под каталогом `src/`. Для монорепо это распространяется на каждый под-проект: `apps/<имя>/src/`, `services/<имя>/src/`, `packages/<имя>/src/`.
+- в корне репозитория не должно быть `.py`/`.ts`/`.tsx`/`.js`/`.jsx`/`.go` и других исходных файлов кроме конфигурационных (`pyproject.toml`, `package.json`, `tsconfig.json`, `go.mod` и т.п.).
+- тесты — в отдельном каталоге `tests/` (или `<под-проект>/tests/` для монорепо), а не вперемешку с исходниками.
+- `Dockerfile` собирает образ из `src/` (например, `COPY src/ ./src/`).
 
 ## Для web + backend проекта
 
@@ -32,11 +45,17 @@ CODEOWNERS
 ```text
 apps/
   web/
+    src/
+    tests/
 services/
   api/
+    src/
+    tests/
 packages/
   ui/
+    src/
   shared/
+    src/
 tests/
   e2e/
   integration/
@@ -46,9 +65,9 @@ docs/
 ## Для backend-only проекта
 
 ```text
-services/
+src/
   api/
-domain/
+  domain/
 contracts/
 migrations/
 tests/
@@ -61,6 +80,9 @@ docs/
 - `docs/project-profile.md`
 - `docs/deployment-profile.md`
 - `docs/service-catalog-entry.yml`
+- `docs/architecture-brief.md` — короткий обзорный документ для архитектурного контроля и надзора (см. [templates/architecture-brief-template.md](../../templates/architecture-brief-template.md)).
+- `src/` (или `<под-проект>/src/` для монорепо)
+- `tests/`
 
 `docs/service-catalog-entry.yml` обязателен для любого проекта. Он должен быть заполнен как карточка сервиса для человека и агента: технические capabilities, dependencies, endpoints и tags дополняются бизнес-целями, ценностью, аудиторией, сценариями использования, функциональным охватом и явными границами ответственности.
 - `ai/*`
