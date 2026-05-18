@@ -1,5 +1,7 @@
 name: standarts
-domain: architect
-owner: "@vbelyakov"
 type: standart_dev
-criticality: tier-3
+owner: "@vbelyakov"
+domain: software-development
+criticality: tier-1
+description: |
+  Проект стандартов разработки через ИИ агентов
