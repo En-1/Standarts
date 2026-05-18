@@ -73,6 +73,14 @@ _Правила и стандарты — в [docs/process/observability.md](../
 - Трейсинг (OTLP endpoint):
 - Error tracker:
 - Health-эндпоинты (`/healthz`, `/readyz`, `/version`):
+- Runtime smoke в CI:
+  - Docker target: `runtime`
+  - Внутренний порт контейнера: _8080 / 8000 / 80 / другое_
+  - `/healthz` проверяется внутри runtime-контейнера: _да / нет + причина_
+  - Docker health ожидается до `healthy`: _да / нет + причина_
+- Post-deploy checks:
+  - Docker health основного контейнера ожидается до `healthy`: _да / нет + причина_
+  - Traefik router проверяется через API: _да / нет + URL/причина_
 
 ## Алерты
 

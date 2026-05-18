@@ -9,7 +9,10 @@
 - [ ] `README.md` самодостаточный, читается без внешнего контекста (см. [repository-standard.md](../docs/process/repository-standard.md)).
 - [ ] `src/` существует; в корне репозитория нет исходных файлов кроме конфигурационных.
 - [ ] `tests/` существует; тесты лежат отдельно от исходников.
-- [ ] `Dockerfile` собирает образ из `src/`; `docker-compose.dev.yml` запускается локально (`docker compose -f docker-compose.dev.yml up`).
+- [ ] `Dockerfile` собирает runtime-образ из `src/`; `docker-compose.dev.yml` запускается локально (`docker compose -f docker-compose.dev.yml up`).
+- [ ] Runtime-контейнер стартует, слушает ожидаемый порт, `/healthz` отвечает изнутри контейнера, Docker health = `healthy`.
+- [ ] Для Node/Next.js явно заданы `HOSTNAME=0.0.0.0`, `PORT=8080`, `EXPOSE 8080`; `/healthz` реализован настоящим route handler'ом.
+- [ ] Миграции, seed и import не запускаются в `CMD` основного app-контейнера.
 - [ ] `.gitlab-ci.yml` валиден. Для **внутреннего контура** во всех runner-job'ах присутствует `tags: [int_service]`.
 - [ ] `CODEOWNERS` заполнен.
 - [ ] `AGENTS.md` или `CLAUDE.md` есть и ссылается на `ai/constraints.md`, `ai/self-checks.md`, `templates/task-spec.md`.
@@ -47,7 +50,7 @@
 
 ## Эксплуатация и наблюдаемость
 
-- [ ] Health-эндпоинты (`/healthz`, `/readyz`, `/version`) реализованы и описаны в `deployment-profile.md`.
+- [ ] Health-эндпоинты (`/healthz`, `/readyz`, `/version`) реализованы и описаны в `deployment-profile.md`; CI проверяет runtime image и post-deploy Docker health.
 - [ ] Метрики `/metrics` отдаются в формате, описанном в [observability.md](../docs/process/observability.md).
 - [ ] Логи структурированы (JSON), request/trace ID проброшен.
 - [ ] Алерты и SLO зафиксированы в `deployment-profile.md`.

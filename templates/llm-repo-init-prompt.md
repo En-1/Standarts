@@ -22,7 +22,7 @@
 - Нужны ли БД в локальной среде: [нет | postgres | clickhouse | postgres+clickhouse | другое — указать]
 - Контур развёртывания: [внутренний | внешний]
   - внутренний — co-located runner: GitLab Runner с тегом `int_service` и production-сервер находятся на одном хосте; Container Registry, SSH и DinD не используются; базовый шаблон — `templates/service-int-runner/gitlab-ci.yml`.
-  - внешний — registry + SSH: деплой на отдельный публично доступный хост; используются `templates/service-python/` или `templates/service-react/`.
+  - внешний — registry + SSH: деплой на отдельный публично доступный хост; используются `templates/service-python/`, `templates/service-react/` или `templates/service-next/`.
 
   Поле обязательное. Если значение не задано, остановись и явно запроси выбор у пользователя — не угадывай.
 
@@ -94,7 +94,9 @@
    - для Codex зафиксируй правила работы и карту скиллов в `AGENTS.md`, а если в проекте есть локальный каталог скиллов Codex, подключи его по принятой в проекте схеме.
 9. Подготовь `.gitlab-ci.yml` и `CODEOWNERS` по шаблонам стандарта. Веточная модель — единая `main + develop` (см. `docs/process/gitlab-repositories-and-deploy.md`). Production-деплой — отдельный manual job только из `main`. В зависимости от значения поля «Контур развёртывания» из контекста:
     - **внутренний:** используй `templates/service-int-runner/gitlab-ci.yml` и `templates/service-int-runner/docker-compose.yml` как основу. Не добавляй `docker:27-dind`, `push` job, registry login и ссылки на `CI_REGISTRY_IMAGE`: в этом контуре образ собирается и запускается в локальном Docker daemon хоста раннера. Проверь, что все job'ы наследуют `tags: [int_service]`, а обязательные переменные (`PUBLIC_BASE_DOMAIN` и секреты проекта из `docs/deployment-profile.md`) проверяются fail-fast до `docker compose up`.
-    - **внешний:** используй `templates/service-python/` или `templates/service-react/` как есть: Docker build через DinD, push в GitLab Container Registry, deploy по SSH. Не добавляй `tags: [int_service]`, если нет отдельного требования.
+    - **внешний:** используй `templates/service-python/`, `templates/service-react/` или `templates/service-next/` как есть: Docker build через DinD, runtime smoke test, push в GitLab Container Registry, deploy по SSH. Не добавляй `tags: [int_service]`, если нет отдельного требования.
+    - Для Next.js обязательно используй standalone runtime на `8080`: `ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=8080`, `EXPOSE 8080`, `HEALTHCHECK` на `http://127.0.0.1:8080/healthz`, `CMD ["node", "apps/web/server.js"]`. Добавь настоящий route handler `apps/web/src/app/healthz/route.ts`; rewrite не считается health endpoint.
+    - Не запускай миграции, seed или import в `CMD` основного app-контейнера. Если проекту нужны миграции — вынеси их в отдельный init job/container.
 10. Не добавляй токены, пароли, ключи и фиктивные секреты в репозиторий.
 11. Если данных не хватает, явно пометь TODO и перечисли их в конце ответа.
 12. Обязательно создай и заполни `docs/service-catalog-entry.yml` по шаблону: технические поля (`capabilities`, `keywords`, `tags`, `dependencies`, `repository`, endpoints) и бизнес-смысл (`description`, `business_value`, `audience`, `use_cases`, `functional_scope`, `out_of_scope`, `owner`, ссылки на spec/контракт). Не оставляй эти поля пустыми без явного TODO.
@@ -108,6 +110,7 @@
     - команды локального запуска/проверки — в README или файле инструкций агента.
 15. Локальные команды (тесты, линтеры, сборка) запускаются предпочтительно внутри контейнера (`docker compose run --rm app …`), но запуск на хосте допустим, если зависимости описаны в манифесте проекта (`requirements.txt`, `package.json`, `go.mod` и т.п.) и команда не требует глобальной установки пакетов. Запрещено: `npm install -g`, `pip install` без venv, `apt install`, `brew install`, `choco install` и аналоги.
 16. На этапе ревью подготовь или донастрой скрипты для деплоя: CI job, compose-файл для целевой среды, переменные окружения без секретов и TODO по данным, которые должен предоставить человек или ИИ Архитектор.
+17. CI для web-приложений обязан проверять реальный runtime-контейнер: `docker build --target runtime`, `docker run`, ожидание Docker health `healthy`, проверка `/healthz` через published smoke-port. После deploy job не должен останавливаться на `docker compose ps`: дождись Docker health основного контейнера и выведи состояние Traefik router через API, если он доступен.
 
 ## Обязательная структура
 
