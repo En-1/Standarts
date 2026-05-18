@@ -4,6 +4,8 @@
 
 Стандарт применим к небольшим сервисам: React SPA, Python API на FastAPI/Flask, интеграционные сервисы и фоновые обработчики. Для систем с отдельными требованиями к отказоустойчивости, масштабированию или regulated data архитектор утверждает отдельный профиль развёртывания.
 
+Главное правило: зелёный `build` не означает, что сервис развернулся. Для web-приложений обязательна runtime-проверка: контейнер стартует, слушает нужный порт, `/healthz` отвечает изнутри контейнера, Docker health переходит в `healthy`, Traefik видит router.
+
 ## Термины RFC 2119
 
 - **MUST / ОБЯЗАТЕЛЬНО** — требование обязательно для merge в `main` и первого production-деплоя.
@@ -69,8 +71,22 @@ Production-контур строится вокруг одного Docker-хос
 - Runtime-образ **MUST** содержать только необходимые файлы и runtime-зависимости.
 - Dockerfile **MUST** задавать `HEALTHCHECK`.
 - Healthcheck **MUST** проверять локальный HTTP endpoint контейнера.
+- Dockerfile **MUST** явно задавать runtime host и port приложения через `ENV` или эквивалентную конфигурацию. Для Node/Next.js стандартный runtime-порт — `8080`: `ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=8080`, `EXPOSE 8080`, `HEALTHCHECK CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1`.
+- Основной app-контейнер **MUST NOT** запускать миграции, seed или import в `CMD`/entrypoint. App должен быстро поднять HTTP; миграции, seed и импорты выполняются отдельным init job/container.
 - Контейнер **MUST** запускаться не от root, если базовый образ и приложение это позволяют.
 - Сервис **MUST** отдавать `/healthz`. Требования к `/readyz` и `/metrics` зависят от выбранного профиля наблюдаемости — см. раздел 10.
+- Next.js-приложения **MUST** иметь настоящий route handler `/healthz`, а не rewrite на страницу:
+
+```ts
+import { NextResponse } from 'next/server';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  return NextResponse.json({ status: 'ok' });
+}
+```
+
 - Образ **MUST NOT** содержать секреты, `.env`, SSH-ключи, GitLab tokens и приватные сертификаты.
 
 ## 5. Требования к docker-compose.yml
@@ -107,7 +123,10 @@ Pipeline **MUST** запускаться на push или merge в protected в�
    - установить зависимости;
    - выполнить линтер;
    - выполнить тесты;
-   - выполнить `docker build`;
+   - выполнить `docker build --target runtime`;
+   - запустить собранный runtime image через `docker run`;
+   - дождаться Docker health `healthy`;
+   - проверить `/healthz` через published smoke-port;
    - сохранить собранный image как artifact или использовать общий registry flow.
 2. **push**:
    - залогиниться в GitLab Container Registry;
@@ -121,7 +140,9 @@ Pipeline **MUST** запускаться на push или merge в protected в�
    - передать `docker-compose.yml`;
    - выполнить `docker compose pull`;
    - выполнить `docker compose up -d`;
-   - вывести `docker compose ps` и последние логи.
+   - вывести `docker compose ps` и последние логи;
+   - дождаться Docker health `healthy`;
+   - проверить, что Traefik видит router сервиса.
 
 Деплой-ключи, production-host и параметры домена **MUST** храниться в group-level CI variables как masked/protected.
 
@@ -156,6 +177,54 @@ Pipeline **MUST** запускаться на push или merge в protected в�
 ```
 
 Compose не падает на пустых переменных — он тихо подставляет пустую строку. Это порождает нерабочие контейнеры: Postgres без пароля, Traefik без Host-header, TLS без cert resolver — с «зелёным» пайплайном.
+
+### Runtime smoke test Docker image
+
+После сборки CI **MUST** проверять не только факт успешного `docker build`, но и реальный runtime-контейнер:
+
+```bash
+docker build --pull --target runtime -t "$IMAGE_TAG" .
+docker rm -f smoke-app >/dev/null 2>&1 || true
+docker run -d --name smoke-app -p 18080:${RUNTIME_PORT:-8080} "$IMAGE_TAG"
+
+SMOKE_OK=0
+for i in $(seq 1 30); do
+  if docker inspect smoke-app --format '{{.State.Health.Status}}' | grep -q healthy; then
+    SMOKE_OK=1
+    break
+  fi
+  docker logs --tail 50 smoke-app || true
+  sleep 2
+done
+
+if [ "$SMOKE_OK" != "1" ]; then
+  docker inspect smoke-app --format '{{json .State.Health}}' || true
+  docker rm -f smoke-app >/dev/null 2>&1 || true
+  exit 1
+fi
+
+wget -qO- "http://127.0.0.1:18080/healthz" >/dev/null || {
+  docker rm -f smoke-app >/dev/null 2>&1 || true
+  exit 1
+}
+docker rm -f smoke-app >/dev/null 2>&1 || true
+```
+
+### Post-deploy health gate
+
+Deploy job **MUST NOT** завершаться только на `docker compose ps`. После `docker compose up -d` job обязан дождаться health основного контейнера и по возможности вывести состояние Traefik router:
+
+```bash
+for i in $(seq 1 30); do
+  STATUS="$(docker inspect "$CI_PROJECT_NAME" --format '{{.State.Health.Status}}' 2>/dev/null || true)"
+  [ "$STATUS" = "healthy" ] && break
+  docker logs --tail 50 "$CI_PROJECT_NAME" || true
+  sleep 2
+done
+
+docker inspect "$CI_PROJECT_NAME" --format '{{.State.Health.Status}}' | grep -q healthy
+wget -qO- "http://127.0.0.1:8080/api/http/routers/${CI_PROJECT_NAME}@docker" || true
+```
 
 ### Правило: `: ` в `script:` YAML
 
@@ -253,6 +322,8 @@ Compose не падает на пустых переменных — он тих
 - [ ] Dockerfile multi-stage.
 - [ ] Runtime-образ не содержит dev-зависимости и секреты.
 - [ ] Есть `HEALTHCHECK`.
+- [ ] Явно заданы host и runtime-port; для Node/Next.js — `HOSTNAME=0.0.0.0`, `PORT=8080`, `EXPOSE 8080`.
+- [ ] `CMD` app-контейнера не запускает миграции, seed или import.
 - [ ] Контейнер запускается не от root или зафиксировано обоснованное исключение.
 - [ ] Указан корректный runtime-порт.
 
@@ -270,13 +341,15 @@ Compose не падает на пустых переменных — он тих
 
 - [ ] Pipeline запускается для protected веток `main` и `develop`; production-деплой — отдельный manual job только из `main`.
 - [ ] Линтеры и тесты выполняются до push image.
+- [ ] После `docker build --target runtime` CI запускает runtime image, ждёт Docker health `healthy` и проверяет `/healthz`.
 - [ ] Image публикуется с тегами `${CI_COMMIT_SHORT_SHA}` и `latest`.
 - [ ] Деплой выполняется по SSH через protected variables.
-- [ ] В логах deploy job видны `docker compose pull`, `docker compose up -d`, `docker compose ps`.
+- [ ] В логах deploy job видны `docker compose pull`, `docker compose up -d`, `docker compose ps`, ожидание Docker health и проверка Traefik router.
 
 ### Наблюдаемость и эксплуатация
 
 - [ ] `/healthz` отвечает штатно.
+- [ ] Для Next.js `/healthz` реализован route handler'ом, а не rewrite.
 - [ ] Логи пишутся в stdout/stderr.
 - [ ] Профиль наблюдаемости (`basic` / `standard` / `full`) явно указан в `deployment-profile.md`.
 - [ ] Для `standard` и `full`: `/readyz`, `/metrics`, ссылка на dashboard.
@@ -296,7 +369,7 @@ Compose не падает на пустых переменных — он тих
 10. Настроить `docker-compose.yml`: image, expose, labels, ресурсы, сеть `web`.
 11. Настроить `.gitlab-ci.yml` и group-level CI variables.
 12. Создать feature-ветку и первый MR.
-13. Дождаться успешного pipeline: lint, test, docker build, image push.
+13. Дождаться успешного pipeline: lint, test, docker build, runtime smoke, image push.
 14. Выполнить merge в protected `main` после review и запустить manual job production-деплоя.
 15. Проверить deploy job, Traefik route, `/healthz`, логи и dashboard.
 16. Зафиксировать первый production URL в `README.md` и `docs/service-catalog-entry.yml`.
@@ -308,7 +381,7 @@ MR допускается к merge в `main`, если выполнены усл
 - [ ] Бизнес-назначение изменения понятно из MR.
 - [ ] Есть связанная задача или решение владельца продукта.
 - [ ] Code review выполнен владельцем или назначенным reviewer.
-- [ ] CI зелёный: lint, tests, docker build.
+- [ ] CI зелёный: lint, tests, docker build, runtime smoke.
 - [ ] Dockerfile и compose соответствуют этому стандарту.
 - [ ] Секреты не попали в репозиторий.
 - [ ] `docs/service-catalog-entry.yml` актуален, если изменились capabilities, endpoints, dependencies или бизнес-назначение.
@@ -323,6 +396,13 @@ React SPA (классическая схема: registry + SSH):
 - [Dockerfile](../../templates/service-react/Dockerfile)
 - [docker-compose.yml](../../templates/service-react/docker-compose.yml)
 - [.gitlab-ci.yml](../../templates/service-react/gitlab-ci.yml)
+
+Next.js web app (standalone runtime на `8080`):
+
+- [Dockerfile](../../templates/service-next/Dockerfile)
+- [docker-compose.yml](../../templates/service-next/docker-compose.yml)
+- [.gitlab-ci.yml](../../templates/service-next/gitlab-ci.yml)
+- [/healthz route](../../templates/service-next/apps/web/src/app/healthz/route.ts)
 
 Co-located runner (раннер = prod host, без registry и SSH):
 

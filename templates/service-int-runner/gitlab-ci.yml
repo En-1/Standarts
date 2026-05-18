@@ -25,6 +25,7 @@ variables:
   COMPOSE_PROJECT_NAME: "${CI_PROJECT_NAME}"
   # IMAGE_TAG не содержит registry-prefix, так как образ локальный.
   IMAGE_TAG: "${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
+  RUNTIME_PORT: "8080"
 
 # Кэш node_modules на хосте раннера.
 # При работе всех job'ов на одном раннере локальный кэш быстрее artifact-координатора
@@ -74,7 +75,30 @@ build:
   stage: build
   needs: [check, test]
   script:
-    - docker build --pull -t "$IMAGE_TAG" .
+    - docker build --pull --target runtime -t "$IMAGE_TAG" .
+    - |
+      RUNTIME_PORT="${APP_PORT:-8080}"
+      docker rm -f smoke-app >/dev/null 2>&1 || true
+      docker run -d --name smoke-app -p 18080:${RUNTIME_PORT} "$IMAGE_TAG"
+      SMOKE_OK=0
+      for i in $(seq 1 30); do
+        if docker inspect smoke-app --format '{{.State.Health.Status}}' | grep -q healthy; then
+          SMOKE_OK=1
+          break
+        fi
+        docker logs --tail 50 smoke-app || true
+        sleep 2
+      done
+      if [ "$SMOKE_OK" != "1" ]; then
+        docker inspect smoke-app --format '{{json .State.Health}}' || true
+        docker rm -f smoke-app >/dev/null 2>&1 || true
+        exit 1
+      fi
+      wget -qO- "http://127.0.0.1:18080/healthz" >/dev/null || {
+        docker rm -f smoke-app >/dev/null 2>&1 || true
+        exit 1
+      }
+      docker rm -f smoke-app >/dev/null 2>&1 || true
 
 # ─────────────────────────────────────────────────────────────────────────────
 # deploy_prod: выкладка на production.
@@ -104,6 +128,23 @@ deploy_prod:
     - docker rm -f "${CI_PROJECT_NAME}" "${CI_PROJECT_NAME}-migrate" "${CI_PROJECT_NAME}-postgres" 2>/dev/null || true
     - docker compose up -d --force-recreate --remove-orphans
     - docker compose ps
+    - |
+      HEALTH_OK=0
+      for i in $(seq 1 30); do
+        STATUS="$(docker inspect "$CI_PROJECT_NAME" --format '{{.State.Health.Status}}' 2>/dev/null || true)"
+        if [ "$STATUS" = "healthy" ]; then
+          HEALTH_OK=1
+          break
+        fi
+        docker logs --tail 50 "$CI_PROJECT_NAME" || true
+        sleep 2
+      done
+      docker inspect "$CI_PROJECT_NAME" --format '{{.State.Health.Status}}'
+      if [ "$HEALTH_OK" != "1" ]; then
+        docker inspect "$CI_PROJECT_NAME" --format '{{json .State.Health}}' || true
+        exit 1
+      fi
+      wget -qO- "http://127.0.0.1:8080/api/http/routers/${CI_PROJECT_NAME}@docker" || true
 
 # ─────────────────────────────────────────────────────────────────────────────
 # observe: smoke-проверка /healthz после деплоя
