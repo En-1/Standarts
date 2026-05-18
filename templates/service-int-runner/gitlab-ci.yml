@@ -1,0 +1,126 @@
+stages:
+  - prepare
+  - check
+  - test
+  - build
+  - deploy_prod
+  - observe
+
+# Шаблон для co-located runner: раннер и production-сервер — один хост (тег int_service).
+# Container Registry, SSH и DinD не используются.
+# Образ собирается в локальный docker daemon раннера и остаётся там же.
+#
+# Обязательные CI/CD Variables (Settings -> CI/CD -> Variables, тип Protected):
+#   PUBLIC_BASE_DOMAIN  — базовый домен Traefik (например: 10.0.3.61.nip.io)
+#   <другие секреты>    — перечислены в docs/deployment-profile.md
+#
+# Переменные с разумным дефолтом (можно переопределить через CI/CD Variables):
+#   TRAEFIK_CERT_RESOLVER — cert resolver Traefik (default: letsencrypt)
+
+default:
+  tags:
+    - int_service
+
+variables:
+  COMPOSE_PROJECT_NAME: "${CI_PROJECT_NAME}"
+  # IMAGE_TAG не содержит registry-prefix, так как образ локальный.
+  IMAGE_TAG: "${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
+
+# Кэш node_modules на хосте раннера.
+# При работе всех job'ов на одном раннере локальный кэш быстрее artifact-координатора
+# и не ограничен лимитом координатора на размер (актуально для Next.js / React с Prisma).
+.node_template:
+  cache:
+    key: "${CI_PROJECT_NAME}-node-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - node_modules/
+    when: always
+
+# ─────────────────────────────────────────────────────────────────────────────
+# prepare: установка зависимостей
+# ─────────────────────────────────────────────────────────────────────────────
+prepare:
+  extends: .node_template
+  stage: prepare
+  script:
+    - npm ci
+
+# ─────────────────────────────────────────────────────────────────────────────
+# check: линтер и тайп-чек
+# ─────────────────────────────────────────────────────────────────────────────
+check:
+  extends: .node_template
+  stage: check
+  needs: [prepare]
+  script:
+    - npm run lint
+    - npm run typecheck
+
+# ─────────────────────────────────────────────────────────────────────────────
+# test: тесты
+# ─────────────────────────────────────────────────────────────────────────────
+test:
+  extends: .node_template
+  stage: test
+  needs: [prepare]
+  script:
+    - npm test
+
+# ─────────────────────────────────────────────────────────────────────────────
+# build: сборка Docker-образа локально на хосте раннера.
+# Образ сохраняется в docker daemon; в registry не пушится.
+# ─────────────────────────────────────────────────────────────────────────────
+build:
+  stage: build
+  needs: [check, test]
+  script:
+    - docker build --pull -t "$IMAGE_TAG" .
+
+# ─────────────────────────────────────────────────────────────────────────────
+# deploy_prod: выкладка на production.
+# Запускается вручную только из ветки main.
+# ─────────────────────────────────────────────────────────────────────────────
+deploy_prod:
+  stage: deploy_prod
+  needs: [build]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+    - when: never
+  script:
+    # Fail-fast: если PUBLIC_BASE_DOMAIN не задан, Traefik получит пустой Host-header
+    # и не создаст роутер. Compose не упадёт — упадёт только prod на стадии smoke.
+    # Задайте переменную в Settings -> CI/CD -> Variables (тип Protected).
+    - if [ -z "$PUBLIC_BASE_DOMAIN" ]; then echo 'PUBLIC_BASE_DOMAIN не задан. Задайте в Settings -> CI/CD -> Variables (Protected)' >&2; exit 1; fi
+    # Переменные с разумным дефолтом.
+    - export TRAEFIK_CERT_RESOLVER="${TRAEFIK_CERT_RESOLVER:-letsencrypt}"
+    - export CI_PROJECT_NAME="${CI_PROJECT_NAME}"
+    - export CI_COMMIT_SHORT_SHA="${CI_COMMIT_SHORT_SHA}"
+    - export PUBLIC_BASE_DOMAIN="${PUBLIC_BASE_DOMAIN}"
+    - docker network create web >/dev/null 2>&1 || true
+    # Идемпотентная чистка зомби-контейнеров от предыдущих прогонов.
+    # Требуется при: первом деплое, смене директории запуска compose, ручном docker run.
+    # container_name берётся из docker-compose.yml; имена не совпадающие молча пропускаются.
+    - docker rm -f "${CI_PROJECT_NAME}" "${CI_PROJECT_NAME}-migrate" "${CI_PROJECT_NAME}-postgres" 2>/dev/null || true
+    - docker compose up -d --force-recreate --remove-orphans
+    - docker compose ps
+
+# ─────────────────────────────────────────────────────────────────────────────
+# observe: smoke-проверка /healthz после деплоя
+# ─────────────────────────────────────────────────────────────────────────────
+observe:
+  stage: observe
+  needs: [deploy_prod]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - when: never
+  script:
+    - |
+      if [ -z "$PUBLIC_BASE_DOMAIN" ]; then
+        echo "PUBLIC_BASE_DOMAIN не задан — smoke-check пропущен."
+        exit 0
+      fi
+      URL="https://${CI_PROJECT_NAME}.${PUBLIC_BASE_DOMAIN}/healthz"
+      echo "Smoke check: $URL"
+      curl -fsS -o /dev/null --retry 5 --retry-delay 5 "$URL" \
+        || (echo "Smoke failed: $URL" && exit 1)

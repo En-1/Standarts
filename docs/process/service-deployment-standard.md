@@ -75,8 +75,9 @@ Production-контур строится вокруг одного Docker-хос
 
 ## 5. Требования к docker-compose.yml
 
-- Compose-файл **MUST** использовать image из GitLab Container Registry: `${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHORT_SHA}`.
-- Compose-файл **MUST** быть параметризован CI-переменными: `CI_REGISTRY_IMAGE`, `CI_COMMIT_SHORT_SHA`, `CI_PROJECT_NAME`.
+- Для схемы registry + SSH compose-файл **MUST** использовать image из GitLab Container Registry: `${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHORT_SHA}`.
+- Для схемы registry + SSH compose-файл **MUST** быть параметризован CI-переменными: `CI_REGISTRY_IMAGE`, `CI_COMMIT_SHORT_SHA`, `CI_PROJECT_NAME`.
+- Для схемы co-located runner (`int_service`) compose-файл **MUST NOT** ссылаться на `CI_REGISTRY_IMAGE`: image тегируется локально как `${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}` и запускается на том же Docker host.
 - Сервис **MUST** иметь `restart: unless-stopped`.
 - Сервис **MUST** подключаться к внешней сети `web`.
 - Сервис **MUST NOT** содержать `ports`.
@@ -84,6 +85,7 @@ Production-контур строится вокруг одного Docker-хос
 - Сервис **MUST** задавать ресурсные ограничения `mem_limit` и `cpus`.
 - Traefik labels **MUST** находиться в compose-файле сервиса.
 - Секретные значения **MUST NOT** задаваться прямо в compose-файле; используются CI variables, `.env` на сервере или утверждённый secret manager.
+- При использовании `container_name:` **SHOULD** выполняться явная очистка контейнеров с теми же именами перед `docker compose up` в CI-job'е (`docker rm -f <имена> 2>/dev/null || true`). При смене директории запуска compose или имени compose-проекта старые контейнеры становятся зомби — `--force-recreate` их не удаляет, поскольку управляет только контейнерами своего compose-проекта. Отсутствующие имена команда пропускает без ошибки.
 
 ## 6. Traefik routing и TLS
 
@@ -133,6 +135,55 @@ Pipeline **MUST** запускаться на push или merge в protected в�
 | `PROD_DEPLOY_PATH` | базовая директория compose-файлов на сервере |
 | `PUBLIC_BASE_DOMAIN` | базовый домен сервисов |
 | `TRAEFIK_CERT_RESOLVER` | cert resolver Traefik |
+
+### Валидация переменных в CI/CD (fail-fast)
+
+Каждая обязательная переменная, без которой build, push или deploy создаст нерабочий контейнер, **MUST** проверяться явно до первого использования:
+
+```bash
+- if [ -z "$PUBLIC_BASE_DOMAIN" ]; then echo 'Задайте PUBLIC_BASE_DOMAIN в Settings -> CI/CD -> Variables' >&2; exit 1; fi
+```
+
+Минимальные проверки:
+
+- registry + SSH: `CI_REGISTRY`, `CI_REGISTRY_IMAGE`, `CI_REGISTRY_USER`, `CI_REGISTRY_PASSWORD`, `PROD_HOST`, `PROD_USER`, `PROD_SSH_PRIVATE_KEY`, `PROD_DEPLOY_PATH`, `PUBLIC_BASE_DOMAIN`.
+- co-located runner: `PUBLIC_BASE_DOMAIN` и все проектные секреты, перечисленные в `docs/deployment-profile.md`.
+
+Переменные с разумным дефолтом **SHOULD** задаваться через `${VAR:-default}`:
+
+```bash
+- export TRAEFIK_CERT_RESOLVER="${TRAEFIK_CERT_RESOLVER:-letsencrypt}"
+```
+
+Compose не падает на пустых переменных — он тихо подставляет пустую строку. Это порождает нерабочие контейнеры: Postgres без пароля, Traefik без Host-header, TLS без cert resolver — с «зелёным» пайплайном.
+
+### Правило: `: ` в `script:` YAML
+
+Строки, содержащие `<слово>: <текст>` (двоеточие + пробел) в `script:`, **MUST** оборачиваться в YAML single-quoted scalar. В plain scalar YAML парсит `word: value` как mapping-ключ, и GitLab выдаёт `jobs:X:script config should be a string or a nested array`:
+
+```yaml
+# НЕПРАВИЛЬНО — YAML видит "TODO" как ключ mapping'а
+- echo "TODO: добавить тест"
+
+# ПРАВИЛЬНО — single-quoted scalar делает содержимое буквальным
+- 'echo "TODO: добавить тест"'
+```
+
+### Вариант: co-located runner (раннер = prod host)
+
+Если GitLab-раннер и production-сервер — один хост (тег `int_service`), применяется упрощённая схема деплоя:
+
+- **Container Registry не нужен**: образ остаётся в локальном docker daemon раннера; теги `${CI_REGISTRY_IMAGE}:...` не используются.
+- **DinD (`services: docker:27-dind`) не нужен и не должен использоваться** — раннер уже смонтирован с docker daemon хоста через `volumes = ["/var/run/docker.sock:..."]`; DinD даёт ошибку `can't create unix socket: device or resource busy` на том же сокете.
+- **`push` job отсутствует**: без registry push невозможен и не нужен.
+- **`deploy` выполняется без SSH**: `docker compose up` запускается прямо в job'е на хосте раннера.
+- **Pre-deploy cleanup обязателен** (см. выше и п.5 про `container_name:`).
+- Переменные `CI_REGISTRY_IMAGE`, `CI_REGISTRY_USER`, `CI_REGISTRY_PASSWORD` не устанавливаются, если Container Registry выключен в проекте или инстансе GitLab — pipeline упадёт с `invalid tag ":sha"`, если на них ссылаться.
+
+Готовые шаблоны для этого варианта:
+
+- [`templates/service-int-runner/gitlab-ci.yml`](../../templates/service-int-runner/gitlab-ci.yml)
+- [`templates/service-int-runner/docker-compose.yml`](../../templates/service-int-runner/docker-compose.yml)
 
 ## 8. Веточная модель
 
@@ -207,7 +258,7 @@ Pipeline **MUST** запускаться на push или merge в protected в�
 
 ### Compose
 
-- [ ] Используется `${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHORT_SHA}`.
+- [ ] Для registry + SSH используется `${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHORT_SHA}`; для co-located runner используется локальный image `${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}` и нет ссылок на `CI_REGISTRY_IMAGE`.
 - [ ] Нет `ports`.
 - [ ] Есть `expose`.
 - [ ] Есть `restart: unless-stopped`.
@@ -267,11 +318,16 @@ MR допускается к merge в `main`, если выполнены усл
 
 ## 15. Эталонные файлы
 
-React SPA:
+React SPA (классическая схема: registry + SSH):
 
 - [Dockerfile](../../templates/service-react/Dockerfile)
 - [docker-compose.yml](../../templates/service-react/docker-compose.yml)
 - [.gitlab-ci.yml](../../templates/service-react/gitlab-ci.yml)
+
+Co-located runner (раннер = prod host, без registry и SSH):
+
+- [.gitlab-ci.yml](../../templates/service-int-runner/gitlab-ci.yml)
+- [docker-compose.yml](../../templates/service-int-runner/docker-compose.yml)
 
 Python API:
 

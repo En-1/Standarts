@@ -21,8 +21,8 @@
 - Нужна ли ветка develop: [да | нет]
 - Нужны ли БД в локальной среде: [нет | postgres | clickhouse | postgres+clickhouse | другое — указать]
 - Контур развёртывания: [внутренний | внешний]
-  - внутренний — деплой во внутреннем корпоративном контуре, GitLab Runner с тегом `int_service` (см. README, раздел «GitLab Runner для integration services»).
-  - внешний — деплой на публично доступный хост, текущий стандарт `templates/service-*/`.
+  - внутренний — co-located runner: GitLab Runner с тегом `int_service` и production-сервер находятся на одном хосте; Container Registry, SSH и DinD не используются; базовый шаблон — `templates/service-int-runner/gitlab-ci.yml`.
+  - внешний — registry + SSH: деплой на отдельный публично доступный хост; используются `templates/service-python/` или `templates/service-react/`.
 
   Поле обязательное. Если значение не задано, остановись и явно запроси выбор у пользователя — не угадывай.
 
@@ -34,7 +34,7 @@
    - Все артефакты этой инициализации (см. пункты ниже) создавай **в одном коммите** на `main` с сообщением `chore: initial repository scaffold`.
    - Если «Нужна ли ветка develop» = «да» (значение по умолчанию для нового продуктового репо) — после первого коммита создай ветку `develop` от `main` (`git switch -c develop`). Все последующие изменения и коммиты в этой инициализации делай в `develop`.
    - Веточную модель `main + develop` обязательно зафиксируй в `README.md` (раздел «Веточная модель») и в `CLAUDE.md`/`AGENTS.md`: `main` — продовая, защищённая, никаких прямых коммитов; `develop` — интеграционная; feature-ветки именуются `feature/<краткое-описание>` и идут от `develop`; в `main` мерджатся только MR из `develop` или `hotfix/*`. Подробности — `docs/process/gitlab-repositories-and-deploy.md`.
-   - **Не выполняй `git push`** без отдельной команды пользователя. В сводке результата приведи готовые команды для пуша обеих веток (`git push -u origin main`, `git push -u origin develop`) и опиши, как установить защиту `main` через GitLab UI (или API), но не запускай их.
+   - **Не выполняй `git push`** без отдельной команды пользователя. В сводке результата приведи готовые команды для пуша обеих веток (`git push -u origin main`, `git push -u origin develop`) и опиши, как установить защиту `main` через GitLab UI (или API), но не запускай их. Если пользователь позже явно попросит создать коммит и отправить ветку в `origin`, после успешного push обязательно напиши: «Создайте запрос на слияние и дождитесь проверки архитектора».
 2. Создай структуру репозитория по стандарту (см. `docs/process/repository-standard.md` стандарта — единственный источник). Дополнительные обязательные правила раскладки:
    - весь прикладной исходный код **должен** лежать под каталогом `src/`. Для монорепо это распространяется на каждый под-проект: `apps/<имя>/src/`, `services/<имя>/src/`.
    - в корне репозитория не должно быть `.py`/`.ts`/`.tsx`/`.js`/`.jsx`/`.go` и других исходных файлов кроме конфигурационных (`pyproject.toml`, `package.json`, `tsconfig.json`, `go.mod` и т.п.).
@@ -65,7 +65,7 @@
       6. **Разработка:** `/speckit-implement` — реализация по задачам. Исходники — только в `src/` (см. `docs/process/repository-standard.md`).
       7. `/speckit-git-commit` — коммит с трассировкой `REQ → код → тест`.
       Если агент — Codex (без слэш-команд), описанные шаги выполняются по `templates/llm-task-prompt.md` и `templates/task-spec.md` в той же последовательности.
-   5. **Как отправить MR.** Куда мерджить (`feature/* → develop`), какой шаблон взять (`templates/merge-request-template.md`), какой чек-лист пройти (`templates/review-checklist.md`); готовность всего проекта — `templates/project-readiness.md`. После merge в `develop` — автодеплой на тестовый стенд; релиз в `main` — отдельный шаг.
+   5. **Как отправить MR.** Куда мерджить (`feature/* → develop`), какой шаблон взять (`templates/merge-request-template.md`), какой чек-лист пройти (`templates/review-checklist.md`); готовность всего проекта — `templates/project-readiness.md`. После push feature-ветки в `origin` модель должна явно напомнить: «Создайте запрос на слияние и дождитесь проверки архитектора». После merge в `develop` — автодеплой на тестовый стенд; релиз в `main` — отдельный шаг.
    6. **Веточная модель.** Краткое описание: `main` защищена, `develop` интегрирует feature-ветки, `hotfix/*` — от `main`. Полная схема — `docs/process/gitlab-repositories-and-deploy.md`.
    7. **Где что лежит** — карта верхнего уровня: `docs/` (что читать), `ai/` (правила для модели), `templates/` (шаблоны), `src/` (исходники), `tests/` (тесты), `.claude/skills/` или `AGENTS.md` (инструкции агента), `specs/` (создаётся автоматически при `/speckit-specify`).
    8. **Главное правило безопасности.** Секреты не коммитятся, прод-выкладку запускать самостоятельно нельзя — только через защищённый manual job из `main`.
@@ -93,8 +93,8 @@
    - для Claude Code скопируй обязательные скиллы из каталога `skills/` стандарта в `.claude/skills/` проекта и перечисли их в результате;
    - для Codex зафиксируй правила работы и карту скиллов в `AGENTS.md`, а если в проекте есть локальный каталог скиллов Codex, подключи его по принятой в проекте схеме.
 9. Подготовь `.gitlab-ci.yml` и `CODEOWNERS` по шаблонам стандарта. Веточная модель — единая `main + develop` (см. `docs/process/gitlab-repositories-and-deploy.md`). Production-деплой — отдельный manual job только из `main`. В зависимости от значения поля «Контур развёртывания» из контекста:
-    - **внутренний:** возьми `templates/service-python/gitlab-ci.yml` или `templates/service-react/gitlab-ci.yml` как основу и добавь `tags: [int_service]` **в каждый** job, который реально использует runner (`build`, `push`, `deploy` и любые другие, кроме workflow-уровневых правил). Без этого тега job не подхватит выделенный runner и pipeline встанет. Имя runner и его требования зафиксируй в `docs/deployment-profile.md`. Production `docker-compose.yml` оставь как в шаблоне `templates/service-*/`; сетевую модель и наличие/отсутствие публичного Traefik согласует архитектор отдельно — этот промт не автоматизирует переписывание compose под внутренний контур.
-    - **внешний:** используй `templates/service-*/gitlab-ci.yml` как есть, без добавления `tags:` — jobs выполняются на shared runner.
+    - **внутренний:** используй `templates/service-int-runner/gitlab-ci.yml` и `templates/service-int-runner/docker-compose.yml` как основу. Не добавляй `docker:27-dind`, `push` job, registry login и ссылки на `CI_REGISTRY_IMAGE`: в этом контуре образ собирается и запускается в локальном Docker daemon хоста раннера. Проверь, что все job'ы наследуют `tags: [int_service]`, а обязательные переменные (`PUBLIC_BASE_DOMAIN` и секреты проекта из `docs/deployment-profile.md`) проверяются fail-fast до `docker compose up`.
+    - **внешний:** используй `templates/service-python/` или `templates/service-react/` как есть: Docker build через DinD, push в GitLab Container Registry, deploy по SSH. Не добавляй `tags: [int_service]`, если нет отдельного требования.
 10. Не добавляй токены, пароли, ключи и фиктивные секреты в репозиторий.
 11. Если данных не хватает, явно пометь TODO и перечисли их в конце ответа.
 12. Обязательно создай и заполни `docs/service-catalog-entry.yml` по шаблону: технические поля (`capabilities`, `keywords`, `tags`, `dependencies`, `repository`, endpoints) и бизнес-смысл (`description`, `business_value`, `audience`, `use_cases`, `functional_scope`, `out_of_scope`, `owner`, ссылки на spec/контракт). Не оставляй эти поля пустыми без явного TODO.
@@ -142,7 +142,7 @@ CODEOWNERS
 
 В конце дай:
 - короткое резюме;
-- какой контур развёртывания (внутренний / внешний) был выбран и какие следствия видны в `.gitlab-ci.yml` (наличие/отсутствие `tags: [int_service]`);
+- какой контур развёртывания (внутренний / внешний) был выбран и какие следствия видны в `.gitlab-ci.yml`: для внутреннего — `templates/service-int-runner`, `tags: [int_service]`, без registry/DinD/SSH; для внешнего — registry + SSH шаблон;
 - какие ветки созданы локально (`main`, `develop`) и какие команды должен выполнить пользователь, чтобы запушить их и установить защиту `main` (`git push -u origin main`, `git push -u origin develop`, ссылка/инструкция на установку protection rules в GitLab UI);
 - какие команды пользователь должен запустить для первой задачи, чтобы войти в SDD-маршрут (например, `/speckit-constitution` → `/speckit-specify «...»` для Claude Code; для Codex — открыть `templates/llm-task-prompt.md` и `templates/task-spec.md`);
 - список созданных файлов;

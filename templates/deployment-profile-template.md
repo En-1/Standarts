@@ -26,6 +26,29 @@ _Определяется индивидуально для этого прое�
 - на `test`:
 - на `prod`:
 
+## Контур CI/CD
+
+- Контур развёртывания: _внутренний co-located runner / внешний registry + SSH_
+- GitLab Runner:
+  - тег: _например, `int_service` для внутреннего контура_
+  - executor:
+  - docker socket доступен: _да / нет_
+- Container Registry используется: _да / нет_
+- SSH-деплой используется: _да / нет_
+
+### Обязательные CI/CD variables
+
+_Значения секретов не фиксируются в репозитории. Здесь перечисляется только имя переменной, среда и назначение._
+
+| Variable | Среда | Обязательно | Назначение | Где задаётся |
+|---|---|---|---|---|
+| `PUBLIC_BASE_DOMAIN` | prod | да | базовый домен Traefik | GitLab CI/CD Variables |
+| `TRAEFIK_CERT_RESOLVER` | prod | нет | cert resolver Traefik, default `letsencrypt` | GitLab CI/CD Variables |
+| `PROD_HOST` | prod | только внешний контур | production host для SSH | GitLab CI/CD Variables |
+| `PROD_USER` | prod | только внешний контур | SSH user для деплоя | GitLab CI/CD Variables |
+| `PROD_SSH_PRIVATE_KEY` | prod | только внешний контур | приватный ключ деплоя, masked/protected | GitLab CI/CD Variables |
+| `PROD_DEPLOY_PATH` | prod | только внешний контур | директория compose-файлов на сервере | GitLab CI/CD Variables |
+
 ## Кто подтверждает прод-выпуск
 
 -
