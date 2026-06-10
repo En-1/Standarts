@@ -27,15 +27,13 @@ variables:
   IMAGE_TAG: "${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
   RUNTIME_PORT: "8080"
 
-# Кэш node_modules на хосте раннера.
-# При работе всех job'ов на одном раннере локальный кэш быстрее artifact-координатора
-# и не ограничен лимитом координатора на размер (актуально для Next.js / React с Prisma).
+# Раннер int_service — docker-executor с дефолтным образом docker:27 (есть docker CLI,
+# но НЕТ Node/npm), поэтому Node-джобам обязательно задаём node-образ.
+# node_modules передаём между джобами артефактом из prepare: на docker-executor
+# локальный кэш между соседними контейнерами джоб не сохраняется надёжно
+# (проверено: prepare кладёт кэш, а в test его уже нет → "Cannot find module").
 .node_template:
-  cache:
-    key: "${CI_PROJECT_NAME}-node-${CI_COMMIT_REF_SLUG}"
-    paths:
-      - node_modules/
-    when: always
+  image: node:22-alpine
 
 # ─────────────────────────────────────────────────────────────────────────────
 # prepare: установка зависимостей
@@ -45,6 +43,10 @@ prepare:
   stage: prepare
   script:
     - npm ci
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
 
 # ─────────────────────────────────────────────────────────────────────────────
 # check: линтер и тайп-чек
@@ -73,32 +75,29 @@ test:
 # ─────────────────────────────────────────────────────────────────────────────
 build:
   stage: build
+  image: docker:27
   needs: [check, test]
   script:
     - docker build --pull --target runtime -t "$IMAGE_TAG" .
     - |
-      RUNTIME_PORT="${APP_PORT:-8080}"
+      # Smoke без публикации порта на хост: на docker-executor джоба и smoke-контейнер —
+      # соседние контейнеры, опубликованный на хост порт из джобы недоступен.
+      # Опираемся на встроенный HEALTHCHECK образа (он ОБЯЗАТЕЛЕН в Dockerfile и
+      # проверяет /healthz внутри контейнера).
       docker rm -f smoke-app >/dev/null 2>&1 || true
-      docker run -d --name smoke-app -p 18080:${RUNTIME_PORT} "$IMAGE_TAG"
+      docker run -d --name smoke-app "$IMAGE_TAG"
       SMOKE_OK=0
       for i in $(seq 1 30); do
-        if docker inspect smoke-app --format '{{.State.Health.Status}}' | grep -q healthy; then
+        if [ "$(docker inspect smoke-app --format '{{.State.Health.Status}}' 2>/dev/null)" = "healthy" ]; then
           SMOKE_OK=1
           break
         fi
-        docker logs --tail 50 smoke-app || true
         sleep 2
       done
-      if [ "$SMOKE_OK" != "1" ]; then
-        docker inspect smoke-app --format '{{json .State.Health}}' || true
-        docker rm -f smoke-app >/dev/null 2>&1 || true
-        exit 1
-      fi
-      wget -qO- "http://127.0.0.1:18080/healthz" >/dev/null || {
-        docker rm -f smoke-app >/dev/null 2>&1 || true
-        exit 1
-      }
+      docker logs --tail 50 smoke-app || true
+      [ "$SMOKE_OK" = "1" ] || docker inspect smoke-app --format '{{json .State.Health}}' || true
       docker rm -f smoke-app >/dev/null 2>&1 || true
+      [ "$SMOKE_OK" = "1" ]
 
 # ─────────────────────────────────────────────────────────────────────────────
 # deploy_prod: выкладка на production.
@@ -106,6 +105,7 @@ build:
 # ─────────────────────────────────────────────────────────────────────────────
 deploy_prod:
   stage: deploy_prod
+  image: docker:27
   needs: [build]
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
@@ -151,6 +151,7 @@ deploy_prod:
 # ─────────────────────────────────────────────────────────────────────────────
 observe:
   stage: observe
+  image: docker:27
   needs: [deploy_prod]
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
@@ -163,5 +164,10 @@ observe:
       fi
       URL="https://${CI_PROJECT_NAME}.${PUBLIC_BASE_DOMAIN}/healthz"
       echo "Smoke check: $URL"
-      curl -fsS -o /dev/null --retry 5 --retry-delay 5 "$URL" \
-        || (echo "Smoke failed: $URL" && exit 1)
+      # В образе docker:27 нет curl — используем busybox wget с ретраями.
+      OK=0
+      for i in $(seq 1 5); do
+        if wget -q -O /dev/null "$URL"; then OK=1; break; fi
+        sleep 5
+      done
+      if [ "$OK" != "1" ]; then echo "Smoke failed: $URL"; exit 1; fi
