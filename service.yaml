@@ -5,3 +5,12 @@ domain: software-development
 criticality: tier-1
 description: |
   Проект стандартов разработки через ИИ агентов
+
+# --- дозаполнено порталом архитектуры ---
+runtime:
+  language: python
+dependencies:
+  services: []
+observability:
+  endpoints:
+    production: http://gitlab.karatov.co/ai_dev/standarts
