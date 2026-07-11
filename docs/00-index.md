@@ -49,7 +49,7 @@
 
 ## Когда я работаю с GitLab
 
-- [gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md) — репозитории, ветки `main + develop`, выкладка.
+- [gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md) — два контура (форк + upstream), выкладка.
 - [service-deployment-standard.md](process/service-deployment-standard.md) — Container Registry, SSH deploy на production Docker host из `main` через manual job.
 - [gitlab-token-policy.md](process/gitlab-token-policy.md) — политика GitLab-токена для ИИ-агента.
 - [gitlab-issues-milestones.md](process/gitlab-issues-milestones.md) — задачи и этапы.

@@ -52,8 +52,8 @@ flowchart LR
     end
 
     PC -->|git push| S1
-    S1 -->|автодеплой из develop| Test
-    S1 -->|ручной job из main| Prod
+    S1 -->|автодеплой из MR-пайплайна| Test
+    S1 -->|ручной job из upstream main| Prod
 ```
 
 - **Рабочая станция сотрудника** — только контейнерная среда, Git и IDE; всё остальное в контейнерах.
@@ -66,7 +66,7 @@ flowchart LR
 | Среда | Где | Как запускается | БД |
 |---|---|---|---|
 | `dev` | Машина разработчика | `docker compose -f docker-compose.dev.yml up` | PostgreSQL + ClickHouse в контейнерах |
-| `test` | Серверный тестовый стенд | Автодеплой из `develop` через GitLab CI | PostgreSQL + ClickHouse (контейнеры на стенде) |
+| `test` | Серверный тестовый стенд | Автодеплой из MR-пайплайна (MR форк → upstream) через GitLab CI | PostgreSQL + ClickHouse (контейнеры на стенде) |
 | `prod` | Прод-инфраструктура | Ручной защищённый job в GitLab CI | Определяется индивидуально в `deployment-profile.md` |
 
 ## `dev` — локальная разработка
@@ -93,7 +93,7 @@ docker compose -f docker-compose.dev.yml up -d
 ## `test` — тестовый стенд
 
 - Сервер с установленным Docker, контур компании.
-- Автодеплой запускается GitLab CI после merge в `develop`.
+- Автодеплой запускается GitLab CI в MR-пайплайне (MR форк → upstream).
 - БД: те же PostgreSQL и ClickHouse, но общие для стенда и изолированные от прода.
 - Данные — синтетические или обезличенные. Боевые данные не копируются.
 - Назначение: интеграционные проверки, ручная проверка ключевого сценария перед релизом.
@@ -113,13 +113,13 @@ docker compose -f docker-compose.dev.yml up -d
 ## Связь со схемой веток
 
 ```
-feature/* ──► develop ──► main ──(ручной деплой)──► prod
-  (dev)        (test)       (готов к релизу)         (prod)
+форк origin/main ──(MR по версии)──► upstream/main ──(ручной деплой)──► prod
+  (dev)               (test при MR)        (готов к релизу)          (prod)
 ```
 
-- Работа в feature-ветке = `dev` на машине.
-- Merge в `develop` = автодеплой на `test`.
-- Merge в `main` = подготовка к прод-деплою; сам деплой запускается человеком.
+- Работа в `main` форка = `dev` на машине.
+- MR форк → upstream = автодеплой кандидата на `test` (MR-пайплайн).
+- Merge в upstream `main` = подготовка к прод-деплою; сам деплой запускается человеком.
 
 Полная схема веток — в [gitlab-repositories-and-deploy.md](gitlab-repositories-and-deploy.md).
 

@@ -41,7 +41,7 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 - Тип: [web | backend | web+backend | mobile | integration]
 - Цель: [1-3 предложения о том, что должен делать продукт]
 - GitLab repository URL: [HTTPS или SSH URL пустого репозитория]
-- Нужна ветка develop: [да | нет]
+- Модель: два контура (личный форк origin + upstream); ветка develop не используется
 - Контур развёртывания: [внутренний | внешний]
   - внутренний — co-located runner `int_service`: без Container Registry, SSH и DinD;
   - внешний — registry + SSH на отдельный хост.

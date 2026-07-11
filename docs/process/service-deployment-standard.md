@@ -12,7 +12,7 @@
 - **SHOULD / РЕКОМЕНДУЕТСЯ** — требование должно выполняться по умолчанию; отклонение фиксируется в `docs/deployment-profile.md`.
 - **MAY / ДОПУСКАЕТСЯ** — разрешённый вариант, если он не нарушает обязательные требования.
 
-Веточная модель и правила MR описаны в [gitlab-repositories-and-deploy.md](gitlab-repositories-and-deploy.md). В этом стандарте веточная модель **не переопределяется** — используется та же `main + develop` с защищённой `main` как зеркалом прода и автодеплоем `develop` на тестовый стенд.
+Веточная модель и правила MR описаны в [gitlab-repositories-and-deploy.md](gitlab-repositories-and-deploy.md). В этом стандарте веточная модель **не переопределяется** — используется та же модель двух контуров (личный форк + upstream): защищённая `main` в upstream как зеркало прода, автодеплой кандидата на тестовый стенд из MR-пайплайна (MR форк → upstream), CI форка не деплоит.
 
 ## 1. Структура стандарта
 
@@ -22,7 +22,7 @@
 4. Требования к Dockerfile и runtime-контейнеру.
 5. Требования к `docker-compose.yml`.
 6. Требования к Traefik routing и TLS.
-7. CI/CD pipeline для веток `main` и `develop`.
+7. CI/CD pipeline: MR-пайплайн (форк → upstream) и ветка `main`.
 8. Веточная модель и правила merge.
 9. Секреты, переменные и доступы.
 10. Наблюдаемость и эксплуатационные сигналы.
@@ -115,7 +115,7 @@ export async function GET() {
 
 ## 7. CI/CD pipeline
 
-Pipeline **MUST** запускаться на push или merge в protected ветки `main` и `develop`. Production-деплой **MUST** быть отдельным защищённым `manual` job-ом, доступным только для `main`.
+Pipeline **MUST** запускаться в MR-пайплайне (MR форк → upstream) и на merge в protected-ветку `main` (upstream). Production-деплой **MUST** быть отдельным защищённым `manual` job-ом, доступным только для `main` (upstream). CI форка **MUST NOT** собирать общий образ и деплоить (`.fork_guard`).
 
 Минимальный pipeline:
 
@@ -131,7 +131,7 @@ Pipeline **MUST** запускаться на push или merge в protected в�
 2. **push**:
    - залогиниться в GitLab Container Registry;
    - отправить image с тегами `${CI_COMMIT_SHORT_SHA}` и `latest`.
-3. **deploy_test** (auto, на push в `develop`):
+3. **deploy_test** (auto, в MR-пайплайне форк → upstream):
    - выкатить новый image на тестовый стенд;
    - вывести `docker compose ps` и последние логи.
 4. **deploy_prod** (manual, только из `main`):
@@ -256,14 +256,15 @@ wget -qO- "http://127.0.0.1:8080/api/http/routers/${CI_PROJECT_NAME}@docker" || 
 
 ## 8. Веточная модель
 
-Применяется единая модель `main + develop`, описанная в [gitlab-repositories-and-deploy.md](gitlab-repositories-and-deploy.md). Здесь фиксируются только специфичные для деплой-стандарта обязательности:
+Применяется модель двух контуров (личный форк + upstream), описанная в [gitlab-repositories-and-deploy.md](gitlab-repositories-and-deploy.md). Здесь фиксируются только специфичные для деплой-стандарта обязательности:
 
-- `main` и `develop` **MUST** быть protected-ветками.
-- Merge в `main` и `develop` **MUST** проходить только через MR.
-- MR в `main` **MUST** иметь обязательное review.
-- `feature/*` и `fix/*` ветки **SHOULD** создаваться от `develop` под одну задачу.
-- `hotfix/*` **MAY** создаваться от `main` для срочных правок прода и **MUST** возвращаться в `develop` после merge.
-- Прямой push в `main` и `develop` **MUST NOT** быть разрешён.
+- `main` в upstream **MUST** быть protected-веткой.
+- Merge в upstream `main` **MUST** проходить только через MR из форка (`origin/main → upstream/main`), при обновлении версии.
+- MR в upstream `main` **MUST** иметь обязательное review.
+- Работа ведётся в `main` форка; feature-ветки внутри форка **MAY** использоваться под одну задачу.
+- `hotfix` **MAY** идти через форк отдельным MR в upstream с повышенным приоритетом.
+- Прямой push в upstream `main` **MUST NOT** быть разрешён.
+- CI форка **MUST NOT** собирать общий образ и деплоить (`.fork_guard`).
 
 ## 9. Секреты и доступы
 
@@ -339,7 +340,7 @@ wget -qO- "http://127.0.0.1:8080/api/http/routers/${CI_PROJECT_NAME}@docker" || 
 
 ### CI/CD
 
-- [ ] Pipeline запускается для protected веток `main` и `develop`; production-деплой — отдельный manual job только из `main`.
+- [ ] Pipeline запускается в MR-пайплайне (форк → upstream) и для protected-ветки `main` (upstream); production-деплой — отдельный manual job только из `main`; CI форка не деплоит (`.fork_guard`).
 - [ ] Линтеры и тесты выполняются до push image.
 - [ ] После `docker build --target runtime` CI запускает runtime image, ждёт Docker health `healthy` и проверяет `/healthz`.
 - [ ] Image публикуется с тегами `${CI_COMMIT_SHORT_SHA}` и `latest`.
@@ -359,7 +360,7 @@ wget -qO- "http://127.0.0.1:8080/api/http/routers/${CI_PROJECT_NAME}@docker" || 
 
 1. Согласовать техническое имя сервиса: `repo = service = subdomain`.
 2. Создать GitLab-репозиторий из template-репозитория.
-3. Проверить protected ветки `main` и `develop`, защищённый manual job для прод-деплоя и правила MR.
+3. Проверить protected-ветку `main` (upstream), настроенный `.fork_guard`, защищённый manual job для прод-деплоя и правила MR.
 4. Заполнить `README.md`: назначение, локальный запуск, владелец.
 5. Заполнить `docs/service-catalog-entry.yml`: бизнес-цель, ценность, аудитория, capabilities, endpoints, dependencies.
 6. Заполнить `docs/deployment-profile.md`: hostname, ресурсы, переменные, секреты, rollback, наблюдаемость.

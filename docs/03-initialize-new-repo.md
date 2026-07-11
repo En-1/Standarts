@@ -9,7 +9,7 @@
 - тип: `web`, `backend`, `web + backend`, `mobile`, `integration`;
 - где тестовый стенд;
 - кто имеет право запускать прод-выкладку;
-- нужна ли отдельная ветка `develop` (по умолчанию — да, работаем по модели `main + develop`).
+- модель работы — два контура: личный форк (рабочий) + upstream (боевой, значимое по обновлению версии); отдельная ветка `develop` не используется.
 
 ## Памятка: первичная настройка git на машине
 
@@ -175,23 +175,22 @@ docker compose -f docker-compose.dev.yml up -d
 - GitLab MCP: `http://10.0.3.71:8990/mcp`
 - Service Catalog MCP: `http://10.0.3.71:8991/mcp`
 
-### 8. Начать работу по модели main + develop
+### 8. Начать работу по модели двух контуров
 
-Две постоянные ветки: `main` равна проду, `develop` — интеграция. Feature-ветки идут от `develop` и мержатся в неё; из `develop` релиз катится в `main`, откуда прод деплоится вручную.
+Личный форк (`origin`) — рабочий контур; общий upstream — боевой. Работаем в `main` форка; значимое уезжает в upstream при обновлении версии через MR, после гейтов; прод деплоится из upstream вручную.
 
 ```
-feature/* ──► develop ──► main ──(ручной деплой)──► production
-                │
-                └──► автодеплой на тест
+форк origin/main ──(MR при обновлении версии)──► upstream/main ──(ручной деплой)──► production
+                        (после гейтов + тестов)        └──► test: автодеплой из MR-пайплайна
 ```
 
 Ключевые правила:
 
-- `main` всегда равен проду; никаких прямых коммитов, только MR из `develop` или `hotfix/*`;
-- `develop` — сюда попадают все feature-ветки; после merge — автодеплой на тест;
-- feature-ветки короткие: часы или дни, не недели;
-- прод-деплой только руками — защищённым `manual job` в GitLab CI;
-- hotfix делается от `main` и после merge возвращается в `develop`.
+- работаем в `main` форка; `git push` уходит в форк; CI форка не деплоит (`.fork_guard`);
+- в upstream `main` — только через MR из форка, при обновлении версии; прямых коммитов нет;
+- перед MR — гейты `/speckit-analyze`, `/speckit-verify`, `/speckit-review` + прогон проверок;
+- прод-деплой только руками — защищённым `manual job` из upstream `main`;
+- синхронизация форка: `git fetch upstream && git merge upstream/main`.
 
 Полная схема с пайплайном и правилами — в [docs/process/gitlab-repositories-and-deploy.md](process/gitlab-repositories-and-deploy.md).
 
