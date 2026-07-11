@@ -16,12 +16,19 @@
 2. Перечисли скопированные скиллы в результате с краткой подписью «когда вызывать».
 3. Стековые скиллы (Go, React, 1С, DB и т.п.) подключай **после** `/speckit-plan`, по результатам выбора стека.
 
+### Агенты и хуки
+
+1. Скопируй обязательных субагентов из `agents/` стандарта в `.claude/agents/` (`explorer`, `verifier`, `code-reviewer`). Состав — `agents/README.md`.
+2. Скопируй хуки из `hooks/` в `.claude/hooks/` и слей `hooks/settings.example.json` в `.claude/settings.json` (секция `hooks`). Состав — `hooks/README.md`.
+3. Агенты и хуки активируются в новой сессии Claude Code.
+
 ### CLAUDE.md в корне проекта
 
 Структура `CLAUDE.md` целиком задана пунктом 4 универсального блока (Спецификация → План → Разработка, веточная модель, обязательные ссылки, запрет кодинга без spec/plan). Здесь — только Claude-специфика, которую нужно добавить:
 
 - В разделе «Маршрут разработки» используй именно слэш-команды Claude Code: `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, `/speckit-git-commit`. Если spec-kit ещё не установлен — первой командой пользователю пройти `uvx --from git+https://github.com/github/spec-kit.git specify init .` (см. `docs/03-initialize-new-repo.md`, шаг 2).
 - В разделе «Установленные скиллы» перечисли, что лежит в `.claude/skills/`, с одной строкой «когда вызывать» на каждый скилл.
+- Добавь раздел «Оркестрация агентов»: `explorer` перед `/speckit-plan`; кодовые гейты перед MR — `/speckit-verify` (→ `verifier`) и `/speckit-review` (→ `code-reviewer`); правки `src/` — под хуком `guard-src`. Памятка для человека — `templates/agent-workflow.template.md`.
 - Если стек ещё не выбран (т.е. `/speckit-plan` не запускался), прямо напиши: «Стековые скиллы (Go, React, 1С, DB и т.п.) подключаются после `/speckit-plan` по результатам выбора стека».
 
 ### MCP-конфигурация
@@ -66,6 +73,9 @@ src/                # весь прикладной исходный код; д�
 tests/              # модульные и интеграционные тесты, отдельно от src/
 .claude/
   skills/
+  agents/           # explorer, verifier, code-reviewer
+  hooks/            # guard-src, secret-scan
+  settings.json     # подключение хуков
   mcp.json    # либо настроено в пользовательском конфиге
 templates/
 Dockerfile

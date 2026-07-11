@@ -90,6 +90,16 @@ cp -r skills/* .claude/skills/
 
 Состав обязательного набора и правила обновления — в [../skills/README.md](../skills/README.md).
 
+Также скопируйте обязательных субагентов и хуки и подключите хуки в настройках Claude Code:
+
+```bash
+cp -r agents/* .claude/agents/
+cp -r hooks/*  .claude/hooks/
+# затем слейте hooks/settings.example.json в .claude/settings.json проекта (секция "hooks")
+```
+
+Состав — в [../agents/README.md](../agents/README.md) и [../hooks/README.md](../hooks/README.md). Агенты и хуки активируются в новой сессии Claude Code.
+
 После `specify init` сразу запустите онбординг-цепочку:
 
 ```

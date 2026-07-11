@@ -8,6 +8,13 @@ stages:
   - deploy_prod
   - observe
 
+# Guard: host-мутирующие job'ы (build/deploy_*/observe) идут ТОЛЬКО в upstream-проекте
+# (namespace орг-группы). На личных форках (personal namespace) — пропускаются, чтобы форк
+# не собирал общий образ и не деплоил на общий раннер/прод. Namespace поправьте под свою орг-группу.
+.fork_guard: &fork_guard
+  if: '$CI_PROJECT_NAMESPACE != "ai_dev"'
+  when: never
+
 prepare:
   stage: prepare
   script:
@@ -27,25 +34,38 @@ build:
   stage: build
   script:
     - echo "Build artifact"
+  rules:
+    - *fork_guard
+    - when: on_success
 
 deploy_test:
   stage: deploy_test
   script:
     - echo "Deploy to test environment"
+  rules:
+    - *fork_guard
+    - when: on_success
 
 approve_prod:
   stage: approve_prod
-  when: manual
   script:
     - echo "Protected approval before production"
+  rules:
+    - *fork_guard
+    - when: manual
 
 deploy_prod:
   stage: deploy_prod
-  when: manual
   script:
     - echo "Deploy to production"
+  rules:
+    - *fork_guard
+    - when: manual
 
 observe:
   stage: observe
   script:
     - echo "Check metrics and alerts"
+  rules:
+    - *fork_guard
+    - when: on_success
