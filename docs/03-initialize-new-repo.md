@@ -65,8 +65,10 @@ cd <project>
 Spec-kit — это CLI для spec-driven разработки. Несмотря на название, он не привязан к GitHub и нормально работает с GitLab.
 
 ```bash
-uvx --from git+https://github.com/github/spec-kit.git specify init .
+uvx --from git+https://github.com/github/spec-kit.git@292eaa6c specify init .
 ```
+
+Версия пинуется коммитом `292eaa6c` (spec-kit 0.12.10.dev0) — для воспроизводимого ре-инита используйте тот же коммит. Без пина `uvx` возьмёт свежий `main` spec-kit, который может дрейфовать и ломать совместимость скиллов.
 
 Вместе со spec-kit разворачивается ядро скиллов — инструменты для опроса разработчика, фиксации цели и выбора стека:
 
