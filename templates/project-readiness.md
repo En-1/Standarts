@@ -35,7 +35,7 @@
 ## Качество кода и тестов
 
 - [ ] CI зелёный в форке и/или в MR-пайплайне (форк → upstream).
-- [ ] Линтеры и type-checks подключены и проходят локально и в CI.
+- [ ] Линтеры и `typecheck:strict` подключены и **зелёные** локально и в CI (конвенции — [testing-baseline.md](../docs/process/testing-baseline.md)).
 - [ ] Покрытие тестами соответствует уровню риска проекта (см. [risk-classification.md](../docs/process/risk-classification.md)).
 - [ ] Контрактные тесты для публичных API есть (если применимо).
 - [ ] Команды локальных проверок описаны в README или в `CLAUDE.md`/`AGENTS.md`.

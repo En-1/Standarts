@@ -19,6 +19,7 @@
 - [risk-classification.md](process/risk-classification.md) — как определять риск.
 - [delivery-lifecycle.md](process/delivery-lifecycle.md) — полный маршрут по шагам.
 - [quality-gates.md](process/quality-gates.md) — обязательные проверки.
+- [testing-baseline.md](process/testing-baseline.md) — команды тестов/`typecheck:strict`, golden-master, покрытие по риску.
 
 ## Когда я запускаю новый репозиторий
 
