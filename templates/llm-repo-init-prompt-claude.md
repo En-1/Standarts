@@ -29,6 +29,7 @@
 - В разделе «Маршрут разработки» используй именно слэш-команды Claude Code: `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, `/speckit-git-commit`. Если spec-kit ещё не установлен — первой командой пользователю пройти `uvx --from git+https://github.com/github/spec-kit.git@292eaa6c specify init .` (пиновано, spec-kit 0.12.10.dev0; см. `docs/03-initialize-new-repo.md`, шаг 2).
 - В разделе «Установленные скиллы» перечисли, что лежит в `.claude/skills/`, с одной строкой «когда вызывать» на каждый скилл.
 - Добавь раздел «Оркестрация агентов»: `explorer` перед `/speckit-plan`; кодовые гейты перед MR — `/speckit-verify` (→ `verifier`) и `/speckit-review` (→ `code-reviewer`); правки `src/` — под хуком `guard-src`. Памятка для человека — `templates/agent-workflow.template.md`.
+- Добавь раздел «Планирование и роадмап»: планирующий чат создаёт/обновляет `docs/roadmap.md` (эпик → фичи с риском/статусом/порядком) после согласования плана; фиче-чат в начале читает его (если существует) и по завершении обновляет статус своей строки. Принцип «одно окно = одна фича».
 - Если стек ещё не выбран (т.е. `/speckit-plan` не запускался), прямо напиши: «Стековые скиллы (Go, React, 1С, DB и т.п.) подключаются после `/speckit-plan` по результатам выбора стека».
 
 ### MCP-конфигурация
