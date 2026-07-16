@@ -2,10 +2,10 @@
 
 Репозиторий задаёт минимальный стандарт для проектов, которые разрабатываются с LLM-агентами и живут в GitLab: структура файлов, правила для ИИ, шаблоны задач, MR, релиза, вспомогательные сервисы и каталог сервисов.
 
-Оригинальный репозиторий стандарта:
+Репозиторий стандарта (форк `ai_dev/standarts`, из него разворачиваются проекты):
 
 ```text
-http://gitlab.karatov.co/ai_dev/standarts.git
+http://gitlab.karatov.co/eslavyaninov/standarts.git
 ```
 
 ## Общая схема процесса
@@ -33,7 +33,7 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 
 ```text
 Ты работаешь как [Codex | Claude Code] и должен подготовить новый репозиторий проекта по стандарту:
-http://gitlab.karatov.co/ai_dev/standarts.git
+http://gitlab.karatov.co/eslavyaninov/standarts.git
 
 Контекст проекта:
 - Агент: [Codex | Claude Code]
@@ -87,7 +87,7 @@ http://gitlab.karatov.co/ai_dev/standarts.git
 Если агент не может прочитать GitLab URL стандарта напрямую:
 
 ```bash
-git clone --depth 1 http://gitlab.karatov.co/ai_dev/standarts.git .standards
+git clone --depth 1 http://gitlab.karatov.co/eslavyaninov/standarts.git .standards
 ```
 
 И замените первую строку промпта на:
