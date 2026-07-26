@@ -65,6 +65,7 @@
 
 ## Справочники
 
+- [development-principles.md](process/development-principles.md) — свод принципов процесса и разработки (обзор + ссылки).
 - [operating-model.md](process/operating-model.md) — как работаем вдвоём.
 - [observability.md](process/observability.md) — наблюдаемость сервисов: сигналы, SLO, алерты.
 - [service-discovery.md](process/service-discovery.md) — поиск существующих сервисов и переиспользование вместо дублирования.
