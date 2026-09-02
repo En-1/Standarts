@@ -16,7 +16,9 @@
 - [review checklist](../templates/review-checklist.md) — чек-лист проверки.
 - [release readiness](../templates/release-readiness.md) — готовность к релизу.
 - [merge request template](../templates/merge-request-template.md) — шаблон MR.
-- [risk-classification.md](process/risk-classification.md) — как определять риск.
+- [gate verdict](../templates/gate-verdict-template.md) — формат вердикта гейта (`docs/gates/*.md`).
+- [handoff / заморозка](../templates/handoff-template.md) — артефакт передачи между окнами (`docs/handoff/*.md`).
+- [risk-classification.md](process/risk-classification.md) — как определять риск и маршрут задачи (окна, гейты, модель).
 - [delivery-lifecycle.md](process/delivery-lifecycle.md) — полный маршрут по шагам.
 - [quality-gates.md](process/quality-gates.md) — обязательные проверки.
 - [testing-baseline.md](process/testing-baseline.md) — команды тестов/`typecheck:strict`, golden-master, покрытие по риску.

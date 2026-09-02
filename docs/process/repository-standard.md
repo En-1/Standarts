@@ -11,6 +11,10 @@ docs/
   project-profile.md
   deployment-profile.md
   service-catalog-entry.yml
+  roadmap.md         # эпик -> фичи: риск, статус, порядок, маршрут, окна, модель
+  backlog.md         # отложенные находки: с измеренным эффектом / косметика
+  gates/             # вердикты гейтов: <NNN>-verify.md, <NNN>-review.md
+  handoff/           # артефакты заморозки и передачи между окнами
   runbooks/
 ai/
   constraints.md
@@ -28,6 +32,11 @@ docker-compose.dev.yml
 .gitlab-ci.yml
 CODEOWNERS
 ```
+
+`roadmap.md`, `backlog.md`, `gates/` и `handoff/` появляются по ходу работы, а не при инициализации, но
+место у них фиксированное: на них ссылаются правила процесса, и искать их в другом месте никто не будет.
+Смысл каждого — [quality-gates.md](quality-gates.md) и
+[../../templates/agent-workflow.template.md](../../templates/agent-workflow.template.md).
 
 ## Раскладка исходного кода
 

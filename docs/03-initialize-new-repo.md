@@ -190,7 +190,7 @@ docker compose -f docker-compose.dev.yml up -d
 
 - работаем в `main` форка; `git push` уходит в форк; CI форка не деплоит (`.fork_guard`);
 - в upstream `main` — только через MR из форка, при обновлении версии; прямых коммитов нет;
-- перед MR — гейты `/speckit-analyze`, `/speckit-verify`, `/speckit-review` + прогон проверок;
+- перед MR — гейты `/speckit-analyze` и те, что нужны по предмету изменения (`/speckit-verify` при смене чисел, `/speckit-review` при правках кода) + прогон проверок; вердикты — закоммиченными файлами в `docs/gates/` (см. [process/quality-gates.md](process/quality-gates.md));
 - прод-деплой только руками — защищённым `manual job` из upstream `main`;
 - синхронизация форка: `git fetch upstream && git merge upstream/main`.
 
