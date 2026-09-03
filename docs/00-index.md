@@ -18,6 +18,8 @@
 - [merge request template](../templates/merge-request-template.md) — шаблон MR.
 - [gate verdict](../templates/gate-verdict-template.md) — формат вердикта гейта (`docs/gates/*.md`).
 - [handoff / заморозка](../templates/handoff-template.md) — артефакт передачи между окнами (`docs/handoff/*.md`).
+- [planning handoff](../templates/planning-handoff-template.md) — записка передачи планирующего контура (`docs/process/planning-handoff.md`); ведётся непрерывно.
+- [planning chat prompt](../templates/planning-chat-prompt.md) — стартовый промпт планирующего чата и правила его ротации.
 - [risk-classification.md](process/risk-classification.md) — как определять риск и маршрут задачи (окна, гейты, модель).
 - [delivery-lifecycle.md](process/delivery-lifecycle.md) — полный маршрут по шагам.
 - [quality-gates.md](process/quality-gates.md) — обязательные проверки.
