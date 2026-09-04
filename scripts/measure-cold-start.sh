@@ -8,7 +8,7 @@
 
 set -u
 
-LIMIT_PROCESS=35000    # CLAUDE.md + ai/
+LIMIT_PROCESS=35000    # CLAUDE.md + входной ярус ai/ (не весь ai/)
 LIMIT_ROADMAP=40000    # docs/roadmap.md
 LIMIT_TASKSPEC=20000   # каждый task-spec
 LIMIT_COLDSTART=40000  # входной набор фиче-чата целиком
@@ -42,10 +42,11 @@ echo
 claude=$(size CLAUDE.md)
 [ "$claude" -eq 0 ] && claude=$(size AGENTS.md)
 ai=$(sum_glob ai/*.md)
+ai_entry=$(sum_glob ai/constraints.md ai/allowed-tools.md ai/anti-patterns.md ai/escalation-rules.md ai/output-format.md)
 echo "Процессный набор"
 printf '  %-46s %8d\n' "CLAUDE.md (или AGENTS.md)" "$claude"
-printf '  %-46s %8d\n' "ai/*.md (все)" "$ai"
-verdict $((claude + ai)) "$LIMIT_PROCESS" "итого процессный набор"
+printf '  %-46s %8d\n' "ai/*.md — всего (на входе не всё)" "$ai"
+verdict $((claude + ai_entry)) "$LIMIT_PROCESS" "итого процессный набор НА ВХОДЕ"
 echo
 
 # --- входной ярус ai/ ---
