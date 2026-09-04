@@ -40,7 +40,9 @@
 
 ## Когда я работаю с ИИ
 
-- [04-control-tips.md](04-control-tips.md) — как контролировать ИИ.
+- [04-control-tips.md](04-control-tips.md) — как контролировать ИИ; там же ориентиры, когда просить чат ротироваться.
+- [agent-workflow.template.md](../templates/agent-workflow.template.md) — работа в одном окне: поток фичи, закрытый мандат, входной набор и бюджет холодного старта.
+- [measure-cold-start.sh](../scripts/measure-cold-start.sh) — замер бюджета холодного старта проекта: `sh scripts/measure-cold-start.sh` из корня.
 - [skills-map.md](process/skills-map.md) — какие Claude-скиллы подключать и когда.
 - [../skills/README.md](../skills/README.md) — обязательные скиллы: готовый набор для копирования в новый проект.
 - [constraints.md](../ai/constraints.md) — ограничения для агента.
