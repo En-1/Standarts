@@ -20,9 +20,9 @@
 - [handoff / заморозка](../templates/handoff-template.md) — артефакт передачи между окнами (`docs/handoff/*.md`).
 - [planning handoff](../templates/planning-handoff-template.md) — записка передачи планирующего контура (`docs/process/planning-handoff.md`); ведётся непрерывно.
 - [planning chat prompt](../templates/planning-chat-prompt.md) — стартовый промпт планирующего чата и правила его ротации.
-- [risk-classification.md](process/risk-classification.md) — как определять риск и маршрут задачи (окна, гейты, модель).
-- [delivery-lifecycle.md](process/delivery-lifecycle.md) — полный маршрут по шагам.
-- [quality-gates.md](process/quality-gates.md) — обязательные проверки.
+- [risk-classification.md](process/risk-classification.md) — риск, что требуется на каждом уровне, маршрут задачи, модель и эффорт.
+- [delivery-lifecycle.md](process/delivery-lifecycle.md) — доставка по шагам и объём артефактов по риску.
+- [quality-gates.md](process/quality-gates.md) — какие гейты нужны, конечный цикл прогонов, вердикт как файл.
 - [testing-baseline.md](process/testing-baseline.md) — команды тестов/`typecheck:strict`, golden-master, покрытие по риску.
 
 ## Когда я запускаю новый репозиторий
@@ -70,7 +70,7 @@
 ## Справочники
 
 - [development-principles.md](process/development-principles.md) — свод принципов процесса и разработки (обзор + ссылки).
-- [operating-model.md](process/operating-model.md) — как работаем вдвоём.
+- [operating-model.md](process/operating-model.md) — разделение ответственности человек / ИИ / CI.
 - [observability.md](process/observability.md) — наблюдаемость сервисов: сигналы, SLO, алерты.
 - [service-discovery.md](process/service-discovery.md) — поиск существующих сервисов и переиспользование вместо дублирования.
 - [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.

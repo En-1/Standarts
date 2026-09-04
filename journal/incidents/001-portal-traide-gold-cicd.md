@@ -202,8 +202,8 @@
 
 - Истории коммитов: `git log --oneline 09f0638..main`
 - Сравнение начала и текущего состояния CI: `git diff 09f0638..main -- .gitlab-ci.yml`
-- Спека на скрытый вход в админку: [../../specs/002-admin-hidden-and-hardened/spec.md](../../specs/002-admin-hidden-and-hardened/spec.md)
-- Спека на базовую безопасность (включая health-эндпоинты): [../../specs/003-public-security-baseline/spec.md](../../specs/003-public-security-baseline/spec.md)
-- Спека на email вместо Telegram: [../../specs/005-email-feedback-channel/spec.md](../../specs/005-email-feedback-channel/spec.md)
-- Профиль развёртывания: [../deployment-profile.md](../deployment-profile.md)
-- Архитектурный brief: [../architecture-brief.md](../architecture-brief.md)
+- Спека на скрытый вход в админку: `specs/002-admin-hidden-and-hardened/spec.md` (в репозитории проекта)
+- Спека на базовую безопасность (включая health-эндпоинты): `specs/003-public-security-baseline/spec.md` (в репозитории проекта)
+- Спека на email вместо Telegram: `specs/005-email-feedback-channel/spec.md` (в репозитории проекта)
+- Профиль развёртывания: `docs/deployment-profile.md` (в репозитории проекта)
+- Архитектурный brief: `docs/architecture-brief.md` (в репозитории проекта)
