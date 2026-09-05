@@ -106,6 +106,32 @@ if [ -d specs ]; then
   echo
 fi
 
+# --- записка передачи планирующего чата ---
+# Правило: ведётся НЕПРЕРЫВНО, одна-две строки после каждого значимого решения, тем же
+# коммитом. Файл, созданный и заброшенный, хуже отсутствующего: он выглядит актуальным.
+hp=""
+for c in docs/process/planning-handoff.md docs/planning-handoff.md; do
+  [ -f "$c" ] && hp="$c" && break
+done
+if [ -z "$hp" ]; then
+  echo "Записка передачи планирующего чата: НЕ НАЙДЕНА"
+  echo "  ожидается docs/process/planning-handoff.md — см. стандарт, planning-handoff-template.md"
+  fail=1
+elif command -v git >/dev/null 2>&1 && [ -d .git ]; then
+  last=$(git log -1 --format=%H -- "$hp" 2>/dev/null)
+  if [ -n "$last" ]; then
+    behind=$(git rev-list --count "$last"..HEAD 2>/dev/null || echo 0)
+    if [ "$behind" -gt 10 ]; then
+      echo "Записка передачи: ОТСТАЛА на $behind коммитов ($hp)"
+      echo "  ведётся непрерывно, а не пишется при ротации: заброшенный файл выглядит актуальным"
+      fail=1
+    else
+      echo "Записка передачи: свежая, отставание $behind коммитов ($hp)"
+    fi
+  fi
+fi
+echo
+
 # --- итог входа фиче-чата ---
 # типовой task-spec берём как медиану-заменитель: самый крупный слишком пессимистичен,
 # поэтому считаем по 12k — наблюдённому типовому размеру
