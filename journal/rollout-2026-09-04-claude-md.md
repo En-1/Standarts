@@ -92,8 +92,9 @@
 реально нужен.
 
 **На входе:** `CLAUDE.md` (загружается сам) · `ai/constraints.md` · `ai/allowed-tools.md` ·
-`ai/anti-patterns.md` · `ai/escalation-rules.md` · `ai/output-format.md` · свой `task-spec` или
-`specs/NNN-*/` · свежая заморозка, если окно продолжает предыдущее.
+`ai/anti-patterns.md` · `ai/escalation-rules.md` · `ai/output-format.md` · свой артефакт мандата по маршруту
+(записка · `task-spec` · для SDD-продолжения — заморозка и остаток `tasks.md`; каталог `specs/NNN-*/`
+целиком НЕ читается) · свежая заморозка, если окно продолжает предыдущее.
 
 **По надобности:** предметные документы, **названные в `task-spec`** · `docs/00-index.md`, если нужна
 навигация · `ai/gitlab-work-items.md`, когда заводим issue.
@@ -114,7 +115,7 @@
 | `docs/roadmap.md` | ≤ 40k |
 | `task-spec` | ≤ 20k |
 | Раздел «Контекст эпика» в `task-spec` | ≤ 2k |
-| Холодный старт фиче-чата (сумма) | ≤ 42k |
+| Холодный старт фиче-чата (сумма) | ≤ 55k |
 ```
 
 ## Е. Конечный цикл гейтов — третий круг

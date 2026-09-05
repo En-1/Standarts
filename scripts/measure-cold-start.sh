@@ -11,7 +11,7 @@ set -u
 LIMIT_PROCESS=30000    # CLAUDE.md + входной ярус ai/; = LIMIT_COLDSTART минус типовой task-spec
 LIMIT_ROADMAP=40000    # docs/roadmap.md
 LIMIT_TASKSPEC=20000   # каждый task-spec
-LIMIT_COLDSTART=42000  # входной набор фиче-чата целиком (30k процессного + 12k task-spec)
+LIMIT_COLDSTART=55000  # входной набор фиче-чата целиком (решение владельца 2026-09-04)
 
 fail=0
 
@@ -81,18 +81,25 @@ else
 fi
 echo
 
-# --- specs/ — справочно, потолок не назначен ---
-spec_max=0
-for f in specs/*/spec.md; do
-  [ -f "$f" ] || continue
-  s=$(size "$f")
-  [ "$s" -gt "$spec_max" ] && spec_max=$s
-done
-if [ "$spec_max" -gt 0 ]; then
-  echo "SDD-спецификации specs/*/spec.md — СПРАВОЧНО, потолок не назначен"
-  printf '  %-46s %8d
-' "самая крупная" "$spec_max"
-  echo "  (входят во входной набор на SDD-маршруте; вопрос об их бюджете открыт)"
+# --- SDD: бюджет ПРОДОЛЖАЮЩЕГО окна ---
+# Первое окно SDD-фичи артефакты пишет, а не читает, — его вход самый дешёвый.
+# Дорог вход ОКНА-ПРОДОЛЖЕНИЯ: процессный набор + заморозка (~3k) + остаток tasks.md
+# + названные REQ. Бюджет на артефакты фичи = LIMIT_COLDSTART - процессный набор - 3k.
+sdd_budget=$((LIMIT_COLDSTART - claude - ai_entry - 3000))
+if [ -d specs ]; then
+  echo "SDD: бюджет продолжающего окна на артефакты фичи = $sdd_budget символов"
+  echo "  (каталог specs/NNN-*/ целиком во входной набор НЕ входит)"
+  for f in specs/*/tasks.md; do
+    [ -f "$f" ] || continue
+    s=$(size "$f")
+    if [ "$s" -gt "$sdd_budget" ]; then
+      printf '  %-46s %8d  крупнее бюджета — читать остатком
+' "$(dirname "$f" | sed 's|specs/||')/tasks.md" "$s"
+    else
+      printf '  %-46s %8d  влезает целиком
+' "$(dirname "$f" | sed 's|specs/||')/tasks.md" "$s"
+    fi
+  done
   echo
 fi
 
