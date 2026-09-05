@@ -8,10 +8,10 @@
 
 set -u
 
-LIMIT_PROCESS=35000    # CLAUDE.md + входной ярус ai/ (не весь ai/)
+LIMIT_PROCESS=30000    # CLAUDE.md + входной ярус ai/; = LIMIT_COLDSTART минус типовой task-spec
 LIMIT_ROADMAP=40000    # docs/roadmap.md
 LIMIT_TASKSPEC=20000   # каждый task-spec
-LIMIT_COLDSTART=40000  # входной набор фиче-чата целиком
+LIMIT_COLDSTART=42000  # входной набор фиче-чата целиком (30k процессного + 12k task-spec)
 
 fail=0
 
@@ -47,13 +47,6 @@ echo "Процессный набор"
 printf '  %-46s %8d\n' "CLAUDE.md (или AGENTS.md)" "$claude"
 printf '  %-46s %8d\n' "ai/*.md — всего (на входе не всё)" "$ai"
 verdict $((claude + ai_entry)) "$LIMIT_PROCESS" "итого процессный набор НА ВХОДЕ"
-echo
-
-# --- входной ярус ai/ ---
-ai_entry=$(sum_glob ai/constraints.md ai/allowed-tools.md ai/anti-patterns.md \
-                    ai/escalation-rules.md ai/output-format.md)
-echo "Входной ярус ai/ (без self-checks и gitlab-work-items)"
-printf '  %-46s %8d\n' "пять файлов на входе" "$ai_entry"
 echo
 
 # --- роадмап ---
