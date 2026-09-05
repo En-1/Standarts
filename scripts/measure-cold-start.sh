@@ -83,23 +83,26 @@ echo
 
 # --- SDD: бюджет ПРОДОЛЖАЮЩЕГО окна ---
 # Первое окно SDD-фичи артефакты пишет, а не читает, — его вход самый дешёвый.
-# Дорог вход ОКНА-ПРОДОЛЖЕНИЯ: процессный набор + заморозка (~3k) + остаток tasks.md
-# + названные REQ. Бюджет на артефакты фичи = LIMIT_COLDSTART - процессный набор - 3k.
+# Вход ПРОДОЛЖЕНИЯ = процессный набор + заморозка (~3k) + ГОЛОВА spec.md.
+# tasks.md на входе не читается: прогресс несёт заморозка.
 sdd_budget=$((LIMIT_COLDSTART - claude - ai_entry - 3000))
 if [ -d specs ]; then
-  echo "SDD: бюджет продолжающего окна на артефакты фичи = $sdd_budget символов"
-  echo "  (каталог specs/NNN-*/ целиком во входной набор НЕ входит)"
-  for f in specs/*/tasks.md; do
-    [ -f "$f" ] || continue
-    s=$(size "$f")
-    if [ "$s" -gt "$sdd_budget" ]; then
-      printf '  %-46s %8d  крупнее бюджета — читать остатком
-' "$(dirname "$f" | sed 's|specs/||')/tasks.md" "$s"
-    else
-      printf '  %-46s %8d  влезает целиком
-' "$(dirname "$f" | sed 's|specs/||')/tasks.md" "$s"
-    fi
-  done
+  echo "SDD: бюджет продолжающего окна = $sdd_budget символов (потолок головы spec.md — 20000)"
+  echo "  (каталог specs/NNN-*/ целиком во входной набор НЕ входит; tasks.md — по надобности)"
+  if [ "$sdd_budget" -lt 20000 ]; then
+    echo "  ВНИМАНИЕ: бюджет меньше потолка головы — сначала усадить процессный набор"
+    fail=1
+  fi
+  if command -v python >/dev/null 2>&1 && [ -f scripts/measure-spec-split.py ]; then
+    python scripts/measure-spec-split.py specs | sed 's/^/  /'
+  else
+    echo "  деление на голову и журнал — scripts/measure-spec-split.py"
+    for f in specs/*/spec.md; do
+      [ -f "$f" ] || continue
+      printf '  %-46s %8d  (всего; голова считается отдельно)
+'         "$(dirname "$f" | sed 's|specs/||')/spec.md" "$(size "$f")"
+    done
+  fi
   echo
 fi
 
