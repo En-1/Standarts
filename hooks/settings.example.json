@@ -4,8 +4,25 @@
       {
         "matcher": "Edit|Write",
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/guard-src.mjs" },
-          { "type": "command", "command": "node .claude/hooks/secret-scan.mjs" }
+          {
+            "type": "command",
+            "command": "node .claude/hooks/guard-src.mjs"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/secret-scan.mjs"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/task-spec-complete.mjs"
+          }
         ]
       }
     ]
