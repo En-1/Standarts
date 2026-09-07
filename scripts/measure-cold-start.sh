@@ -3,7 +3,9 @@
 #
 # Запускать из корня проекта:  sh scripts/measure-cold-start.sh
 #
-# ОДНА ПРОВЕРКА — процессный набор. Остальное печатается справочно, без вердиктов.
+# ОДНА ПРОВЕРКА — процессный набор, с гистерезисом: порог 50k, цель 35k. Внутри полосы печатается
+# расстояние до цели, красным становится только на пороге. То же автоматически проверяет хук
+# hooks/process-set-budget.mjs — при правке CLAUDE.md и ai/, то есть в момент, когда набор растёт.
 #
 # Почему одна. Ограничивать имеет смысл то, что НЕ растёт вместе с задачей: процессный набор
 # (CLAUDE.md + входной ярус ai/) одинаков для любой работы, поэтому каждый лишний килобайт в нём —
@@ -17,7 +19,8 @@
 
 set -u
 
-LIMIT_PROCESS=35000       # CLAUDE.md + входной ярус ai/ — единственная проверка
+PROCESS_TRIGGER=50000     # предохранитель: достигли — компонуем до PROCESS_TARGET
+PROCESS_TARGET=35000      # цель: где хотим жить, а не где едва выживаем
 ROADMAP_TRIGGER=65000     # предохранитель: достигли — сокращаем до ROADMAP_TARGET
 ROADMAP_TARGET=40000
 AI_ENTRY_BASELINE=10906   # входной ярус ai/ в стандарте; отклонение печатаем, не судим
@@ -56,13 +59,18 @@ else
   printf '  %-44s %8d\n' "ai/ — входной ярус, 5 файлов" "$ai_entry"
 fi
 printf '  %-44s %8d  (не всё на входе)\n' "ai/*.md — всего" "$ai_all"
-if [ "$process" -gt "$LIMIT_PROCESS" ]; then
-  printf '  %-44s %8d  ПРЕВЫШЕН (потолок %d)\n' "ИТОГО" "$process" "$LIMIT_PROCESS"
-  echo "  Что делать: в CLAUDE.md и ai/ оставить только то, что нужно КАЖДОМУ окну."
+if [ "$process" -ge "$PROCESS_TRIGGER" ]; then
+  printf '  %-44s %8d  СРАБОТАЛ предохранитель (порог %d)\n' "ИТОГО" "$process" "$PROCESS_TRIGGER"
+  echo "  Скомпоновать до ~$PROCESS_TARGET: в CLAUDE.md и ai/ оставить только нужное КАЖДОМУ окну."
   echo "  Правила роли — в промпт роли; читаемое по надобности — в предметные документы."
   fail=1
 else
-  printf '  %-44s %8d  ок (потолок %d)\n' "ИТОГО" "$process" "$LIMIT_PROCESS"
+  over=$((process - PROCESS_TARGET))
+  if [ "$over" -gt 0 ]; then
+    printf '  %-44s %8d  в полосе (цель %d, выше на %d; порог %d)\n' "ИТОГО" "$process" "$PROCESS_TARGET" "$over" "$PROCESS_TRIGGER"
+  else
+    printf '  %-44s %8d  ок (цель %d, порог %d)\n' "ИТОГО" "$process" "$PROCESS_TARGET" "$PROCESS_TRIGGER"
+  fi
 fi
 echo
 
