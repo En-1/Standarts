@@ -1,17 +1,26 @@
 #!/bin/sh
-# Замер бюджета холодного старта проекта.
+# Замер входного набора проекта.
 #
 # Запускать из корня проекта:  sh scripts/measure-cold-start.sh
 #
-# Потолки — templates/agent-workflow.template.md, «Входной набор и бюджет холодного старта».
-# Замер существует потому, что без числа потолок отрастает обратно за пару эпиков.
+# ОДНА ПРОВЕРКА — процессный набор. Остальное печатается справочно, без вердиктов.
+#
+# Почему одна. Ограничивать имеет смысл то, что НЕ растёт вместе с задачей: процессный набор
+# (CLAUDE.md + входной ярус ai/) одинаков для любой работы, поэтому каждый лишний килобайт в нём —
+# чистая потеря, от которой ни одна задача не выигрывает. Мандат наоборот СОРАЗМЕРЕН работе: пачка
+# из трёх предметов честно втрое больше одного, и потолок на него заставляет либо ужимать прозу
+# (наблюдалось: шесть проходов усадки, ~8% пятичасового лимита, содержание то же), либо резать план
+# не по делу. Подробно — templates/agent-workflow.template.md.
+#
+# Прежние потолки (холодный старт, task-spec, «Контекст эпика», голова spec.md) СНЯТЫ: независимые
+# числа на связанные величины обязаны конфликтовать, и за одну сессию столкнулись дважды.
 
 set -u
 
-LIMIT_PROCESS=30000    # CLAUDE.md + входной ярус ai/; = LIMIT_COLDSTART минус типовой task-spec
-LIMIT_ROADMAP=40000    # docs/roadmap.md
-LIMIT_TASKSPEC=20000   # каждый task-spec
-LIMIT_COLDSTART=55000  # входной набор фиче-чата целиком (решение владельца 2026-09-04)
+LIMIT_PROCESS=35000       # CLAUDE.md + входной ярус ai/ — единственная проверка
+ROADMAP_TRIGGER=65000     # предохранитель: достигли — сокращаем до ROADMAP_TARGET
+ROADMAP_TARGET=40000
+AI_ENTRY_BASELINE=10906   # входной ярус ai/ в стандарте; отклонение печатаем, не судим
 
 fail=0
 
@@ -26,38 +35,56 @@ sum_glob() {
   echo "$total"
 }
 
-verdict() { # значение потолок метка
-  if [ "$1" -gt "$2" ]; then
-    printf '  %-46s %8d  ПРЕВЫШЕН (потолок %d)\n' "$3" "$1" "$2"
-    fail=1
-  else
-    printf '  %-46s %8d  ок (потолок %d)\n' "$3" "$1" "$2"
-  fi
-}
-
-echo "Бюджет холодного старта — $(basename "$(pwd)")"
+echo "Входной набор — $(basename "$(pwd)")"
 echo
 
-# --- процессный набор ---
+# --- ЕДИНСТВЕННАЯ ПРОВЕРКА: процессный набор ---
 claude=$(size CLAUDE.md)
 [ "$claude" -eq 0 ] && claude=$(size AGENTS.md)
-ai=$(sum_glob ai/*.md)
-ai_entry=$(sum_glob ai/constraints.md ai/allowed-tools.md ai/anti-patterns.md ai/escalation-rules.md ai/output-format.md)
-echo "Процессный набор"
-printf '  %-46s %8d\n' "CLAUDE.md (или AGENTS.md)" "$claude"
-printf '  %-46s %8d\n' "ai/*.md — всего (на входе не всё)" "$ai"
-verdict $((claude + ai_entry)) "$LIMIT_PROCESS" "итого процессный набор НА ВХОДЕ"
+ai_entry=$(sum_glob ai/constraints.md ai/allowed-tools.md ai/anti-patterns.md \
+                    ai/escalation-rules.md ai/output-format.md)
+ai_all=$(sum_glob ai/*.md)
+process=$((claude + ai_entry))
+
+echo "ПРОЦЕССНЫЙ НАБОР (платится каждым окном на каждом ходу)"
+printf '  %-44s %8d\n' "CLAUDE.md (или AGENTS.md)" "$claude"
+if [ "$AI_ENTRY_BASELINE" -gt 0 ] && [ "$ai_entry" -gt 0 ]; then
+  drift=$(( (ai_entry - AI_ENTRY_BASELINE) * 100 / AI_ENTRY_BASELINE ))
+  printf '  %-44s %8d  (база стандарта %d, %+d%%)\n' \
+    "ai/ — входной ярус, 5 файлов" "$ai_entry" "$AI_ENTRY_BASELINE" "$drift"
+else
+  printf '  %-44s %8d\n' "ai/ — входной ярус, 5 файлов" "$ai_entry"
+fi
+printf '  %-44s %8d  (не всё на входе)\n' "ai/*.md — всего" "$ai_all"
+if [ "$process" -gt "$LIMIT_PROCESS" ]; then
+  printf '  %-44s %8d  ПРЕВЫШЕН (потолок %d)\n' "ИТОГО" "$process" "$LIMIT_PROCESS"
+  echo "  Что делать: в CLAUDE.md и ai/ оставить только то, что нужно КАЖДОМУ окну."
+  echo "  Правила роли — в промпт роли; читаемое по надобности — в предметные документы."
+  fail=1
+else
+  printf '  %-44s %8d  ок (потолок %d)\n' "ИТОГО" "$process" "$LIMIT_PROCESS"
+fi
 echo
 
-# --- роадмап ---
+# --- РОАДМАП: предохранитель с гистерезисом ---
 roadmap=$(size docs/roadmap.md)
-echo "Роадмап (читает планирующий чат; фиче-чат его НЕ читает)"
-verdict "$roadmap" "$LIMIT_ROADMAP" "docs/roadmap.md"
-echo
+if [ "$roadmap" -gt 0 ]; then
+  echo "РОАДМАП (читает только планирующий чат)"
+  if [ "$roadmap" -ge "$ROADMAP_TRIGGER" ]; then
+    printf '  %-44s %8d  СРАБОТАЛ предохранитель (порог %d)\n' \
+      "docs/roadmap.md" "$roadmap" "$ROADMAP_TRIGGER"
+    echo "  Сократить до ~$ROADMAP_TARGET. И проверить дисциплину закрытия: свёртка закрытого шага"
+    echo "  входит в закрытие шага, поэтому рост до порога означает, что шаги закрывались без неё."
+    fail=1
+  else
+    printf '  %-44s %8d  ок (порог %d → цель %d)\n' \
+      "docs/roadmap.md" "$roadmap" "$ROADMAP_TRIGGER" "$ROADMAP_TARGET"
+  fi
+  echo
+fi
 
-# --- task-spec ---
-echo "Task-spec"
-biggest=0
+# --- СПРАВОЧНО: мандаты. Потолка НЕТ — мандат соразмерен работе ---
+echo "МАНДАТЫ — справочно, потолка нет"
 found=0
 seen=""
 for f in docs/task-spec*.md docs/*task-spec*.md; do
@@ -65,84 +92,51 @@ for f in docs/task-spec*.md docs/*task-spec*.md; do
   case " $seen " in *" $f "*) continue ;; esac
   seen="$seen $f"
   found=1
-  s=$(size "$f")
-  [ "$s" -gt "$biggest" ] && biggest=$s
-  if [ "$s" -gt "$LIMIT_TASKSPEC" ]; then
-    printf '  %-46s %8d  ПРЕВЫШЕН
-' "$(basename "$f")" "$s"
-    fail=1
-  fi
+  printf '  %-44s %8d\n' "$(basename "$f")" "$(size "$f")"
 done
-if [ "$found" -eq 0 ]; then
-  echo "  (не найдено)"
-else
-  printf '  %-46s %8d  (потолок %d)
-' "самый крупный" "$biggest" "$LIMIT_TASKSPEC"
-fi
+[ "$found" -eq 0 ] && echo "  (не найдено)"
+echo "  Крупный мандат — повод посмотреть на СОСТАВ ПАЧКИ, а не ужимать прозу."
+echo "  Усадка прозы запрещена: содержание то же, сигнал уничтожен, проходы оплачены."
 echo
 
-# --- SDD: бюджет ПРОДОЛЖАЮЩЕГО окна ---
-# Первое окно SDD-фичи артефакты пишет, а не читает, — его вход самый дешёвый.
-# Вход ПРОДОЛЖЕНИЯ = процессный набор + заморозка (~3k) + ГОЛОВА spec.md.
-# tasks.md на входе не читается: прогресс несёт заморозка.
-sdd_budget=$((LIMIT_COLDSTART - claude - ai_entry - 3000))
+# --- СПРАВОЧНО: SDD-артефакты ---
 if [ -d specs ]; then
-  echo "SDD: бюджет продолжающего окна = $sdd_budget символов (потолок головы spec.md — 20000)"
-  echo "  (каталог specs/NNN-*/ целиком во входной набор НЕ входит; tasks.md — по надобности)"
-  if [ "$sdd_budget" -lt 20000 ]; then
-    echo "  ВНИМАНИЕ: бюджет меньше потолка головы — сначала усадить процессный набор"
-    fail=1
-  fi
+  echo "SDD — справочно. Каталог specs/NNN-*/ целиком во входной набор не входит."
+  echo "  Вход продолжающего окна: заморозка + ГОЛОВА spec.md. tasks.md — по надобности."
   if command -v python >/dev/null 2>&1 && [ -f scripts/measure-spec-split.py ]; then
     python scripts/measure-spec-split.py specs | sed 's/^/  /'
   else
-    echo "  деление на голову и журнал — scripts/measure-spec-split.py"
-    for f in specs/*/spec.md; do
-      [ -f "$f" ] || continue
-      printf '  %-46s %8d  (всего; голова считается отдельно)
-'         "$(dirname "$f" | sed 's|specs/||')/spec.md" "$(size "$f")"
-    done
+    echo "  деление на голову и журнал — scripts/measure-spec-split.py (скопировать из стандарта)"
   fi
   echo
 fi
 
-# --- записка передачи планирующего чата ---
-# Правило: ведётся НЕПРЕРЫВНО, одна-две строки после каждого значимого решения, тем же
-# коммитом. Файл, созданный и заброшенный, хуже отсутствующего: он выглядит актуальным.
+# --- ЗАПИСКА ПЕРЕДАЧИ: свежесть, а не размер ---
 hp=""
 for c in docs/process/planning-handoff.md docs/planning-handoff.md; do
   [ -f "$c" ] && hp="$c" && break
 done
 if [ -z "$hp" ]; then
-  echo "Записка передачи планирующего чата: НЕ НАЙДЕНА"
-  echo "  ожидается docs/process/planning-handoff.md — см. стандарт, planning-handoff-template.md"
+  echo "ЗАПИСКА ПЕРЕДАЧИ: не найдена (ожидается docs/process/planning-handoff.md)"
   fail=1
 elif command -v git >/dev/null 2>&1 && [ -d .git ]; then
   last=$(git log -1 --format=%H -- "$hp" 2>/dev/null)
   if [ -n "$last" ]; then
     behind=$(git rev-list --count "$last"..HEAD 2>/dev/null || echo 0)
     if [ "$behind" -gt 10 ]; then
-      echo "Записка передачи: ОТСТАЛА на $behind коммитов ($hp)"
-      echo "  ведётся непрерывно, а не пишется при ротации: заброшенный файл выглядит актуальным"
+      echo "ЗАПИСКА ПЕРЕДАЧИ: ОТСТАЛА на $behind коммитов ($hp)"
+      echo "  Ведётся непрерывно, а не пишется при ротации: заброшенный файл выглядит актуальным."
       fail=1
     else
-      echo "Записка передачи: свежая, отставание $behind коммитов ($hp)"
+      echo "ЗАПИСКА ПЕРЕДАЧИ: свежая, отставание $behind коммитов"
     fi
   fi
 fi
 echo
 
-# --- итог входа фиче-чата ---
-# типовой task-spec берём как медиану-заменитель: самый крупный слишком пессимистичен,
-# поэтому считаем по 12k — наблюдённому типовому размеру
-cold=$((claude + ai_entry + 12000))
-echo "Холодный старт фиче-чата (CLAUDE.md + входной ярус ai/ + типовой task-spec 12k)"
-verdict "$cold" "$LIMIT_COLDSTART" "итого на входе"
-echo
-
 if [ "$fail" -eq 0 ]; then
-  echo "Все потолки соблюдены."
+  echo "Чисто."
 else
-  echo "Есть превышения. Что делать — templates/agent-workflow.template.md, таблица потолков."
+  echo "Есть что поправить — см. выше. Правила: templates/agent-workflow.template.md."
 fi
 exit "$fail"
