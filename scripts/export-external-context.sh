@@ -13,6 +13,8 @@
 #   Дополнительно кладёт в snapshot/ то, чего в документах нет и что можно снять
 #   МЕХАНИЧЕСКИ, без пересказа: дерево файлов, инвентарь тестов, контракты, а
 #   также готовый дамп схемы БД, если он заранее положен в проект (см. ниже).
+#   Контракты — только по ОТКРЫТЫМ фичам (переопределяется CONTRACTS=, см. ниже);
+#   контракты закрытых фич давали 268K из 332K пакета и внешней модели не нужны.
 # Профиль text — работа над формулировками процессных документов.
 #
 # НЕ выгружается никогда: journal/ (инфраструктура, адреса, разборы инцидентов),
@@ -48,6 +50,7 @@ copy() {  # copy <источник> <подпапка в пакете>
 }
 
 DB_STATUS=""
+CONTRACTS_STATUS=""
 
 snapshot() {  # snapshot: дерево файлов, инвентарь тестов, контракты, дамп БД (только recon)
   mkdir -p "$OUT/snapshot"
@@ -77,13 +80,55 @@ snapshot() {  # snapshot: дерево файлов, инвентарь тест
         echo >> "$OUT/snapshot/test-inventory.txt"
       done
 
-  # 3. Контракты — specs/*/contracts, если есть.
+  # 3. Контракты — НЕ все, а только по открытым фичам. Замер 2026-09-15: пакет
+  #    332K против 168K документов, из них 268K — контракты 13 ЗАКРЫТЫХ фич.
+  #    Внешняя модель разбирает открытый вопрос, а не историю проекта.
+  #    Отбор механический: номер текущей фичи из .specify/feature.json плюс номера,
+  #    упомянутые как specs/NNN-… в разделах роадмапа, чей заголовок содержит
+  #    «Открыт». Переопределение: CONTRACTS=all (все) | CONTRACTS=001,005 (список).
+  want="${CONTRACTS:-auto}"
+  nums=""
+  if [ "$want" = "auto" ]; then
+    cur="$(grep -o 'specs/[0-9][0-9][0-9]' "$PROJECT/.specify/feature.json" 2>/dev/null | sed 's|specs/||')"
+    opn="$(awk '/^##+ /{o=($0 ~ /Открыт/)} o' "$PROJECT/docs/roadmap.md" 2>/dev/null | grep -o 'specs/[0-9][0-9][0-9]' | sed 's|specs/||')"
+    nums="$(printf '%s\n%s\n' "$cur" "$opn" | grep -v '^$' | sort -u)"
+  elif [ "$want" != "all" ]; then
+    nums="$(echo "$want" | tr ',' ' ')"
+  fi
+
+  taken=""; dropped=""; dropped_bytes=0
   for c in "$PROJECT"/specs/*/contracts; do
     [ -d "$c" ] || continue
     feature="$(basename "$(dirname "$c")")"
-    mkdir -p "$OUT/snapshot/contracts/$feature"
-    cp -r "$c"/. "$OUT/snapshot/contracts/$feature/" 2>/dev/null || true
+    num="$(echo "$feature" | cut -c1-3)"
+    keep=0
+    if [ "$want" = "all" ]; then
+      keep=1
+    else
+      for n in $nums; do
+        if [ "$n" = "$num" ]; then keep=1; fi
+      done
+    fi
+    if [ "$keep" = "1" ]; then
+      mkdir -p "$OUT/snapshot/contracts/$feature"
+      cp -r "$c"/. "$OUT/snapshot/contracts/$feature/" 2>/dev/null || true
+      taken="$taken $feature"
+    else
+      sz="$(find "$c" -type f -exec wc -c {} + 2>/dev/null | awk '$NF!="total"{s+=$1} END{print s+0}')"
+      dropped_bytes=$(( dropped_bytes + ${sz:-0} ))
+      dropped="$dropped $feature"
+    fi
   done
+  basis="открытые фичи (текущая из \`.specify/feature.json\` + упомянутые в разделах роадмапа «Открыт…»)"
+  if [ "$want" = "all" ]; then
+    basis="все (\`CONTRACTS=all\`)"
+  elif [ "$want" != "auto" ]; then
+    basis="список \`CONTRACTS=$want\`"
+  fi
+  CONTRACTS_STATUS="отбор — $basis. Взяты:${taken:- нет} · не вошли:${dropped:- нет}"
+  if [ -n "$dropped" ]; then
+    CONTRACTS_STATUS="$CONTRACTS_STATUS — $dropped_bytes символов. Нужен контракт закрытой фичи — \`CONTRACTS=NNN\` или \`CONTRACTS=all\`"
+  fi
 
   # 4. Схема БД — только готовый дамп; скрипт к MCP не ходит (см. комментарий вверху).
   DB_DUMP="$PROJECT/docs/db-schema-dump.md"
@@ -145,6 +190,10 @@ DIRTY_PRJ="$(git -C "$PROJECT" status --porcelain 2>/dev/null | head -1)"
   echo
   if [ -n "$DB_STATUS" ]; then
     echo "**Схема БД:** $DB_STATUS."
+    echo
+  fi
+  if [ -n "$CONTRACTS_STATUS" ]; then
+    echo "**Контракты:** $CONTRACTS_STATUS."
     echo
   fi
   echo "## Состав"
