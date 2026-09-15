@@ -85,6 +85,24 @@ function check(name, condition, detail) {
   check('cat большого && cat малого -> отказ по порогу первого сегмента (2)', res.code === 2, `code=${res.code}`);
 }
 
+// 5в. Конвейер: вывод сегмента уходит в пайп и в контекст модели не попадает — виден только
+// вывод последней ступени. `cat big.txt | head -5` обязан пройти: отказ здесь был бы ложным
+// срабатыванием на 10% всех Bash-команд архива (841 из 8 423).
+{
+  const fresh = `${sessionId}-pipe`;
+  const req = { session_id: fresh, cwd: work, tool_name: 'Bash', tool_input: { command: `cat ${bigFile} | head -5` } };
+  const res = run(req);
+  check('cat большого | head -5 -> пропуск (0), конвейер ограничивает вывод', res.code === 0, `code=${res.code}`);
+}
+
+// 5г. Последняя ступень конвейера в контекст ПОПАДАЕТ и проверяется на общих основаниях.
+{
+  const fresh = `${sessionId}-pipe-tail`;
+  const req = { session_id: fresh, cwd: work, tool_name: 'Bash', tool_input: { command: `echo x | cat ${bigFile}` } };
+  const res = run(req);
+  check('echo | cat большого -> отказ (2), последняя ступень не ограничена', res.code === 2, `code=${res.code}`);
+}
+
 // 6. git status дважды -> пропуск оба раза (git никогда не дедуплицируется).
 {
   const fresh = `${sessionId}-git`;
