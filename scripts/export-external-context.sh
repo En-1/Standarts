@@ -10,11 +10,20 @@
 # Профиль recon — предметная разведка: чем заменить сервис, какая архитектура,
 #   как порезать эпик на фичи. Процессных правил берём минимум: маршруты по риску
 #   нужны для черновика декомпозиции, остальное внешней модели не пригодится.
+#   Дополнительно кладёт в snapshot/ то, чего в документах нет и что можно снять
+#   МЕХАНИЧЕСКИ, без пересказа: дерево файлов, инвентарь тестов, контракты, а
+#   также готовый дамп схемы БД, если он заранее положен в проект (см. ниже).
 # Профиль text — работа над формулировками процессных документов.
 #
 # НЕ выгружается никогда: journal/ (инфраструктура, адреса, разборы инцидентов),
 #   .claude/ и .specify/, specs/*/golden-master (фикстуры, мегабайты),
 #   .env и любые файлы с секретами, транскрипты сессий.
+#
+# Схема БД — скрипт сам к MCP не ходит (это sh, не агент). Если у проекта есть
+#   доступ к БД через MCP mssql (list_tables, describe_table), выгрузить схему
+#   вручную ДО запуска скрипта и положить дамп в docs/db-schema-dump.md проекта
+#   (текст: список таблиц и колонок, без данных и без секретов). Скрипт его
+#   подхватит сам. Дампа нет — в MANIFEST так и запишется, без тихого пропуска.
 
 set -e
 
@@ -38,6 +47,54 @@ copy() {  # copy <источник> <подпапка в пакете>
   cp -r "$1" "$OUT/$2/" 2>/dev/null || true
 }
 
+DB_STATUS=""
+
+snapshot() {  # snapshot: дерево файлов, инвентарь тестов, контракты, дамп БД (только recon)
+  mkdir -p "$OUT/snapshot"
+
+  # 1. Дерево файлов — только отслеживаемые git (node_modules/.git/.venv уже вне
+  #    индекса), минус golden-master и фикстуры-снапшоты (могут весить мегабайты).
+  ( cd "$PROJECT" && git -c core.quotepath=false ls-files 2>/dev/null ) \
+    | grep -v -i 'golden-master' \
+    | grep -v -E '(^|/)(__snapshots__|node_modules|\.venv)(/|$)' \
+    | sort \
+    | while read -r f; do
+        sz="$(wc -c < "$PROJECT/$f" 2>/dev/null | tr -d ' ')"
+        echo "$f — ${sz:-0} байт"
+      done > "$OUT/snapshot/file-tree.txt"
+
+  # 2. Инвентарь тестов — файлы тестов + имена тест-функций, механически (grep).
+  #    Без попытки объяснить, что тест проверяет.
+  : > "$OUT/snapshot/test-inventory.txt"
+  ( cd "$PROJECT" && git -c core.quotepath=false ls-files 2>/dev/null ) \
+    | grep -v -E '(^|/)__snapshots__(/|$)' \
+    | grep -E '(^|/)(test_[^/]+\.py|[^/]+_test\.py|[^/]+\.(test|spec)\.(tsx?|jsx?))$' \
+    | sort \
+    | while read -r f; do
+        echo "## $f" >> "$OUT/snapshot/test-inventory.txt"
+        grep -nE '\b(it|test)\(|def test_[A-Za-z0-9_]*' "$PROJECT/$f" 2>/dev/null \
+          >> "$OUT/snapshot/test-inventory.txt"
+        echo >> "$OUT/snapshot/test-inventory.txt"
+      done
+
+  # 3. Контракты — specs/*/contracts, если есть.
+  for c in "$PROJECT"/specs/*/contracts; do
+    [ -d "$c" ] || continue
+    feature="$(basename "$(dirname "$c")")"
+    mkdir -p "$OUT/snapshot/contracts/$feature"
+    cp -r "$c"/. "$OUT/snapshot/contracts/$feature/" 2>/dev/null || true
+  done
+
+  # 4. Схема БД — только готовый дамп; скрипт к MCP не ходит (см. комментарий вверху).
+  DB_DUMP="$PROJECT/docs/db-schema-dump.md"
+  if [ -e "$DB_DUMP" ]; then
+    cp "$DB_DUMP" "$OUT/snapshot/db-schema.md"
+    DB_STATUS="снимок БД включён (\`docs/db-schema-dump.md\` проекта)"
+  else
+    DB_STATUS="схема БД в пакет не вошла — \`docs/db-schema-dump.md\` в проекте не найден"
+  fi
+}
+
 case "$PROFILE" in
   recon)
     copy "$PROJECT/CLAUDE.md"                          project
@@ -52,6 +109,7 @@ case "$PROFILE" in
     copy "$PROJECT/docs/adr"                           project
     copy "$PROJECT/.specify/memory/constitution.md"    project
     copy "$STD/docs/process/risk-classification.md"    standard
+    snapshot
     ;;
   text)
     copy "$STD/docs/process"                           standard
@@ -85,6 +143,10 @@ DIRTY_PRJ="$(git -C "$PROJECT" status --porcelain 2>/dev/null | head -1)"
   echo "могли устареть к моменту чтения. Любой вывод, построенный на них, — черновик;"
   echo "сверку с кодом делает окно Claude, которому этот код всё равно читать."
   echo
+  if [ -n "$DB_STATUS" ]; then
+    echo "**Схема БД:** $DB_STATUS."
+    echo
+  fi
   echo "## Состав"
   echo
   ( cd "$OUT" && find . -type f ! -name MANIFEST.md | sort | while read -r f; do
