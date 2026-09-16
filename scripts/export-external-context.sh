@@ -173,6 +173,15 @@ SHA_STD="$(git -C "$STD" rev-parse --short HEAD 2>/dev/null || echo '?')"
 SHA_PRJ="$(git -C "$PROJECT" rev-parse --short HEAD 2>/dev/null || echo '?')"
 DIRTY_PRJ="$(git -C "$PROJECT" status --porcelain 2>/dev/null | head -1)"
 
+# Склейка пакета в один файл. Папку умеют принять не все интерфейсы (AI Studio — только файлы),
+# а пересборка списком руками невоспроизводима и теряет пути: MANIFEST ссылается на
+# `project/docs/roadmap.md`, а плоская загрузка оставляет модели одни базовые имена.
+# Разделитель намеренно НЕ markdown-заголовок: файлы сами состоят из заголовков, и '##' не дал бы
+# однозначной границы. Имя несёт проект и SHA — иначе через неделю не отличить, на каком состоянии
+# строился ответ внешней модели.
+MARK_PREFIX='<<<<< ФАЙЛ:'
+BUNDLE_NAME="bundle-$(basename "$PROJECT")-$SHA_PRJ.md"
+
 {
   echo "# MANIFEST пакета для внешней LLM"
   echo
@@ -206,10 +215,59 @@ DIRTY_PRJ="$(git -C "$PROJECT" status --porcelain 2>/dev/null | head -1)"
   echo
   echo "\`journal/\` · \`.claude/\` · \`.specify/\` (кроме конституции) · \`specs/*/golden-master\` ·"
   echo "исходный код · транскрипты сессий · любые файлы с секретами."
+  echo
+  echo "## Тот же пакет одним файлом"
+  echo
+  echo "Рядом лежит \`$BUNDLE_NAME\` — те же файлы подряд, каждый после строки"
+  echo "\`$MARK_PREFIX <путь> | <размер>\`. Он для интерфейсов, куда папку загрузить нельзя"
+  echo "(AI Studio и подобные): один файл вместо двух десятков, пути остаются видимыми,"
+  echo "расширения (\`.yml\`, \`.txt\`) не упираются в ограничения загрузчика. Содержимое то же —"
+  echo "выбор между папкой и склейкой только по удобству загрузки."
 } > "$OUT/MANIFEST.md"
+
+BUNDLE="$OUT/$BUNDLE_NAME"
+# MANIFEST исключён: он идёт в шапку склейки отдельно, в общем цикле дал бы вторую копию.
+FILES="$(cd "$OUT" && find . -type f ! -name 'bundle-*.md' ! -name MANIFEST.md | sort)"
+
+# Честность вместо тихой склейки: если разделитель встретится в содержимом, границы файлов станут
+# неоднозначными. Тогда говорим об этом в выводе, а не заминаем. Ищем только в НАЧАЛЕ строки:
+# упоминание разделителя внутри строки (описание формата в самом MANIFEST, пример в отступе)
+# границей не становится и ложной тревоги давать не должно.
+CLASH="$(cd "$OUT" && printf '%s\n' "$FILES" | while read -r f; do
+  [ -n "$f" ] || continue
+  if grep -q "^$MARK_PREFIX" "$f" 2>/dev/null; then echo "  ${f#./}"; fi
+done)"
+
+{
+  echo "# Пакет для внешней LLM одним файлом — $(basename "$PROJECT"), проект \`$SHA_PRJ\`, стандарт \`$SHA_STD\`"
+  echo
+  echo "Склейка пакета, собранного \`scripts/export-external-context.sh\`. Сначала MANIFEST (состав,"
+  echo "пиновка, чего в пакете нет), затем все файлы подряд. Каждый файл начинается строкой"
+  echo
+  echo "    $MARK_PREFIX <путь внутри пакета> | <размер> символов"
+  echo
+  echo "и идёт до следующей такой строки. Путь — настоящий путь файла в пакете: на него и ссылаться."
+  echo
+  echo "---"
+  echo
+  cat "$OUT/MANIFEST.md"
+  ( cd "$OUT" && printf '%s\n' "$FILES" | while read -r f; do
+      [ -n "$f" ] || continue
+      echo
+      echo "$MARK_PREFIX ${f#./} | $(wc -c < "$f" | tr -d ' ') символов"
+      echo
+      cat "$f"
+      echo
+    done )
+} > "$BUNDLE"
 
 echo "Пакет собран: $OUT"
 echo "  профиль $PROFILE · проект $SHA_PRJ · стандарт $SHA_STD"
+echo "  одним файлом: $BUNDLE_NAME ($(wc -c < "$BUNDLE" | tr -d ' ') символов)"
+if [ -n "$CLASH" ]; then
+  echo "  ВНИМАНИЕ: разделитель склейки встречается внутри файлов — границы неоднозначны:"
+  echo "$CLASH"
+fi
 find "$OUT" -type f | wc -l | sed 's/^/  файлов: /'
 du -sh "$OUT" 2>/dev/null | sed 's/^/  размер: /' || true
 [ -n "$DIRTY_PRJ" ] && echo "  ВНИМАНИЕ: дерево проекта грязное — SHA в манифесте не описывает пакет полностью"
