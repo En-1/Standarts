@@ -70,9 +70,28 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 Дрейф — долг разовой реконциляции, не разрешённое состояние; разбор и очередь — в
 `journal/roadmap-epic-limits.md`.
 
-Из оставшихся 50 активной работой являются 35 (ФинПлан 19, КалькуляторОПТ 8, fin-plan-loader 8).
-Ещё 15 — КалькуляторЧЗ: проект блокирован эскалациями E-13/E-14/E-15 и в GitLab не существует,
-раскатка в него сейчас была бы тратой; при разблокировке всё берётся из стандарта.
+**Волна раскатана в тот же день.** Активный дрейф — **0**: 26 отставших копий приведены к канону
+(ФинПлан, КалькуляторОПТ, fin-plan-loader), 9 файлов признаны настоящими адаптациями. Осталось 15 —
+КалькуляторЧЗ: проект блокирован эскалациями E-13/E-14/E-15 и в GitLab не существует, раскатка в
+него была бы тратой; при разблокировке всё берётся из стандарта.
+
+Что решено по спорным файлам:
+
+- опенинг-промпты планирующего чата (`templates/planning-chat-prompt.md` у ФинПлана и loader) —
+  **адаптация навсегда**: промпт перечисляет файлы своего репозитория, зеркалить его нельзя
+  по устройству;
+- `.claude/hooks/guard-src.mjs` у КалькуляторОПТ — **унифицирован** с каноном. Перед заменой рабочего
+  гейта на `src/` обе версии прогнаны на пяти пробах (правка `src/` без задачи → блок; с
+  `.specify/feature.json` → пропуск; файл вне `src/` → пропуск; мусор на входе → fail-open; путь с
+  обратными слэшами → блок) — поведение совпало во всех пяти;
+- `docs/process/risk-classification.md` у loader нёс **свою** систему маркеров `[=]`/`[Δ]`. Решение
+  владельца — отдельной классификации не держать, модели брать из согласованных таблиц. Файл стал
+  зеркалом канона, а словарь маркеров вынесен в `docs/process/risk-markers.md`: маркеры используются
+  в 20+ документах проекта (конституция, роадмап, все `task-spec`), и снос описания оставил бы их
+  висячими;
+- проектный раздел `quality-gates.md` у ФинПлана («шесть прогонов этапа 2.5») вынесен в
+  `docs/gate-lessons.md`, сам файл стал зеркалом. У КалькуляторОПТ файла по-прежнему нет — цикл
+  гейтов живёт в его `CLAUDE.md`.
 
 Две находки, которых до реестра не видел никто:
 
@@ -95,7 +114,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 |---|---|---|
 | `agents/code-reviewer.md` | `.claude/agents/code-reviewer.md` | адаптация |
 | `agents/explorer.md` | `.claude/agents/explorer.md` | адаптация |
-| `hooks/guard-src.mjs` | `.claude/hooks/guard-src.mjs` | дрейф |
+| `hooks/guard-src.mjs` | `.claude/hooks/guard-src.mjs` | точно |
 | `hooks/posttool-check.mjs` | `.claude/hooks/posttool-check.mjs` | точно |
 | `hooks/process-set-budget.mjs` | `.claude/hooks/process-set-budget.mjs` | точно |
 | `hooks/read-guard.mjs` | `.claude/hooks/read-guard.mjs` | точно |
@@ -127,7 +146,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `ai/output-format.md` | `ai/output-format.md` | адаптация |
 | `ai/self-checks.md` | `ai/self-checks.md` | адаптация |
 | `docs/00-index.md` | `docs/00-index.md` | адаптация |
-| `docs/01-start-here.md` | `docs/01-start-here.md` | дрейф |
+| `docs/01-start-here.md` | `docs/01-start-here.md` | зеркало |
 | `templates/release-readiness.md` | `docs/release-readiness.md` | адаптация |
 | `docs/service-catalog-entry.yml` | `docs/service-catalog-entry.yml` | адаптация |
 | `docs/process/testing-baseline.md` | `docs/testing-baseline.md` | адаптация |
@@ -135,17 +154,17 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `scripts/measure-cold-start.sh` | `scripts/measure-cold-start.sh` | точно |
 | `scripts/measure-spec-split.py` | `scripts/measure-spec-split.py` | точно |
 | `templates/adr-template.md` | `templates/adr-template.md` | зеркало |
-| `templates/gate-verdict-template.md` | `templates/gate-verdict-template.md` | дрейф |
+| `templates/gate-verdict-template.md` | `templates/gate-verdict-template.md` | зеркало |
 | `templates/gitlab-issue-template.md` | `templates/gitlab-issue-template.md` | зеркало |
 | `templates/gitlab-milestone-template.md` | `templates/gitlab-milestone-template.md` | зеркало |
-| `templates/handoff-template.md` | `templates/handoff-template.md` | дрейф |
+| `templates/handoff-template.md` | `templates/handoff-template.md` | зеркало |
 | `templates/implementation-plan.md` | `templates/implementation-plan.md` | зеркало |
 | `templates/lightweight-implementation-note.md` | `templates/lightweight-implementation-note.md` | зеркало |
 | `templates/merge-request-template.md` | `templates/merge-request-template.md` | зеркало |
-| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | дрейф |
-| `templates/planning-handoff-template.md` | `templates/planning-handoff-template.md` | дрейф |
-| `templates/release-readiness.md` | `templates/release-readiness.md` | дрейф |
-| `templates/review-checklist.md` | `templates/review-checklist.md` | дрейф |
+| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | зеркало |
+| `templates/planning-handoff-template.md` | `templates/planning-handoff-template.md` | зеркало |
+| `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
+| `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
 | `templates/task-spec.md` | `templates/task-spec.md` | зеркало |
 
 ## Проект: ФинПлан
@@ -162,7 +181,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `hooks/process-set-budget.mjs` | `.claude/hooks/process-set-budget.mjs` | точно |
 | `hooks/read-guard.mjs` | `.claude/hooks/read-guard.mjs` | точно |
 | `hooks/secret-scan.mjs` | `.claude/hooks/secret-scan.mjs` | точно |
-| `hooks/settings.example.json` | `.claude/hooks/settings.example.json` | дрейф |
+| `hooks/settings.example.json` | `.claude/hooks/settings.example.json` | точно |
 | `hooks/task-spec-complete.mjs` | `.claude/hooks/task-spec-complete.mjs` | точно |
 | `skills/DIVERGENCE.md` | `.claude/skills/DIVERGENCE.md` | зеркало |
 | `skills/gitlab-issue/SKILL.md` | `.claude/skills/gitlab-issue/SKILL.md` | адаптация |
@@ -193,7 +212,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `docs/00-index.md` | `docs/00-index.md` | адаптация |
 | `docs/01-start-here.md` | `docs/01-start-here.md` | зеркало |
 | `docs/02-visual-map.md` | `docs/02-visual-map.md` | зеркало |
-| `docs/04-control-tips.md` | `docs/04-control-tips.md` | дрейф |
+| `docs/04-control-tips.md` | `docs/04-control-tips.md` | зеркало |
 | `docs/language-policy.md` | `docs/language-policy.md` | зеркало |
 | `docs/service-catalog-entry.yml` | `docs/service-catalog-entry.yml` | адаптация |
 | `docs/assets/service-deployment-architecture.svg` | `docs/assets/service-deployment-architecture.svg` | зеркало |
@@ -201,18 +220,18 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `docs/assets/service-development-infographic.svg` | `docs/assets/service-development-infographic.svg` | зеркало |
 | `docs/patterns/pattern-catalog.md` | `docs/patterns/pattern-catalog.md` | зеркало |
 | `docs/playbooks/release-flow.md` | `docs/playbooks/release-flow.md` | зеркало |
-| `docs/process/delivery-lifecycle.md` | `docs/process/delivery-lifecycle.md` | дрейф |
+| `docs/process/delivery-lifecycle.md` | `docs/process/delivery-lifecycle.md` | зеркало |
 | `docs/process/environments.md` | `docs/process/environments.md` | зеркало |
 | `docs/process/gitlab-issues-milestones.md` | `docs/process/gitlab-issues-milestones.md` | зеркало |
-| `docs/process/gitlab-repositories-and-deploy.md` | `docs/process/gitlab-repositories-and-deploy.md` | дрейф |
+| `docs/process/gitlab-repositories-and-deploy.md` | `docs/process/gitlab-repositories-and-deploy.md` | зеркало |
 | `docs/process/gitlab-token-policy.md` | `docs/process/gitlab-token-policy.md` | зеркало |
 | `docs/process/mcp-installation.md` | `docs/process/mcp-installation.md` | зеркало |
 | `docs/process/model-and-effort.md` | `docs/process/model-and-effort.md` | зеркало |
 | `docs/process/observability.md` | `docs/process/observability.md` | зеркало |
-| `docs/process/operating-model.md` | `docs/process/operating-model.md` | дрейф |
-| `docs/process/quality-gates.md` | `docs/process/quality-gates.md` | дрейф |
-| `docs/process/repository-standard.md` | `docs/process/repository-standard.md` | дрейф |
-| `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | дрейф |
+| `docs/process/operating-model.md` | `docs/process/operating-model.md` | зеркало |
+| `docs/process/quality-gates.md` | `docs/process/quality-gates.md` | зеркало |
+| `docs/process/repository-standard.md` | `docs/process/repository-standard.md` | зеркало |
+| `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | зеркало |
 | `docs/process/security-baseline.md` | `docs/process/security-baseline.md` | зеркало |
 | `docs/process/service-deployment-standard.md` | `docs/process/service-deployment-standard.md` | зеркало |
 | `docs/process/service-discovery.md` | `docs/process/service-discovery.md` | адаптация |
@@ -222,22 +241,22 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `scripts/measure-cold-start.sh` | `scripts/measure-cold-start.sh` | точно |
 | `scripts/measure-spec-split.py` | `scripts/measure-spec-split.py` | точно |
 | `templates/adr-template.md` | `templates/adr-template.md` | зеркало |
-| `templates/agent-workflow.template.md` | `templates/agent-workflow.template.md` | дрейф |
-| `templates/gate-verdict-template.md` | `templates/gate-verdict-template.md` | дрейф |
+| `templates/agent-workflow.template.md` | `templates/agent-workflow.template.md` | зеркало |
+| `templates/gate-verdict-template.md` | `templates/gate-verdict-template.md` | зеркало |
 | `templates/gitlab-issue-template.md` | `templates/gitlab-issue-template.md` | зеркало |
 | `templates/gitlab-milestone-template.md` | `templates/gitlab-milestone-template.md` | зеркало |
-| `templates/handoff-template.md` | `templates/handoff-template.md` | дрейф |
+| `templates/handoff-template.md` | `templates/handoff-template.md` | зеркало |
 | `templates/implementation-plan.md` | `templates/implementation-plan.md` | зеркало |
 | `templates/lightweight-implementation-note.md` | `templates/lightweight-implementation-note.md` | зеркало |
 | `templates/llm-review-prompt.md` | `templates/llm-review-prompt.md` | зеркало |
 | `templates/llm-task-prompt.md` | `templates/llm-task-prompt.md` | зеркало |
 | `templates/merge-request-template.md` | `templates/merge-request-template.md` | зеркало |
-| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | дрейф |
-| `templates/planning-handoff-template.md` | `templates/planning-handoff-template.md` | дрейф |
+| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | адаптация |
+| `templates/planning-handoff-template.md` | `templates/planning-handoff-template.md` | зеркало |
 | `templates/project-readiness.md` | `templates/project-readiness.md` | зеркало |
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
 | `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
-| `templates/task-spec.md` | `templates/task-spec.md` | дрейф |
+| `templates/task-spec.md` | `templates/task-spec.md` | зеркало |
 
 ## Проект: fin-plan-loader
 
@@ -282,19 +301,19 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `docs/00-index.md` | `docs/00-index.md` | адаптация |
 | `docs/service-catalog-entry.yml` | `docs/service-catalog-entry.yml` | адаптация |
 | `docs/process/model-and-effort.md` | `docs/process/model-and-effort.md` | зеркало |
-| `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | дрейф |
+| `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | зеркало |
 | `docs/process/testing-baseline.md` | `docs/process/testing-baseline.md` | адаптация |
 | `scripts/measure-cold-start.sh` | `scripts/measure-cold-start.sh` | адаптация |
 | `scripts/measure-spec-split.py` | `scripts/measure-spec-split.py` | точно |
 | `templates/adr-template.md` | `templates/adr-template.md` | зеркало |
-| `templates/gate-verdict-template.md` | `templates/gate-verdict-template.md` | дрейф |
+| `templates/gate-verdict-template.md` | `templates/gate-verdict-template.md` | зеркало |
 | `templates/gitlab-issue-template.md` | `templates/gitlab-issue-template.md` | зеркало |
-| `templates/handoff-template.md` | `templates/handoff-template.md` | дрейф |
+| `templates/handoff-template.md` | `templates/handoff-template.md` | зеркало |
 | `templates/implementation-plan.md` | `templates/implementation-plan.md` | зеркало |
 | `templates/merge-request-template.md` | `templates/merge-request-template.md` | зеркало |
-| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | дрейф |
-| `templates/planning-handoff-template.md` | `templates/planning-handoff-template.md` | дрейф |
-| `templates/project-readiness.md` | `templates/project-readiness.md` | дрейф |
+| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | адаптация |
+| `templates/planning-handoff-template.md` | `templates/planning-handoff-template.md` | зеркало |
+| `templates/project-readiness.md` | `templates/project-readiness.md` | зеркало |
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
 | `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
 | `templates/task-spec.md` | `templates/task-spec.md` | адаптация |

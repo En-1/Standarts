@@ -60,6 +60,41 @@ def strip_banner(text):
     return "\n".join(out)
 
 
+STD_URL_PREFIX = "http://gitlab.karatov.co/eslavyaninov/standarts/-/blob/main/"
+
+
+def normalize_links(text, owner_rel):
+    """Свести две записи ОДНОЙ И ТОЙ ЖЕ ссылки к общему виду.
+
+    У КалькуляторОПТ и fin-plan-loader рядом нет файлов стандарта, поэтому раскатка переписывает
+    относительные ссылки канона на абсолютные URL репозитория стандарта. Содержание при этом то же,
+    и без этой нормализации дрейф воспроизводился бы сам на каждой раскатке.
+
+    Правило узкое: сравнивается один и тот же путь в двух записях, а не «любая ссылка с любой».
+    Относительная ссылка резолвится от каталога СВОЕГО файла (канон и копия могут лежать на разной
+    глубине), абсолютный URL стандарта — снятием префикса. Всё прочее (чужие хосты, якоря, почта)
+    остаётся как есть.
+    """
+    base = os.path.dirname(owner_rel).replace(os.sep, "/")
+
+    def repl(m):
+        target = m.group(1)
+        if target.startswith(STD_URL_PREFIX):
+            path = target[len(STD_URL_PREFIX):]
+        elif "://" in target or target.startswith(("#", "mailto:")):
+            return m.group(0)
+        else:
+            anchor = ""
+            if "#" in target:
+                target, anchor = target.split("#", 1)
+                anchor = "#" + anchor
+            path = os.path.normpath(os.path.join(base, target)).replace(os.sep, "/")
+            path += anchor
+        return "](" + path.lstrip("./") + ")"
+
+    return re.sub(r"\]\(([^)\s]+)\)", repl, text)
+
+
 def parse_registry(path):
     """[(проект, корень проекта, путь канона, путь в проекте, режим)] из таблиц реестра."""
     text = read_norm(path)
@@ -137,6 +172,9 @@ def main():
         checked += 1
         left = canon_text
         right = proj_text if mode == "точно" else strip_banner(proj_text)
+        if mode != "точно" and canon.endswith(".md"):
+            left = normalize_links(left, canon)
+            right = normalize_links(right, inproj)
         same = left.rstrip("\n") == right.rstrip("\n")
         if mode == "дрейф":
             if same:
