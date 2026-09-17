@@ -43,6 +43,26 @@
 переносит правку во все строки реестра с режимом `зеркало`/`точно` и прогоняет скрипт. Прогон с
 новыми расхождениями — та же остановка, что красный прогон тестов.
 
+## Ссылки — системная причина дрейфа (находка триажа 2026-09-17)
+
+Триаж 50 расхождений показал, что массовая причина — **не содержание, а ссылки**. У КалькуляторОПТ и
+fin-plan-loader рядом нет файлов стандарта, поэтому при раскатке относительные ссылки канона
+(`](../docs/process/risk-classification.md)`) переписываются на абсолютные
+(`](http://gitlab.karatov.co/eslavyaninov/standarts/-/blob/main/docs/process/risk-classification.md)`)
+или на свои пути (`](../CLAUDE.md)`). Содержание при этом то же.
+
+Отсюда два следствия, которые надо учесть ДО раскатки волны:
+
+1. **Режим `зеркало` для таких файлов недостижим механически:** сколько ни копируй канон, ссылки
+   разойдутся снова на следующем же заходе. Дрейф будет воспроизводиться сам.
+2. **Волна — не «скопировать канон поверх», а «скопировать и применить ссылочное соглашение
+   проекта».** Иначе после раскатки прогон снова покажет те же файлы, и раскатку нельзя будет
+   объявить закрытой.
+
+Правильное лечение — узкая нормализация в скрипте: считать равными относительную ссылку канона и
+абсолютный URL того же файла в репозитории стандарта. Правило точное, не грубое: сравнивается не
+«любая ссылка с любой», а один и тот же путь в двух записях. Работа следующего окна.
+
 ## Снимок на 2026-09-17
 
 Первый прогон по этому реестру: зеркало 185, точно 36, адаптация 38, **дрейф 73**. После удаления
@@ -162,13 +182,13 @@
 | `skills/speckit-specify/SKILL.md` | `.claude/skills/speckit-specify/SKILL.md` | зеркало |
 | `skills/speckit-tasks/SKILL.md` | `.claude/skills/speckit-tasks/SKILL.md` | зеркало |
 | `skills/speckit-verify/SKILL.md` | `.claude/skills/speckit-verify/SKILL.md` | адаптация |
-| `ai/allowed-tools.md` | `ai/allowed-tools.md` | дрейф |
+| `ai/allowed-tools.md` | `ai/allowed-tools.md` | адаптация |
 | `ai/anti-patterns.md` | `ai/anti-patterns.md` | зеркало |
-| `ai/constraints.md` | `ai/constraints.md` | дрейф |
+| `ai/constraints.md` | `ai/constraints.md` | адаптация |
 | `ai/escalation-rules.md` | `ai/escalation-rules.md` | зеркало |
 | `ai/gitlab-work-items.md` | `ai/gitlab-work-items.md` | зеркало |
 | `ai/output-format.md` | `ai/output-format.md` | зеркало |
-| `ai/self-checks.md` | `ai/self-checks.md` | дрейф |
+| `ai/self-checks.md` | `ai/self-checks.md` | адаптация |
 | `docs/00-glossary-ru.md` | `docs/00-glossary-ru.md` | зеркало |
 | `docs/00-index.md` | `docs/00-index.md` | адаптация |
 | `docs/01-start-here.md` | `docs/01-start-here.md` | зеркало |
@@ -195,8 +215,8 @@
 | `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | дрейф |
 | `docs/process/security-baseline.md` | `docs/process/security-baseline.md` | зеркало |
 | `docs/process/service-deployment-standard.md` | `docs/process/service-deployment-standard.md` | зеркало |
-| `docs/process/service-discovery.md` | `docs/process/service-discovery.md` | дрейф |
-| `docs/process/skills-map.md` | `docs/process/skills-map.md` | дрейф |
+| `docs/process/service-discovery.md` | `docs/process/service-discovery.md` | адаптация |
+| `docs/process/skills-map.md` | `docs/process/skills-map.md` | адаптация |
 | `docs/process/testing-baseline.md` | `docs/process/testing-baseline.md` | адаптация |
 | `docs/roles/architect-observability-mcp.md` | `docs/roles/architect-observability-mcp.md` | зеркало |
 | `scripts/measure-cold-start.sh` | `scripts/measure-cold-start.sh` | точно |
@@ -264,7 +284,7 @@
 | `docs/process/model-and-effort.md` | `docs/process/model-and-effort.md` | зеркало |
 | `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | дрейф |
 | `docs/process/testing-baseline.md` | `docs/process/testing-baseline.md` | адаптация |
-| `scripts/measure-cold-start.sh` | `scripts/measure-cold-start.sh` | дрейф |
+| `scripts/measure-cold-start.sh` | `scripts/measure-cold-start.sh` | адаптация |
 | `scripts/measure-spec-split.py` | `scripts/measure-spec-split.py` | точно |
 | `templates/adr-template.md` | `templates/adr-template.md` | зеркало |
 | `templates/gate-verdict-template.md` | `templates/gate-verdict-template.md` | дрейф |
@@ -277,7 +297,7 @@
 | `templates/project-readiness.md` | `templates/project-readiness.md` | дрейф |
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
 | `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
-| `templates/task-spec.md` | `templates/task-spec.md` | дрейф |
+| `templates/task-spec.md` | `templates/task-spec.md` | адаптация |
 
 ## Проект: КалькуляторЧЗ
 
