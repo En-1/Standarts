@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Сверка копий стандарта в проектах с каноном.
+
+Источник истины о том, ЧТО куда скопировано, — реестр `docs/process/standard-copies.md`.
+Скрипт его разбирает и проверяет только те строки, режим которых подразумевает сверку.
+
+Режимы (колонка «Режим» в реестре):
+  зеркало   — содержимое равно канону с точностью до врезки «КОПИЯ СТАНДАРТА» в начале файла
+  точно     — байт-в-байт (с нормализацией переводов строк): хуки, скрипты, код
+  дрейф     — то же зеркало, но расхождение уже зафиксировано и ждёт реконциляции: печатается
+              отдельным списком долга и НЕ роняет прогон. Совпало — скрипт просит перевести
+              строку в «зеркало», иначе долг молча зарастёт обратно
+  адаптация — копия намеренно расходится; проверяется только НАЛИЧИЕ файла
+  нет       — файла в проекте намеренно нет; проверяется, что его действительно нет
+
+Путь канона, оканчивающийся на «/», означает каталог: правило разворачивается на все файлы
+каталога рекурсивно. Исключения задаются отдельной строкой реестра с более точным путём —
+она перекрывает правило каталога.
+
+Запуск из корня стандарта:
+    python scripts/check-standard-copies.py            # сверить всё
+    python scripts/check-standard-copies.py ФинПлан    # только один проект
+Код возврата 1 — НОВОЕ расхождение (режимы «зеркало»/«точно»). Долг «дрейф» код не меняет.
+"""
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REGISTRY = os.path.join(HERE, "docs", "process", "standard-copies.md")
+BANNER_MARK = "КОПИЯ СТАНДАРТА"
+CHECKED = ("зеркало", "точно", "дрейф")
+KNOWN = CHECKED + ("адаптация", "нет")
+
+
+def read_norm(path):
+    """Содержимое файла с нормализованными переводами строк, или None если файла нет."""
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return None
+    return raw.replace(b"\r\n", b"\n").decode("utf-8", "replace")
+
+
+def strip_banner(text):
+    """Снять врезку «КОПИЯ СТАНДАРТА» — блок цитаты, идущий сразу после заголовка H1."""
+    lines = text.split("\n")
+    out, i = [], 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith(">") and BANNER_MARK in line:
+            while i < len(lines) and lines[i].startswith(">"):
+                i += 1
+            while i < len(lines) and lines[i].strip() == "":
+                i += 1
+            continue
+        out.append(line)
+        i += 1
+    return "\n".join(out)
+
+
+def parse_registry(path):
+    """[(проект, корень проекта, путь канона, путь в проекте, режим)] из таблиц реестра."""
+    text = read_norm(path)
+    if text is None:
+        sys.exit("реестр не найден: " + path)
+    rows, project, root = [], None, None
+    for line in text.split("\n"):
+        m = re.match(r"^##\s+Проект:\s+(\S+)", line)
+        if m:
+            project, root = m.group(1), None
+            continue
+        m = re.match(r"^корень:\s+(\S+)", line)
+        if m:
+            root = m.group(1)
+            continue
+        if not line.startswith("|") or project is None:
+            continue
+        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or cells[0] in ("Канон", "") or set(cells[0]) <= set("-: "):
+            continue
+        canon, inproj, mode = cells[0], cells[1], cells[2]
+        if mode not in KNOWN:
+            sys.exit("неизвестный режим «%s» в строке: %s" % (mode, line))
+        if root is None:
+            sys.exit("у проекта %s не задан «корень:»" % project)
+        rows.append((project, root, canon, inproj, mode))
+    return rows
+
+
+def expand(rows):
+    """Развернуть правила-каталоги в конкретные файлы; точные строки перекрывают каталог."""
+    exact = {(p, c) for p, _r, c, _i, _m in rows if not c.endswith("/")}
+    out = []
+    for project, root, canon, inproj, mode in rows:
+        if not canon.endswith("/"):
+            out.append((project, root, canon, inproj, mode))
+            continue
+        base = os.path.join(HERE, canon.rstrip("/"))
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = [d for d in dirnames if d != "__pycache__"]
+            for name in sorted(filenames):
+                abs_c = os.path.join(dirpath, name)
+                rel = os.path.relpath(abs_c, HERE).replace(os.sep, "/")
+                if (project, rel) in exact:
+                    continue
+                tail = os.path.relpath(abs_c, base).replace(os.sep, "/")
+                out.append((project, root, rel, inproj.rstrip("/") + "/" + tail, mode))
+    return out
+
+
+def main():
+    only = sys.argv[1] if len(sys.argv) > 1 else None
+    rows = expand(parse_registry(REGISTRY))
+    problems, debt, stale = [], [], []
+    checked = 0
+    for project, root, canon, inproj, mode in rows:
+        if only and project != only:
+            continue
+        canon_path = os.path.join(HERE, canon)
+        proj_path = os.path.join(HERE, root, inproj)
+        if mode == "нет":
+            if os.path.exists(proj_path):
+                problems.append((project, inproj, "числится как «нет», но файл существует"))
+            continue
+        canon_text = read_norm(canon_path)
+        if canon_text is None:
+            problems.append((project, inproj, "нет файла канона: " + canon))
+            continue
+        proj_text = read_norm(proj_path)
+        if proj_text is None:
+            problems.append((project, inproj, "копии нет на диске"))
+            continue
+        if mode == "адаптация":
+            continue
+        checked += 1
+        left = canon_text
+        right = proj_text if mode == "точно" else strip_banner(proj_text)
+        same = left.rstrip("\n") == right.rstrip("\n")
+        if mode == "дрейф":
+            if same:
+                stale.append((project, inproj,
+                              "совпало с каноном — переведи строку в «зеркало»"))
+            else:
+                debt.append((project, inproj, "известный дрейф от " + canon))
+        elif not same:
+            problems.append((project, inproj, "расходится с каноном " + canon))
+
+    def show(title, items):
+        print("%s: %d" % (title, len(items)))
+        for project, inproj, why in items:
+            print("  %-16s %-55s %s" % (project, inproj, why))
+
+    print("сверено файлов: %d" % checked)
+    show("известный дрейф (долг, прогон не роняет)", debt)
+    if stale:
+        show("устаревшие строки реестра", stale)
+    show("НОВЫЕ расхождения", problems)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
