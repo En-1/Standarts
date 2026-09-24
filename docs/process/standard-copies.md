@@ -71,9 +71,11 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 `journal/roadmap-epic-limits.md`.
 
 **Волна раскатана в тот же день.** Активный дрейф — **0**: 26 отставших копий приведены к канону
-(ФинПлан, КалькуляторОПТ, fin-plan-loader), 9 файлов признаны настоящими адаптациями. Осталось 15 —
+(ФинПлан, КалькуляторОПТ, fin-plan-loader), 9 файлов признаны настоящими адаптациями. Осталось 16 —
 КалькуляторЧЗ: проект блокирован эскалациями E-13/E-14/E-15 и в GitLab не существует, раскатка в
-него была бы тратой; при разблокировке всё берётся из стандарта.
+него была бы тратой; при разблокировке всё берётся из стандарта. Счётчик растёт на каждой правке
+канона, затрагивающей его зеркала: `docs/process/service-discovery.md` переведён в `дрейф`
+2026-09-24 по этой же причине — это ожидаемое поведение блокировки, а не новый долг.
 
 Что решено по спорным файлам:
 
@@ -361,7 +363,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `docs/process/quality-gates.md` | `docs/process/quality-gates.md` | дрейф |
 | `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | дрейф |
 | `docs/process/security-baseline.md` | `docs/process/security-baseline.md` | зеркало |
-| `docs/process/service-discovery.md` | `docs/process/service-discovery.md` | зеркало |
+| `docs/process/service-discovery.md` | `docs/process/service-discovery.md` | дрейф |
 | `docs/process/testing-baseline.md` | `docs/process/testing-baseline.md` | адаптация |
 | `templates/adr-template.md` | `templates/adr-template.md` | зеркало |
 | `templates/agent-workflow.template.md` | `templates/agent-workflow.template.md` | дрейф |
