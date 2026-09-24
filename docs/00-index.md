@@ -18,6 +18,7 @@
 - [merge request template](../templates/merge-request-template.md) — шаблон MR.
 - [gate verdict](../templates/gate-verdict-template.md) — формат вердикта гейта (`docs/gates/*.md`).
 - [handoff / заморозка](../templates/handoff-template.md) — артефакт передачи между окнами (`docs/handoff/*.md`).
+- [стартовый промпт фазы](../templates/phase-opening-prompt.md) — вход следующего окна при плановом разрезе (`docs/handoff/<NNN>-opening.md`); пишется тем же коммитом, что и заморозка.
 - [planning handoff](../templates/planning-handoff-template.md) — записка передачи планирующего контура (`docs/process/planning-handoff.md`); ведётся непрерывно.
 - [planning chat prompt](../templates/planning-chat-prompt.md) — стартовый промпт планирующего чата и правила его ротации.
 - [risk-classification.md](process/risk-classification.md) — риск, что требуется на каждом уровне, маршрут задачи, модель и эффорт.

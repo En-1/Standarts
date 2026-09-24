@@ -160,6 +160,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/gitlab-issue-template.md` | `templates/gitlab-issue-template.md` | зеркало |
 | `templates/gitlab-milestone-template.md` | `templates/gitlab-milestone-template.md` | зеркало |
 | `templates/handoff-template.md` | `templates/handoff-template.md` | зеркало |
+| `templates/phase-opening-prompt.md` | `templates/phase-opening-prompt.md` | зеркало |
 | `templates/implementation-plan.md` | `templates/implementation-plan.md` | зеркало |
 | `templates/lightweight-implementation-note.md` | `templates/lightweight-implementation-note.md` | зеркало |
 | `templates/merge-request-template.md` | `templates/merge-request-template.md` | зеркало |
@@ -248,6 +249,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/gitlab-issue-template.md` | `templates/gitlab-issue-template.md` | зеркало |
 | `templates/gitlab-milestone-template.md` | `templates/gitlab-milestone-template.md` | зеркало |
 | `templates/handoff-template.md` | `templates/handoff-template.md` | зеркало |
+| `templates/phase-opening-prompt.md` | `templates/phase-opening-prompt.md` | зеркало |
 | `templates/implementation-plan.md` | `templates/implementation-plan.md` | зеркало |
 | `templates/lightweight-implementation-note.md` | `templates/lightweight-implementation-note.md` | зеркало |
 | `templates/llm-review-prompt.md` | `templates/llm-review-prompt.md` | зеркало |
@@ -311,6 +313,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/gate-verdict-template.md` | `templates/gate-verdict-template.md` | зеркало |
 | `templates/gitlab-issue-template.md` | `templates/gitlab-issue-template.md` | зеркало |
 | `templates/handoff-template.md` | `templates/handoff-template.md` | зеркало |
+| `templates/phase-opening-prompt.md` | `templates/phase-opening-prompt.md` | зеркало |
 | `templates/implementation-plan.md` | `templates/implementation-plan.md` | зеркало |
 | `templates/merge-request-template.md` | `templates/merge-request-template.md` | зеркало |
 | `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | адаптация |
