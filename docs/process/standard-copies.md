@@ -18,7 +18,8 @@
 | `зеркало` | копия канона; допускается врезка «КОПИЯ СТАНДАРТА» в начале файла, остальное совпадает | совпадение с точностью до врезки |
 | `точно` | байт-в-байт (с нормализацией переводов строк) — хуки, скрипты, исполняемый код | полное совпадение |
 | `дрейф` | то же зеркало, но расхождение **уже зафиксировано** и ждёт реконциляции | печатает долгом, прогон не роняет; если файл совпал — просит перевести строку в `зеркало` |
-| `адаптация` | копия намеренно расходится (проектная роль, проектный индекс, проектный baseline) | только наличие файла |
+| `адаптация` | копия намеренно расходится (проектная роль, проектный индекс, проектный baseline) | наличие; если канон менялся в git позже копии — список «проверь руками» |
+| `адаптация@<SHA>` | то же, но копия сверена руками с каноном на коммите `<SHA>` стандарта | наличие; список «проверь руками» — только если канон менялся после `<SHA>` |
 | `нет` | файла в проекте намеренно нет | что его действительно нет |
 
 Путь канона с `/` на конце — правило на каталог рекурсивно; строка с точным путём перекрывает
@@ -119,7 +120,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | Канон | Путь в проекте | Режим |
 |---|---|---|
 | `agents/code-reviewer.md` | `.claude/agents/code-reviewer.md` | адаптация |
-| `agents/explorer.md` | `.claude/agents/explorer.md` | адаптация |
+| `agents/explorer.md` | `.claude/agents/explorer.md` | адаптация@ab4ee19 |
 | `hooks/guard-src.mjs` | `.claude/hooks/guard-src.mjs` | точно |
 | `hooks/posttool-check.mjs` | `.claude/hooks/posttool-check.mjs` | точно |
 | `hooks/process-set-budget.mjs` | `.claude/hooks/process-set-budget.mjs` | точно |
@@ -127,7 +128,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `hooks/secret-scan.mjs` | `.claude/hooks/secret-scan.mjs` | точно |
 | `hooks/task-spec-complete.mjs` | `.claude/hooks/task-spec-complete.mjs` | точно |
 | `skills/DIVERGENCE.md` | `.claude/skills/DIVERGENCE.md` | зеркало |
-| `skills/gitlab-issue/SKILL.md` | `.claude/skills/gitlab-issue/SKILL.md` | адаптация |
+| `skills/gitlab-issue/SKILL.md` | `.claude/skills/gitlab-issue/SKILL.md` | адаптация@ab4ee19 |
 | `skills/speckit-analyze/SKILL.md` | `.claude/skills/speckit-analyze/SKILL.md` | зеркало |
 | `skills/speckit-checklist/SKILL.md` | `.claude/skills/speckit-checklist/SKILL.md` | зеркало |
 | `skills/speckit-clarify/SKILL.md` | `.claude/skills/speckit-clarify/SKILL.md` | зеркало |
@@ -140,18 +141,18 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `skills/speckit-implement/SKILL.md` | `.claude/skills/speckit-implement/SKILL.md` | зеркало |
 | `skills/speckit-init-env/SKILL.md` | `.claude/skills/speckit-init-env/SKILL.md` | зеркало |
 | `skills/speckit-plan/SKILL.md` | `.claude/skills/speckit-plan/SKILL.md` | зеркало |
-| `skills/speckit-review/SKILL.md` | `.claude/skills/speckit-review/SKILL.md` | адаптация |
+| `skills/speckit-review/SKILL.md` | `.claude/skills/speckit-review/SKILL.md` | адаптация@ab4ee19 |
 | `skills/speckit-specify/SKILL.md` | `.claude/skills/speckit-specify/SKILL.md` | зеркало |
 | `skills/speckit-tasks/SKILL.md` | `.claude/skills/speckit-tasks/SKILL.md` | зеркало |
-| `skills/speckit-verify/SKILL.md` | `.claude/skills/speckit-verify/SKILL.md` | адаптация |
+| `skills/speckit-verify/SKILL.md` | `.claude/skills/speckit-verify/SKILL.md` | адаптация@ab4ee19 |
 | `ai/allowed-tools.md` | `ai/allowed-tools.md` | адаптация |
 | `ai/anti-patterns.md` | `ai/anti-patterns.md` | адаптация |
 | `ai/constraints.md` | `ai/constraints.md` | адаптация |
 | `ai/escalation-rules.md` | `ai/escalation-rules.md` | адаптация |
 | `ai/gitlab-work-items.md` | `ai/gitlab-work-items.md` | адаптация |
-| `ai/output-format.md` | `ai/output-format.md` | адаптация |
+| `ai/output-format.md` | `ai/output-format.md` | адаптация@ab4ee19 |
 | `ai/self-checks.md` | `ai/self-checks.md` | адаптация |
-| `docs/00-index.md` | `docs/00-index.md` | адаптация |
+| `docs/00-index.md` | `docs/00-index.md` | адаптация@ab4ee19 |
 | `docs/01-start-here.md` | `docs/01-start-here.md` | зеркало |
 | `templates/release-readiness.md` | `docs/release-readiness.md` | адаптация |
 | `docs/service-catalog-entry.yml` | `docs/service-catalog-entry.yml` | адаптация |
@@ -216,7 +217,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `ai/output-format.md` | `ai/output-format.md` | зеркало |
 | `ai/self-checks.md` | `ai/self-checks.md` | адаптация |
 | `docs/00-glossary-ru.md` | `docs/00-glossary-ru.md` | зеркало |
-| `docs/00-index.md` | `docs/00-index.md` | адаптация |
+| `docs/00-index.md` | `docs/00-index.md` | адаптация@ab4ee19 |
 | `docs/01-start-here.md` | `docs/01-start-here.md` | зеркало |
 | `docs/02-visual-map.md` | `docs/02-visual-map.md` | зеркало |
 | `docs/04-control-tips.md` | `docs/04-control-tips.md` | зеркало |
@@ -241,8 +242,8 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | зеркало |
 | `docs/process/security-baseline.md` | `docs/process/security-baseline.md` | зеркало |
 | `docs/process/service-deployment-standard.md` | `docs/process/service-deployment-standard.md` | зеркало |
-| `docs/process/service-discovery.md` | `docs/process/service-discovery.md` | адаптация |
-| `docs/process/skills-map.md` | `docs/process/skills-map.md` | адаптация |
+| `docs/process/service-discovery.md` | `docs/process/service-discovery.md` | адаптация@ab4ee19 |
+| `docs/process/skills-map.md` | `docs/process/skills-map.md` | адаптация@ab4ee19 |
 | `docs/process/testing-baseline.md` | `docs/process/testing-baseline.md` | адаптация |
 | `docs/roles/architect-observability-mcp.md` | `docs/roles/architect-observability-mcp.md` | зеркало |
 | `scripts/measure-cold-start.sh` | `scripts/measure-cold-start.sh` | точно |
@@ -306,7 +307,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `ai/gitlab-work-items.md` | `ai/gitlab-work-items.md` | зеркало |
 | `ai/output-format.md` | `ai/output-format.md` | зеркало |
 | `ai/self-checks.md` | `ai/self-checks.md` | зеркало |
-| `docs/00-index.md` | `docs/00-index.md` | адаптация |
+| `docs/00-index.md` | `docs/00-index.md` | адаптация@ab4ee19 |
 | `docs/service-catalog-entry.yml` | `docs/service-catalog-entry.yml` | адаптация |
 | `docs/process/model-and-effort.md` | `docs/process/model-and-effort.md` | зеркало |
 | `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | зеркало |

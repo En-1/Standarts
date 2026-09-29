@@ -10,7 +10,12 @@
   дрейф     — то же зеркало, но расхождение уже зафиксировано и ждёт реконциляции: печатается
               отдельным списком долга и НЕ роняет прогон. Совпало — скрипт просит перевести
               строку в «зеркало», иначе долг молча зарастёт обратно
-  адаптация — копия намеренно расходится; проверяется только НАЛИЧИЕ файла
+  адаптация — копия намеренно расходится; содержимое не сверяется. Если канон менялся в git
+              позже, чем копия в своём проекте, строка печатается списком «проверь руками»:
+              нормы канона в адаптацию переносятся только вручную (прогон не роняет).
+              «адаптация@<SHA>» — копия сверена руками с каноном на коммите <SHA> стандарта;
+              тогда строка печатается, только если канон менялся ПОСЛЕ этого коммита.
+              Так снимается ложное «отстала», когда копия старше канона по происхождению
   нет       — файла в проекте намеренно нет; проверяется, что его действительно нет
 
 Путь канона, оканчивающийся на «/», означает каталог: правило разворачивается на все файлы
@@ -24,6 +29,7 @@
 """
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -95,6 +101,23 @@ def normalize_links(text, owner_rel):
     return re.sub(r"\]\(([^)\s]+)\)", repl, text)
 
 
+def last_commit_time(path):
+    """Время последнего коммита файла в его репозитории; None — не под git."""
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", os.path.basename(path)],
+                             cwd=os.path.dirname(path), capture_output=True, text=True).stdout
+        return int(out.strip()) if out.strip() else None
+    except (OSError, ValueError):
+        return None
+
+
+def canon_changed_since(sha, canon):
+    """Коммиты стандарта после <sha>, трогавшие канон; None — SHA не найден."""
+    r = subprocess.run(["git", "log", "--format=%h", sha + "..HEAD", "--", canon],
+                       cwd=HERE, capture_output=True, text=True)
+    return None if r.returncode else r.stdout.split()
+
+
 def parse_registry(path):
     """[(проект, корень проекта, путь канона, путь в проекте, режим)] из таблиц реестра."""
     text = read_norm(path)
@@ -116,7 +139,7 @@ def parse_registry(path):
         if len(cells) < 3 or cells[0] in ("Канон", "") or set(cells[0]) <= set("-: "):
             continue
         canon, inproj, mode = cells[0], cells[1], cells[2]
-        if mode not in KNOWN:
+        if mode.split("@")[0] not in KNOWN or ("@" in mode and not mode.startswith("адаптация@")):
             sys.exit("неизвестный режим «%s» в строке: %s" % (mode, line))
         if root is None:
             sys.exit("у проекта %s не задан «корень:»" % project)
@@ -148,7 +171,7 @@ def expand(rows):
 def main():
     only = sys.argv[1] if len(sys.argv) > 1 else None
     rows = expand(parse_registry(REGISTRY))
-    problems, debt, stale = [], [], []
+    problems, debt, stale, review = [], [], [], []
     checked = 0
     for project, root, canon, inproj, mode in rows:
         if only and project != only:
@@ -167,7 +190,19 @@ def main():
         if proj_text is None:
             problems.append((project, inproj, "копии нет на диске"))
             continue
+        if mode.startswith("адаптация@"):
+            sha = mode.split("@", 1)[1]
+            since = canon_changed_since(sha, canon)
+            if since is None:
+                problems.append((project, inproj, "SHA сверки %s не найден в стандарте" % sha))
+            elif since:
+                review.append((project, inproj, "канон менялся после сверки %s: %s"
+                               % (sha, " ".join(since))))
+            continue
         if mode == "адаптация":
+            c_time, p_time = last_commit_time(canon_path), last_commit_time(proj_path)
+            if c_time and p_time and c_time > p_time:
+                review.append((project, inproj, "канон %s новее копии" % canon))
             continue
         checked += 1
         left = canon_text
@@ -194,6 +229,7 @@ def main():
     show("известный дрейф (долг, прогон не роняет)", debt)
     if stale:
         show("устаревшие строки реестра", stale)
+    show("адаптации отстали от канона (проверь руками, прогон не роняет)", review)
     show("НОВЫЕ расхождения", problems)
     return 1 if problems else 0
 
