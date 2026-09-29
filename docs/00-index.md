@@ -26,6 +26,7 @@
 - [standard-copies.md](process/standard-copies.md) — реестр копий стандарта в проектах и режимы сверки; правка канона не закрыта, пока не раскатана по этому реестру (`scripts/check-standard-copies.py`).
 - [delivery-lifecycle.md](process/delivery-lifecycle.md) — доставка по шагам и объём артефактов по риску.
 - [quality-gates.md](process/quality-gates.md) — какие гейты нужны, конечный цикл прогонов, вердикт как файл.
+- [discrepancy-triage.md](process/discrepancy-triage.md) — разбор расхождения с владельцем, исправление в том же окне, реестр допущений расчёта ([шаблон](../templates/calc-assumptions-template.md), [стартовый промпт](../templates/discrepancy-triage-prompt.md)).
 - [testing-baseline.md](process/testing-baseline.md) — команды тестов/`typecheck:strict`, golden-master, покрытие по риску.
 
 ## Когда я запускаю новый репозиторий
