@@ -76,6 +76,9 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 него была бы тратой; при разблокировке всё берётся из стандарта. Счётчик растёт на каждой правке
 канона, затрагивающей его зеркала: `docs/process/service-discovery.md` переведён в `дрейф`
 2026-09-24 по этой же причине — это ожидаемое поведение блокировки, а не новый долг.
+**Проект закрыт 2026-09-29** по решению владельца: раздел удалён из реестра (58 строк, 16 позиций
+дрейфа), папка перенесена в `Projects/!arch/КалькуляторЧЗ`. При возобновлении — развернуть заново из
+стандарта, а не раскатывать в старую копию.
 
 Что решено по спорным файлам:
 
@@ -107,6 +110,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
   Восстанавливается копированием из `standarts`;
 - **КалькуляторЧЗ** несёт те же восемь неочищенных скиллов уже в `.claude/skills/` — это
   известный блокированный пункт (E-13/E-14/E-15), теперь он виден прогоном, а не памятью.
+  Снят 2026-09-29 вместе с проектом.
 
 ## Проект: КалькуляторОПТ
 
@@ -322,63 +326,3 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
 | `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
 | `templates/task-spec.md` | `templates/task-spec.md` | адаптация |
-
-## Проект: КалькуляторЧЗ
-
-корень: ../КалькуляторЧЗ
-
-| Канон | Путь в проекте | Режим |
-|---|---|---|
-| `agents/code-reviewer.md` | `.claude/agents/code-reviewer.md` | дрейф |
-| `agents/explorer.md` | `.claude/agents/explorer.md` | точно |
-| `agents/verifier.md` | `.claude/agents/verifier.md` | дрейф |
-| `hooks/guard-src.mjs` | `.claude/hooks/guard-src.mjs` | точно |
-| `hooks/posttool-check.mjs` | `.claude/hooks/posttool-check.mjs` | точно |
-| `hooks/secret-scan.mjs` | `.claude/hooks/secret-scan.mjs` | точно |
-| `skills/gitlab-issue/SKILL.md` | `.claude/skills/gitlab-issue/SKILL.md` | адаптация |
-| `skills/speckit-analyze/SKILL.md` | `.claude/skills/speckit-analyze/SKILL.md` | дрейф |
-| `skills/speckit-checklist/SKILL.md` | `.claude/skills/speckit-checklist/SKILL.md` | дрейф |
-| `skills/speckit-clarify/SKILL.md` | `.claude/skills/speckit-clarify/SKILL.md` | дрейф |
-| `skills/speckit-constitution/SKILL.md` | `.claude/skills/speckit-constitution/SKILL.md` | дрейф |
-| `skills/speckit-git-commit/SKILL.md` | `.claude/skills/speckit-git-commit/SKILL.md` | зеркало |
-| `skills/speckit-git-feature/SKILL.md` | `.claude/skills/speckit-git-feature/SKILL.md` | зеркало |
-| `skills/speckit-git-initialize/SKILL.md` | `.claude/skills/speckit-git-initialize/SKILL.md` | зеркало |
-| `skills/speckit-git-remote/SKILL.md` | `.claude/skills/speckit-git-remote/SKILL.md` | зеркало |
-| `skills/speckit-git-validate/SKILL.md` | `.claude/skills/speckit-git-validate/SKILL.md` | зеркало |
-| `skills/speckit-implement/SKILL.md` | `.claude/skills/speckit-implement/SKILL.md` | дрейф |
-| `skills/speckit-plan/SKILL.md` | `.claude/skills/speckit-plan/SKILL.md` | дрейф |
-| `skills/speckit-review/SKILL.md` | `.claude/skills/speckit-review/SKILL.md` | адаптация |
-| `skills/speckit-specify/SKILL.md` | `.claude/skills/speckit-specify/SKILL.md` | дрейф |
-| `skills/speckit-tasks/SKILL.md` | `.claude/skills/speckit-tasks/SKILL.md` | дрейф |
-| `skills/speckit-verify/SKILL.md` | `.claude/skills/speckit-verify/SKILL.md` | адаптация |
-| `ai/allowed-tools.md` | `ai/allowed-tools.md` | зеркало |
-| `ai/anti-patterns.md` | `ai/anti-patterns.md` | зеркало |
-| `ai/constraints.md` | `ai/constraints.md` | зеркало |
-| `ai/escalation-rules.md` | `ai/escalation-rules.md` | зеркало |
-| `ai/gitlab-work-items.md` | `ai/gitlab-work-items.md` | зеркало |
-| `ai/output-format.md` | `ai/output-format.md` | зеркало |
-| `ai/self-checks.md` | `ai/self-checks.md` | зеркало |
-| `docs/00-index.md` | `docs/00-index.md` | адаптация |
-| `docs/01-start-here.md` | `docs/01-start-here.md` | зеркало |
-| `docs/service-catalog-entry.yml` | `docs/service-catalog-entry.yml` | адаптация |
-| `docs/process/environments.md` | `docs/process/environments.md` | зеркало |
-| `docs/process/gitlab-repositories-and-deploy.md` | `docs/process/gitlab-repositories-and-deploy.md` | дрейф |
-| `docs/process/quality-gates.md` | `docs/process/quality-gates.md` | дрейф |
-| `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | дрейф |
-| `docs/process/security-baseline.md` | `docs/process/security-baseline.md` | зеркало |
-| `docs/process/service-discovery.md` | `docs/process/service-discovery.md` | дрейф |
-| `docs/process/testing-baseline.md` | `docs/process/testing-baseline.md` | адаптация |
-| `templates/adr-template.md` | `templates/adr-template.md` | зеркало |
-| `templates/agent-workflow.template.md` | `templates/agent-workflow.template.md` | дрейф |
-| `templates/architecture-brief-template.md` | `templates/architecture-brief-template.md` | зеркало |
-| `templates/gitlab-issue-template.md` | `templates/gitlab-issue-template.md` | зеркало |
-| `templates/gitlab-milestone-template.md` | `templates/gitlab-milestone-template.md` | зеркало |
-| `templates/implementation-plan.md` | `templates/implementation-plan.md` | зеркало |
-| `templates/lightweight-implementation-note.md` | `templates/lightweight-implementation-note.md` | зеркало |
-| `templates/llm-review-prompt.md` | `templates/llm-review-prompt.md` | зеркало |
-| `templates/llm-task-prompt.md` | `templates/llm-task-prompt.md` | зеркало |
-| `templates/merge-request-template.md` | `templates/merge-request-template.md` | зеркало |
-| `templates/project-readiness.md` | `templates/project-readiness.md` | зеркало |
-| `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
-| `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
-| `templates/task-spec.md` | `templates/task-spec.md` | дрейф |
