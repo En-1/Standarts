@@ -260,7 +260,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/llm-review-prompt.md` | `templates/llm-review-prompt.md` | зеркало |
 | `templates/llm-task-prompt.md` | `templates/llm-task-prompt.md` | зеркало |
 | `templates/merge-request-template.md` | `templates/merge-request-template.md` | зеркало |
-| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | адаптация |
+| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | адаптация@60701f3 |
 | `templates/planning-handoff-template.md` | `templates/planning-handoff-template.md` | зеркало |
 | `templates/project-readiness.md` | `templates/project-readiness.md` | зеркало |
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
@@ -321,9 +321,9 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/phase-opening-prompt.md` | `templates/phase-opening-prompt.md` | зеркало |
 | `templates/implementation-plan.md` | `templates/implementation-plan.md` | зеркало |
 | `templates/merge-request-template.md` | `templates/merge-request-template.md` | зеркало |
-| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | адаптация |
+| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | адаптация@60701f3 |
 | `templates/planning-handoff-template.md` | `templates/planning-handoff-template.md` | зеркало |
 | `templates/project-readiness.md` | `templates/project-readiness.md` | зеркало |
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
 | `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
-| `templates/task-spec.md` | `templates/task-spec.md` | адаптация@2c8cf6d |
+| `templates/task-spec.md` | `templates/task-spec.md` | адаптация@60701f3 |
