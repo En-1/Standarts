@@ -326,4 +326,4 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/project-readiness.md` | `templates/project-readiness.md` | зеркало |
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
 | `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
-| `templates/task-spec.md` | `templates/task-spec.md` | адаптация@60701f3 |
+| `templates/task-spec.md` | `templates/task-spec.md` | адаптация@16b54ec |
