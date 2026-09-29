@@ -152,7 +152,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `ai/gitlab-work-items.md` | `ai/gitlab-work-items.md` | адаптация |
 | `ai/output-format.md` | `ai/output-format.md` | адаптация@ab4ee19 |
 | `ai/self-checks.md` | `ai/self-checks.md` | адаптация |
-| `docs/00-index.md` | `docs/00-index.md` | адаптация@ab4ee19 |
+| `docs/00-index.md` | `docs/00-index.md` | адаптация@81cbcf5 |
 | `docs/01-start-here.md` | `docs/01-start-here.md` | зеркало |
 | `templates/release-readiness.md` | `docs/release-readiness.md` | адаптация |
 | `docs/service-catalog-entry.yml` | `docs/service-catalog-entry.yml` | адаптация |
@@ -174,6 +174,9 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
 | `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
 | `templates/task-spec.md` | `templates/task-spec.md` | зеркало |
+| `docs/process/discrepancy-triage.md` | `docs/process/discrepancy-triage.md` | зеркало |
+| `templates/calc-assumptions-template.md` | `templates/calc-assumptions-template.md` | зеркало |
+| `templates/discrepancy-triage-prompt.md` | `templates/discrepancy-triage-prompt.md` | зеркало |
 
 ## Проект: ФинПлан
 
@@ -217,7 +220,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `ai/output-format.md` | `ai/output-format.md` | зеркало |
 | `ai/self-checks.md` | `ai/self-checks.md` | адаптация |
 | `docs/00-glossary-ru.md` | `docs/00-glossary-ru.md` | зеркало |
-| `docs/00-index.md` | `docs/00-index.md` | адаптация@ab4ee19 |
+| `docs/00-index.md` | `docs/00-index.md` | адаптация@81cbcf5 |
 | `docs/01-start-here.md` | `docs/01-start-here.md` | зеркало |
 | `docs/02-visual-map.md` | `docs/02-visual-map.md` | зеркало |
 | `docs/04-control-tips.md` | `docs/04-control-tips.md` | зеркало |
@@ -266,6 +269,9 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
 | `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
 | `templates/task-spec.md` | `templates/task-spec.md` | зеркало |
+| `docs/process/discrepancy-triage.md` | `docs/process/discrepancy-triage.md` | зеркало |
+| `templates/calc-assumptions-template.md` | `templates/calc-assumptions-template.md` | зеркало |
+| `templates/discrepancy-triage-prompt.md` | `templates/discrepancy-triage-prompt.md` | зеркало |
 
 ## Проект: fin-plan-loader
 
@@ -307,7 +313,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `ai/gitlab-work-items.md` | `ai/gitlab-work-items.md` | зеркало |
 | `ai/output-format.md` | `ai/output-format.md` | зеркало |
 | `ai/self-checks.md` | `ai/self-checks.md` | зеркало |
-| `docs/00-index.md` | `docs/00-index.md` | адаптация@ab4ee19 |
+| `docs/00-index.md` | `docs/00-index.md` | адаптация@81cbcf5 |
 | `docs/service-catalog-entry.yml` | `docs/service-catalog-entry.yml` | адаптация |
 | `docs/process/model-and-effort.md` | `docs/process/model-and-effort.md` | зеркало |
 | `docs/process/risk-classification.md` | `docs/process/risk-classification.md` | зеркало |
@@ -327,3 +333,6 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
 | `templates/review-checklist.md` | `templates/review-checklist.md` | зеркало |
 | `templates/task-spec.md` | `templates/task-spec.md` | адаптация@16b54ec |
+| `docs/process/discrepancy-triage.md` | `docs/process/discrepancy-triage.md` | зеркало |
+| `templates/calc-assumptions-template.md` | `templates/calc-assumptions-template.md` | зеркало |
+| `templates/discrepancy-triage-prompt.md` | `templates/discrepancy-triage-prompt.md` | зеркало |
