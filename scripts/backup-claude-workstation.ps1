@@ -76,9 +76,12 @@ function Get-LiveStorePath {
     $pairs = Get-ChildItem $StoreParent -Directory -ErrorAction SilentlyContinue |
         ForEach-Object { Get-ChildItem $_.FullName -Directory -ErrorAction SilentlyContinue }
     if (-not $pairs) { return $null }
+    # After a sign-in to another org the old pair stays on disk with more sessions,
+    # so pick the pair the app wrote to most recently, not the biggest one.
     $best = $pairs | Sort-Object -Descending {
-        (Get-ChildItem $_.FullName -Filter 'local_*.json' -File -ErrorAction SilentlyContinue |
-            Measure-Object).Count
+        $newest = Get-ChildItem $_.FullName -Filter 'local_*.json' -File -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($newest) { $newest.LastWriteTime } else { [datetime]::MinValue }
     } | Select-Object -First 1
     return $best.FullName
 }
