@@ -1,5 +1,9 @@
 # Расхождение с upstream spec-kit
 
+> **Актуальная версия записи — [`.agents/skills/DIVERGENCE.md`](../.agents/skills/DIVERGENCE.md)**
+> (Ф3 миграции goose, 2026-10-13: порт в `.agents/skills/` + замена `$ARGUMENTS`; ниже —
+> историческое состояние Ш7 для Claude-версии, живущей в `skills/` до Ф5).
+
 Скиллы `speckit-*` вендорены из `github/spec-kit` пиновано: коммит `292eaa6c`
 (spec-kit `0.12.10.dev0`), командой
 
