@@ -26,13 +26,21 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execSync } from 'node:child_process';
 
+// CLI-режим для гейта verify (Ф3): `node posttool-check.mjs --gate <cwd> [файл]`.
+// Без файла — прогон всех пар конфига (гейт проверяет состояние инкремента, а не событие правки).
+// Замечания идут в STDOUT (его читает рецепт гейта); пустой вывод = все проверки прошли.
+// Без `--gate` — прежний хук-режим: payload JSON на stdin, замечание в stderr.
+const isGate = process.argv[2] === '--gate';
+
 try {
-  const data = JSON.parse(readFileSync(0, 'utf8'));
+  const data = isGate
+    ? { working_dir: process.argv[3] || process.cwd(), tool_input: { path: process.argv[4] || '' } }
+    : JSON.parse(readFileSync(0, 'utf8'));
   const ti = data.tool_input || {};
   const cwd = String(data.working_dir || data.cwd || process.cwd()).replace(/\\/g, '/');
 
   const fp = String(ti.path || ti.file_path || '').replace(/\\/g, '/');
-  if (!fp) process.exit(0);
+  if (!fp && !isGate) process.exit(0);
 
   let checks;
   try {
@@ -45,7 +53,7 @@ try {
     if (!c || typeof c.path !== 'string' || typeof c.cmd !== 'string') continue;
     let pathRe;
     try { pathRe = new RegExp(c.path); } catch { continue; } // битый regex — пропускаем пару
-    if (!pathRe.test(fp)) continue;
+    if (fp && !pathRe.test(fp)) continue;
     try {
       execSync(c.cmd, { stdio: 'pipe', encoding: 'utf8', cwd });
     } catch (e) {
@@ -62,7 +70,7 @@ try {
       ...(f.out ? [f.out.slice(-4000)] : [])
     );
   }
-  process.stderr.write(lines.join('\n') + '\n');
+  (isGate ? process.stdout : process.stderr).write(lines.join('\n') + '\n');
   process.exit(0); // наблюдательное событие: замечание в журнал, не блок
 } catch {
   process.exit(0);

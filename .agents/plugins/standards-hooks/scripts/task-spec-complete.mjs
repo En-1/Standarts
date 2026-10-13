@@ -52,8 +52,15 @@ const REQUIRED = [
   { re: /^\s*\*\*База инкремента:/mi, name: 'строка «База инкремента»' },
 ];
 
+// CLI-режим для гейта verify (Ф3): `node task-spec-complete.mjs --gate <cwd> <файл>`.
+// Замечания идут в STDOUT (его читает рецепт гейта); пустой вывод = замечаний нет.
+// Без `--gate` — прежний хук-режим: payload JSON на stdin, замечание в stderr.
+const isGate = process.argv[2] === '--gate';
+
 try {
-  const data = JSON.parse(readFileSync(0, 'utf8'));
+  const data = isGate
+    ? { working_dir: process.argv[3] || process.cwd(), tool_input: { path: process.argv[4] || '' } }
+    : JSON.parse(readFileSync(0, 'utf8'));
   const ti = data.tool_input || {};
   const raw = String(ti.path || ti.file_path || '').replace(/\\/g, '/');
   if (!raw || !MANDATE_RE.test(raw)) process.exit(0); // не мандат — не наше дело
@@ -89,7 +96,7 @@ try {
     'фиче-чат прочитает сам. Пересказывать роадмап и повторять числа не нужно — нужно указать, где ' +
     'они лежат. Шаблон и правила — templates/task-spec.md.'
   );
-  process.stderr.write(lines.join('\n') + '\n');
+  (isGate ? process.stdout : process.stderr).write(lines.join('\n') + '\n');
   process.exit(0);
 } catch {
   process.exit(0);

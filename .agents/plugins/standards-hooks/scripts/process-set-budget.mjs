@@ -45,11 +45,18 @@ const AI_ENTRY = [
 
 const sizeOf = (p) => { try { return statSync(p).size; } catch { return 0; } };
 
+// CLI-режим для гейта verify (Ф3): `node process-set-budget.mjs --gate <cwd>` — файл не нужен
+// (гейт проверяет СОСТОЯНИЕ набора, а не событие правки). Замечания идут в STDOUT; пустой вывод =
+// набор в норме. Без `--gate` — прежний хук-режим: payload JSON на stdin, замечание в stderr.
+const isGate = process.argv[2] === '--gate';
+
 try {
-  const data = JSON.parse(readFileSync(0, 'utf8'));
+  const data = isGate
+    ? { working_dir: process.argv[3] || process.cwd(), tool_input: {} }
+    : JSON.parse(readFileSync(0, 'utf8'));
   const ti = data.tool_input || {};
   const raw = String(ti.path || ti.file_path || '').replace(/\\/g, '/');
-  if (!raw || !WATCHED_RE.test(raw)) process.exit(0);
+  if (!isGate && (!raw || !WATCHED_RE.test(raw))) process.exit(0);
 
   const cwd = String(data.working_dir || data.cwd || process.cwd()).replace(/\\/g, '/');
 
@@ -81,7 +88,7 @@ try {
     `и продолжайте текущую задачу. В AGENTS.md/.goosehints и ai/ остаётся только нужное КАЖДОМУ окну; ` +
     `правила роли — в промпт роли, читаемое по надобности — в предметные документы.`
   );
-  process.stderr.write(lines.join('\n') + '\n');
+  (isGate ? process.stdout : process.stderr).write(lines.join('\n') + '\n');
   process.exit(0);
 } catch {
   process.exit(0);

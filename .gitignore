@@ -13,7 +13,10 @@ temp/
 
 __pycache__/
 
-# MCP-креды и локальное состояние goose — не в репо (security-baseline)
+# MCP-креды и локальное состояние goose — не в репо (security-baseline);
+# рецепты гейтов (.goose/recipes/) — канон, коммитятся
 .mcp.json
 .mcp.json.*
-.goose/
+.goose/*
+!.goose/recipes/
+tmp/

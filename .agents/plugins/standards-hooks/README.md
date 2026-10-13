@@ -86,6 +86,24 @@ exit 0.
 живой детектор: если строка маячка есть в журнале сессии, цепочка цела на этой станции.
 Команды хуков не требуют exec-bit (вызов `node <скрипт>`), пути — через `${PLUGIN_ROOT}`.
 
+## Прямой вызов из гейта verify (CLI-режим `--gate`)
+
+Наблюдательные скрипты (`task-spec-complete`, `process-set-budget`, `posttool-check`) принимают
+второй режим вызова — из гейт-рецепта `verify` (компенсация наблюдательности PostToolUse: гейт
+возвращает их замечания модели):
+
+```bash
+node .agents/plugins/standards-hooks/scripts/task-spec-complete.mjs --gate <cwd> <файл-мандата>
+node .agents/plugins/standards-hooks/scripts/process-set-budget.mjs --gate <cwd>
+node .agents/plugins/standards-hooks/scripts/posttool-check.mjs --gate <cwd> [файл]
+```
+
+В `--gate`-режиме замечания пишутся в **stdout** (его читает рецепт гейта); пустой вывод —
+замечаний нет. Файл у `posttool-check` опционален: без него прогоняются все пары конфига
+`.agents/posttool-check.json` (гейт проверяет состояние инкремента, а не событие правки); у
+`process-set-budget` файл не нужен вовсе. Хук-режим без изменений: payload JSON на stdin,
+замечание в stderr (журнал), exit 0.
+
 ## Установка и проверка
 
 ```bash

@@ -23,20 +23,19 @@ goose-специфика, которую нужно добавить:
 - В разделе «Установленные скиллы» перечисли содержимое `.agents/skills/` с одной строкой
   «когда вызывать» на каждый скилл.
 - В разделе «Оркестрация агентов»: `explorer` перед планированием; кодовые гейты перед MR —
-  гейт `verify` (→ субагент `verifier`) и гейт `review` (→ субагент `code-reviewer`); правки
-  `src/` — только под активной задачей (энфорсит хук `guard-src`). Памятка —
-  `templates/agent-workflow.template.md`.
+  гейт `verify` (рецепт `speckit-verify`, → субагент `verifier`) и гейт `review` (рецепт
+  `speckit-review`, → субагент `code-reviewer`); правки `src/` — только под активной задачей
+  (энфорсит хук `guard-src`). Памятка — `templates/agent-workflow.template.md`.
 
 ### Провайдер и модели
 
-Модели — GLM-5.3 / GLM-5.3-Flash (Z.ai), провайдер goose — `zai_coding_plan` (корпоративная
-подписка Z.AI Coding Plan; OpenAI-совместимый endpoint, поддерживает `stream` и `tool_stream`).
-Обычный провайдер `zai` (Anthropic-совместимый) не используется. Переменные окружения:
+Модели — GLM-5.3 / GLM-5.3-Flash (Z.ai), провайдер goose — `zai` (Anthropic-совместимый
+endpoint корпоративного аккаунта Z.AI; решение №1 канон-чейнджа 2026-10-13, уточнение
+владельца 14:10: Coding Plan не используется, списание с корпоративного аккаунта). Ключ —
+только из защищённого источника станции (config.yaml / env), не в репозиторий.
 
 ```text
-GOOSE_PROVIDER=zai_coding_plan
 GOOSE_MODEL=glm-5.3          # рабочая модель; glm-5.3-flash — лёгкая рутина/разведка
-ZAI_CODING_PLAN_API_KEY=…    # только из защищённого источника, не в репозиторий
 ```
 
 Уровень размышлений — свойство сессии, задаётся на старте окна вместе с моделью:
@@ -48,17 +47,26 @@ ZAI_CODING_PLAN_API_KEY=…    # только из защищённого ист
 
 Агентная обвязка живёт в `.agents/` (каталоги `.claude/*` в новых проектах не создаются):
 
-1. **`.agents/skills/`** — скопируй обязательный набор скиллов из `skills/` стандарта
+1. **`.agents/skills/`** — скопируй обязательный набор скиллов из `.agents/skills/` стандарта
    (`speckit-constitution`, `speckit-specify`, `speckit-clarify`, `speckit-plan`,
    `speckit-tasks`, `speckit-checklist`, `speckit-analyze`, `speckit-implement`,
-   git-обвязка, `gitlab-issue`, гейты `speckit-verify` / `speckit-review`).
-   Формат `SKILL.md` совместим; скилл загружается по имени. Стековые скиллы — после выбора
-   стека в `research.md`, не сразу.
-2. **`.agents/agents/`** — субагенты из `agents/` стандарта (`explorer`, `verifier`,
-   `code-reviewer`; фронтматтер `name`/`description`/`model`). Проверяющие роли (`verifier`,
-   `code-reviewer`) работают без инструментов правки — состав прав задаётся Tool Permissions /
-   расширениями субагента, не ключом `tools:`. Состав и роли — `agents/README.md` стандарта.
+   `speckit-init-env`, git-обвязка, `gitlab-issue`). Формат `SKILL.md` (фронтматтер
+   `name`+`description`); скилл загружается по имени, аргумент — из текста запроса
+   пользователя (подстановки `$ARGUMENTS` нет). Стековые скиллы — после выбора стека в
+   `research.md`, не сразу.
+2. **`.agents/agents/`** — субагенты из `.agents/agents/` стандарта (`explorer` на
+   `glm-5.3-flash`, `verifier` и `code-reviewer` на `glm-5.3`; фронтматтер
+   `name`/`description`/`model`). Проверяющие роли (`verifier`, `code-reviewer`) работают без
+   инструментов правки — «без правки» собирается из компенсаций: контракт гейт-рецепта +
+   хук-сеть + контроль diff (жёсткого per-агентного запрета в goose нет, ключ `tools:`
+   фронтматтера не поддерживается). Состав и роли — `agents/README.md` стандарта.
 3. **`.agents/plugins/`** — плагин хуков-энфорсмента (см. ниже).
+4. **`.goose/recipes/`** — гейт-рецепты из `.goose/recipes/` стандарта (`speckit-verify.yaml`,
+   `speckit-review.yaml`): параметры, модель `glm-5.3`, состав расширений (summon + developer)
+   и делегирование субагентам verifier/code-reviewer. Гейт `verify` дополнительно прогоняет
+   наблюдательные скрипты плагина standards-hooks напрямую (CLI-режим `--gate`) и возвращает их
+   замечания — компенсация наблюдательности PostToolUse. Рецепты обнаруживаются goose из
+   `.goose/recipes/` проекта автоматически.
 
 ### Плагин хуков
 
@@ -113,6 +121,8 @@ tests/              # модульные и интеграционные тес�
   skills/
   agents/           # explorer, verifier, code-reviewer
   plugins/          # standards-hooks (guard-src, secret-scan, …)
+.goose/
+  recipes/          # гейт-рецепты speckit-verify, speckit-review
 templates/
 Dockerfile
 docker-compose.dev.yml
