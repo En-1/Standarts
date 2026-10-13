@@ -21,7 +21,7 @@
 - [стартовый промпт фазы](../templates/phase-opening-prompt.md) — вход следующего окна при плановом разрезе (`docs/handoff/<NNN>-opening.md`); пишется тем же коммитом, что и заморозка.
 - [planning handoff](../templates/planning-handoff-template.md) — записка передачи планирующего контура (`docs/process/planning-handoff.md`); ведётся непрерывно.
 - [planning chat prompt](../templates/planning-chat-prompt.md) — стартовый промпт планирующего чата и правила его ротации.
-- [risk-classification.md](process/risk-classification.md) — риск, что требуется на каждом уровне, маршрут задачи, модель и эффорт.
+- [risk-classification.md](process/risk-classification.md) — риск, что требуется на каждом уровне, маршрут задачи, модель и уровень размышлений.
 - [model-and-effort.md](process/model-and-effort.md) — почему модели такие, кто и когда переключает, цена переключения, что наследуют субагенты.
 - [standard-copies.md](process/standard-copies.md) — реестр копий стандарта в проектах и режимы сверки; правка канона не закрыта, пока не раскатана по этому реестру (`scripts/check-standard-copies.py`).
 - [delivery-lifecycle.md](process/delivery-lifecycle.md) — доставка по шагам и объём артефактов по риску.
@@ -36,6 +36,7 @@
 - [service-deployment-standard.md](process/service-deployment-standard.md) — Docker Compose + Traefik стандарт для малых сервисов.
 - [environments.md](process/environments.md) — среды dev/test/prod и Docker.
 - [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — универсальный промпт для LLM.
+- [llm-repo-init-prompt-goose.md](../templates/llm-repo-init-prompt-goose.md) — дополнение для goose (первичная платформа).
 - [llm-repo-init-prompt-claude.md](../templates/llm-repo-init-prompt-claude.md) — дополнение для Claude Code.
 - [llm-repo-init-prompt-codex.md](../templates/llm-repo-init-prompt-codex.md) — дополнение для Codex.
 - [docker-compose.dev.template.yml](../templates/docker-compose.dev.template.yml) — dev-стек (по умолчанию только app, БД опционально).
@@ -47,7 +48,8 @@
 - [04-control-tips.md](04-control-tips.md) — как контролировать ИИ; там же ориентиры, когда просить чат ротироваться.
 - [agent-workflow.template.md](../templates/agent-workflow.template.md) — работа в одном окне: поток фичи, закрытый мандат, входной набор и бюджет холодного старта.
 - [measure-cold-start.sh](../scripts/measure-cold-start.sh) — замер бюджета холодного старта проекта: `sh scripts/measure-cold-start.sh` из корня.
-- [skills-map.md](process/skills-map.md) — какие Claude-скиллы подключать и когда.
+- [skills-map.md](process/skills-map.md) — какие скиллы подключать и когда; платформенная привязка — [agent-platforms.md](process/agent-platforms.md).
+- [agent-platforms.md](process/agent-platforms.md) — матрица «концепция канона → goose / Codex / Claude Code»; правило нейтральных имён: гейт `verify`, а не `/speckit-verify`; платформенные детали — в аддендумах.
 - [../skills/README.md](../skills/README.md) — обязательные скиллы: готовый набор для копирования в новый проект.
 - [constraints.md](../ai/constraints.md) — ограничения для агента.
 - [allowed-tools.md](../ai/allowed-tools.md) — разрешённые инструменты.
