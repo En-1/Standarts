@@ -7,10 +7,10 @@
 ## Решения
 
 1. **Среда разработки — goose (open source AI agent), модели GLM-5.3 / GLM-5.3-Flash от
-   Z.ai, корпоративная подписка Z.AI Coding Plan.** Провайдер goose: `zai_coding_plan`
-   (`GOOSE_PROVIDER=zai_coding_plan`, `GOOSE_MODEL=glm-5.3`, ключ `ZAI_CODING_PLAN_API_KEY`
-   — только из защищённого источника). Обычный провайдер `zai`
-   (Anthropic-совместимый endpoint) не используется.
+   Z.ai, списание с корпоративного аккаунта Z.AI.** Провайдер goose: `zai`
+   (Anthropic-совместимый endpoint, `GOOSE_MODEL=glm-5.3`; уровень размышлений — глобальный
+   `GOOSE_THINKING_EFFORT=high`, доходит до модели — подтверждено Ф2). Провайдер
+   `zai_coding_plan` не используется (уточнение владельца 2026-10-13: Coding Plan не нужен).
 2. **Пилот миграции — проект План2027** (автоматизация формирования оптового плана).
    Проект brownfield: Google Apps Script (.gs) + Excel, есть тесты
    (Plan2027_Core.test.js) и процессные артефакты стандарта (constitution,

@@ -39,9 +39,9 @@
 | Субагенты | `.agents/agents/*.md` (фронтматтер `name`/`description`/`model`); ключ `tools:` не поддерживается — права через Tool Permissions и состав расширений субагента; делегирование = изолированная сессия со своей моделью; работают только в autonomous-режиме | — | `.claude/agents/*.md` (фронтматтер + `tools:`) |
 | Хуки-энфорсмент | плагин `.agents/plugins/<имя>/`: `plugin.json` + `hooks/hooks.json` + скрипты; события PreToolUse/PostToolUse/SessionStart/SessionEnd; `matcher` — regex; `on_failure` allow/block; исполнение `sh -c` (Windows — Git Bash в PATH) | — | `.claude/hooks/` + секция `hooks` в `.claude/settings.json` |
 | Усилие размышлений | уровень размышлений (thinking): `off`/`low`/`medium`/`high`/`max`; свойство сессии, задаётся на старте с моделью (`GOOSE_THINKING_EFFORT`; `/model` в сессии; `model:` у агента) | — | эффорт сессии (Low/Medium/High) |
-| Модели | GLM-5.3 / GLM-5.3-Flash; провайдер `zai_coding_plan` (OpenAI-совместимый, stream + tool_stream, сохранение `reasoning_content` между ходами) | модели OpenAI | Sonnet / Opus (Anthropic) |
+| Модели | GLM-5.3 / GLM-5.3-Flash; провайдер `zai` (Anthropic-совместимый endpoint, корпоративный аккаунт Z.AI; уровень размышлений `GOOSE_THINKING_EFFORT`) | модели OpenAI | Sonnet / Opus (Anthropic) |
 | MCP-инструменты | extensions: remote streamable HTTP в конфиге goose (GitLab `http://10.0.3.71:8990/mcp`, Service Catalog `http://10.0.3.71:8991/mcp`) | `~/.codex/config.toml` (`rmcp_client`) | `~/.claude/claude_code_config.json` |
-| Экономика | квота корпоративного Coding Plan | своя подписка | 5-часовой лимит, окно 200k |
+| Экономика | квота корпоративного аккаунта Z.AI | своя подписка | 5-часовой лимит, окно 200k |
 | Транскрипты и замеры | `goose session export` | — | `~/.claude/projects/<slug>/*.jsonl` |
 | Компакция окна | авто при `min(80% окна, 225k токенов)`; `GOOSE_AUTO_COMPACT_THRESHOLD` / `GOOSE_AUTO_COMPACT_TOKEN_LIMIT`; шаблон компакции кастомизируется | — | авто-компакция Claude |
 

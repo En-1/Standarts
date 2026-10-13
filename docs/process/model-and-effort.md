@@ -21,10 +21,10 @@
 | GLM-5.3 | GLM-5.3 | `glm-5.3` |
 | GLM-5.3-Flash | GLM-5.3-Flash | `glm-5.3-flash` |
 
-Провайдер goose — `zai_coding_plan`: корпоративная подписка Z.AI Coding Plan, OpenAI-совместимый
-endpoint `https://api.z.ai/api/coding/paas/v4`, поддерживает `stream` и `tool_stream`, сохраняет
-`reasoning_content` между ходами (thinking preservation). Ключ `ZAI_CODING_PLAN_API_KEY` — только из
-защищённого источника. Обычный провайдер `zai` (Anthropic-совместимый endpoint) не используется.
+Провайдер goose — `zai`: корпоративный аккаунт Z.AI (списание средств с него), Anthropic-совместимый
+endpoint. Уровень размышлений — глобальный `GOOSE_THINKING_EFFORT` (на станции `high`;
+доказанно доходит до модели — Ф2, живая сессия). Провайдер `zai_coding_plan` не используется:
+уточнение владельца 2026-10-13 — корпоративный аккаунт уже подключён, Coding Plan не нужен.
 
 Субагенты пинуются ID во фронтматтере (`model: glm-5.3` / `model: glm-5.3-flash`) и переходят на
 новую версию сами. Замеры в документах сделаны на той версии и платформе, что названы при замере;
