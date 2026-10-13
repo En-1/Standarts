@@ -3,6 +3,31 @@
 > Писан при закрытии окна Ф1 (фиче-чат «Канон под goose», мандат от мета-чата).
 > Решения — `canon-change-2026-10-13.md`. Опенинг Ф1 — `phase1-opening-2026-10-13.md`.
 
+## Добавление мета-чата (2026-10-13 13:50, после заморозки Ф1)
+
+Закрыто до старта Ф2:
+
+- **WIP «поправки владельца»** принят в канон (`e99bc1e`: discrepancy-triage §3 + строка
+  risk-classification) с перештамповкой трёх остаточных Sonnet/Opus → GLM-5.3; stash@{0}
+  уронен. `.gitignore`: +`.mcp.json`, +`.goose/` (`d4611ba`).
+- **Диагноз MCP (по живой сессии мета-чата)**: расширение `mssql` (readerai3@POWERBIDB,
+  master, SQL Server 2019) подключено через конфиг Desktop и **работает** (тест пройден).
+  **`.mcp.json` goose не читает** — это формат Claude Code: записи `gitlab`,
+  `service-catalog`, `mssql_src` из него в сессии отсутствуют. Регистрация серверов —
+  штатно как extensions (Desktop → Settings → Extensions, remote/streamable HTTP). В п.3
+  мандата Ф2 к GitLab и Service Catalog добавить `mssql_src` (fin_plan_ro@app_fin_plan_db,
+  10.0.3.74); кастомные headers (X-SQL-*) у remote extensions не документированы —
+  проверить по докам/зондом, при отсутствии — stdio-прокси или токен в URL (решение Ф2).
+- **Провайдер** (вопрос 1): станция на `zai` (settings.json → recentModels). Переключение
+  на `zai_coding_plan` — за владельцем: Desktop → Settings → Models → Z.AI Coding Plan →
+  ввести ключ Coding Plan → выбрать glm-5.3 (или env `GOOSE_PROVIDER=zai_coding_plan`,
+  `GOOSE_MODEL=glm-5.3`, `ZAI_CODING_PLAN_API_KEY` из защищённого источника). Ключ в чат
+  не передавать. Битую запись `mcpservers` (вопрос 2) удалить при переключении.
+- **Меню /model для GLM-5.3** (вопрос 3) — проверить при старте Ф2.
+- **`.goose/`** (вопрос 4) — закрыт через .gitignore (`d4611ba`).
+- **SQL-пароли открытым текстом** в `.mcp.json`: файл выведен из-под git; канон-цель —
+  креды на стороне сервера/прокси (за владельцем, к Ф2/Ф5).
+
 ## Заморозка Ф1
 
 **БАЗА:** `5cbc335` (main на старте окна). **Ветка:** `goose-migration` (merge и push — за
