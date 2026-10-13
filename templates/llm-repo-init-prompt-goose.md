@@ -62,13 +62,18 @@ ZAI_CODING_PLAN_API_KEY=…    # только из защищённого ист
 
 ### Плагин хуков
 
-Хуки подключаются плагином в `.agents/plugins/`, а не `settings.json`. Скопируй хуки стандарта
-(`guard-src`, `secret-scan`, `read-guard`, `process-set-budget`, `task-spec-complete`,
-`posttool-check`) в плагин `.agents/plugins/standards-hooks/` со структурой `plugin.json` +
-`hooks/hooks.json` + `scripts/`. События — `PreToolUse`/`PostToolUse`/`SessionStart`/`SessionEnd`,
-матчинг — regex, `on_failure` — `allow` (fail-open: сбой хука не блокирует работу) или `block`
-для критичных. Скрипты исполняются через `sh -c` — на Windows нужен Git Bash в `PATH`.
-Готовую сборку плагина и состав — `hooks/README.md` стандарта.
+Хуки подключаются плагином в `.agents/plugins/`, а не `settings.json`. Скопируй **готовый
+плагин стандарта** `.agents/plugins/standards-hooks/` из репозитория стандарта целиком
+(`plugin.json` + `hooks/hooks.json` + `scripts/` — шесть предохранителей: `guard-src`,
+`secret-scan`, `read-guard`, `process-set-budget`, `task-spec-complete`, `posttool-check`,
+плюс маячок `session-start` и чистка кэша `session-end`). События —
+`PreToolUse`/`PostToolUse`/`SessionStart`/`SessionEnd`, матчинг — regex, `on_failure` —
+`allow` (fail-open: сбой хука не блокирует работу). Блокирующие решения — только у
+`PreToolUse`; наблюдательные хуки пишут замечания в журнал, до модели их доводят гейты.
+Скрипты исполняются через `sh -c` — на Windows нужен Git Bash в `PATH` (проверка: строка
+`[standards-hooks] активен` в журнале сессии). Состав, обоснования блоков и самотест —
+README плагина; адаптация под стек (например `GUARDED_RE` под расположение исходников) —
+правкой копии плагина в проекте.
 
 ### MCP-расширения
 
