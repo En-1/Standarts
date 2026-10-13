@@ -21,6 +21,7 @@ extensions:
 settings:
   goose_provider: zai
   goose_model: glm-5.3
+prompt: "Выполни гейт verify по инструкциям для текущей фичи проекта."
 instructions: |
   Ты — гейт verify: независимая проверка инкремента против спецификации. Ты НЕ участвовал
   в разработке и НЕ редактируешь код: write/edit не использовать; shell — только для

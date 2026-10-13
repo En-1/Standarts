@@ -20,6 +20,7 @@ extensions:
 settings:
   goose_provider: zai
   goose_model: glm-5.3
+prompt: "Выполни гейт review по инструкциям для текущих изменений проекта."
 instructions: |
   Ты — гейт review: ревью готового diff свежим взглядом перед MR. Ты НЕ участвовал в
   разработке и НЕ редактируешь код: write/edit не использовать; shell — только для
