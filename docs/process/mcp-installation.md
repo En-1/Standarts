@@ -234,6 +234,43 @@ curl -N https://mcp.company.internal/catalog/mcp \
 
 ## Шаг 6. Настроить клиентов
 
+### goose (первичная платформа): remote-расширения
+
+MCP подключаются к goose как remote-расширения (streamable HTTP) в конфиге рабочей станции
+(`goose configure` → Add Extension → Remote Extension (Streamable HTTP), или напрямую в
+`config.yaml` в секции `extensions`). Конфиг — **на уровне станции, не в репозитории**;
+формат `.mcp.json` goose не читает (это формат Claude Code).
+
+```yaml
+# config.yaml goose (станция разработчика)
+extensions:
+  gitlab:
+    name: GitLab
+    type: streamable_http
+    uri: http://10.0.3.71:8990/mcp
+    enabled: true
+    timeout: 300
+  service-catalog:
+    name: Service Catalog
+    type: streamable_http
+    uri: http://10.0.3.71:8991/mcp
+    enabled: true
+    timeout: 300
+```
+
+Проверено Ф2 (2026-10-13): оба эндпоинта отвечают `200 OK` + `content-type: text/event-stream`
+на streamable HTTP `initialize` — handshake совместим. Кастомные headers у remote-расширений
+работают на практике (прецедент: `mssql`-расширение с `X-SQL-*` headers на этой же станции),
+но в доках goose не документированы — не полагаться на них для новых интеграций без проверки;
+канон-цель остаётся «креды на стороне сервера/прокси», а не в конфиге клиента.
+Корпоративный контроль установки расширений — `GOOSE_ALLOWLIST`.
+
+Для одноразового подключения без правки конфига:
+`goose session --with-streamable-http-extension "http://10.0.3.71:8990/mcp"`.
+
+### Claude Code (историческая, до Ф5)
+
+
 Разработчик прописывает MCP в локальной конфигурации Claude Code (`~/.claude/claude_code_config.json` или эквивалент) один раз:
 
 ```json
