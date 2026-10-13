@@ -17,6 +17,9 @@ __pycache__/
 # рецепты гейтов (.goose/recipes/) — канон, коммитятся
 .mcp.json
 .mcp.json.*
-.goose/*
+.goose/
+
+# служебные сессии (tmp/util) и кэши хуков
+tmp/*
 !.goose/recipes/
 tmp/
