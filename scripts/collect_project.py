@@ -92,6 +92,13 @@ DEFAULT_EXCLUDE_PATTERNS = [
     "agents/*",
     "hooks/*",
     "skills/*",
+    # 3а. Журнал процессов (история чатов/заморозок/инцидентов) — не норматив,
+    #     внешней LLM не нужен, съедает до трети объёма
+    "journal/*",
+    "*/journal/*",
+    # 3б. Операционный реестр копий стандарта (зеркала/дрейф) — данные раскатки
+    "docs/process/standard-copies.md",
+    "*/docs/process/standard-copies.md",
     # 4. Лок-файлы пакетных менеджеров
     "package-lock.json",
     "yarn.lock",
