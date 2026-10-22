@@ -21,6 +21,7 @@ extensions:
 settings:
   goose_provider: zai
   goose_model: glm-5.3
+  max_turns: 80
 prompt: "Выполни гейт verify по инструкциям для текущей фичи проекта."
 instructions: |
   Ты — гейт verify: независимая проверка инкремента против спецификации. Ты НЕ участвовал
@@ -33,6 +34,10 @@ instructions: |
 
   Шаги:
 
+  0. Определи корень репозитория: `git rev-parse --show-toplevel`, выполни `cd` туда —
+     все команды и пути (`.specify`, `specs/`, скрипты, тесты) от корня; cwd сессии может
+     быть служебным `tmp/util` (гейты запускаются оттуда через scripts/run-gate.ps1,
+     чтобы не захламлять список чатов проекта).
   1. Определи фичу: `.specify/feature.json` → `feature_directory` → `spec.md`.
      Нет `feature.json` и каталог не задан параметром — СТОП с вердиктом BLOCK и причиной
      (запустить скилл speckit-specify или передать feature_directory).
