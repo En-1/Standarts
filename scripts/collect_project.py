@@ -7,7 +7,10 @@ collect_project.py
 (передача контекста проекта внешней LLM, у которой нет доступа к репозиторию).
 
 Автоматически отсекает вендорные шаблоны spec-kit, рантайм хуков, лок-файлы,
-тяжелые массивы данных (CSV/TSV), бандлы и временные каталоги.
+тяжелые массивы данных (CSV/TSV), бандлы, временные каталоги, журнал процессов
+(journal/), процессную историю окон (мандаты task-specs, опенинги, эскалации,
+точечные заморозки) и тяжёлые SDD-артефакты фич (в specs/ возвращаются только
+spec.md — границы и требования, план/таски/research отсекаются).
 
 Порядок: сначала документы (в начале — .md), затем программный продукт (код, конфиги, SQL).
 
@@ -81,10 +84,8 @@ DEFAULT_EXCLUDE_PATTERNS = [
     # 1. Вендорные скиллы и шаблоны spec-kit (съедают до 100k токенов)
     ".agents/skills/speckit-*",
     "*/.agents/skills/speckit-*",
-    ".specify/templates/*",
-    "*/.specify/templates/*",
-    ".specify/extensions/*",
-    "*/.specify/extensions/*",
+    ".specify/*",
+    "*/.specify/*",
     # 2. Рантайм плагинов и перехватчиков (код хуков)
     ".agents/plugins/*",
     "*/.agents/plugins/*",
@@ -99,6 +100,20 @@ DEFAULT_EXCLUDE_PATTERNS = [
     # 3б. Операционный реестр копий стандарта (зеркала/дрейф) — данные раскатки
     "docs/process/standard-copies.md",
     "*/docs/process/standard-copies.md",
+    # 3в. Процессная история окон: мандаты закрытых фич, опенинги, эскалации,
+    #     точечные заморозки (живой мандат фиче-чат читает сам, не внешняя LLM)
+    "docs/task-specs/*",
+    "*/docs/task-specs/*",
+    "docs/openings/*",
+    "*/docs/openings/*",
+    "docs/escalation/*",
+    "*/docs/escalation/*",
+    "docs/handoff-*.md",
+    "*/docs/handoff-*.md",
+    # 3г. SDD-артефакты фич (план/таски/research/отчёты) — процессная история;
+    #     границы фич возвращаются keep-паттерном specs/*/spec.md
+    "specs/*",
+    "*/specs/*",
     # 4. Лок-файлы пакетных менеджеров
     "package-lock.json",
     "yarn.lock",
@@ -119,6 +134,14 @@ DEFAULT_EXCLUDE_PATTERNS = [
     # 7. Прежние дампы этого скрипта, чтобы не утягивать их в новый дамп
     "project_dump*.txt",
     "*_dump.txt",
+]
+
+# Из исключённого возвращается в дамп (проверяется ДО exclude).
+# Суть фичи (границы, REQ) — полезный контекст; план/таски/research —
+# процессная история, отсекается.
+DEFAULT_KEEP_PATTERNS = [
+    "specs/*/spec.md",
+    "*/specs/*/spec.md",
 ]
 
 # Файлы, которые не выводятся в дамп (по имени)
@@ -212,6 +235,20 @@ def matches_any_pattern(rel_posix: str, filename: str, patterns: Iterable[str]) 
     return False
 
 
+def dir_may_contain_keeps(dir_rel: str, keep_patterns: Iterable[str]) -> bool:
+    """True, если внутри каталога могут лежать keep-файлы (по префиксу keep-паттерна
+    по сегментам пути). Такие каталоги обход не отрезает, чтобы keep успел сработать."""
+    dparts = dir_rel.split("/") if dir_rel != "." else []
+    for pat in keep_patterns:
+        pparts = pat.split("/")
+        if len(pparts) <= len(dparts):
+            continue
+        if all(dp == pp or pp == "*" or fnmatch.fnmatch(dp, pp)
+               for dp, pp in zip(dparts, pparts)):
+            return True
+    return False
+
+
 def iter_files(root: Path, exclude_dirs: set[str], exclude_patterns: list[str]) -> List[Path]:
     result: List[Path] = []
     for dirpath, dirnames, filenames in os.walk(root):
@@ -223,7 +260,7 @@ def iter_files(root: Path, exclude_dirs: set[str], exclude_patterns: list[str]) 
             dir_rel_path = f"{rel_dir}/{d}" if rel_dir != "." else d
             if d in exclude_dirs or d.endswith(".egg-info"):
                 continue
-            if matches_any_pattern(dir_rel_path, d, exclude_patterns):
+            if matches_any_pattern(dir_rel_path, d, exclude_patterns) and not dir_may_contain_keeps(dir_rel_path, DEFAULT_KEEP_PATTERNS):
                 continue
             filtered_dirs.append(d)
         dirnames[:] = filtered_dirs
@@ -233,6 +270,9 @@ def iter_files(root: Path, exclude_dirs: set[str], exclude_patterns: list[str]) 
             file_path = Path(dirpath) / name
             rel_file_path = file_path.relative_to(root).as_posix()
 
+            if matches_any_pattern(rel_file_path, name, DEFAULT_KEEP_PATTERNS):
+                result.append(file_path)
+                continue
             if matches_any_pattern(rel_file_path, name, exclude_patterns):
                 continue
             result.append(file_path)
@@ -282,9 +322,9 @@ def classify(files: List[Path]) -> Tuple[List[Path], List[Path], List[Path]]:
 
 
 def write_header(out, title: str) -> None:
-    out.write("=" * 100 + "\n")
+    out.write("=" * 48 + "\n")
     out.write(f"  {title}\n")
-    out.write("=" * 100 + "\n\n")
+    out.write("=" * 48 + "\n\n")
 
 
 def write_file(out, path: Path, root: Path) -> None:
@@ -292,9 +332,9 @@ def write_file(out, path: Path, root: Path) -> None:
         rel = path.relative_to(root)
     except ValueError:
         rel = path
-    out.write("\n" + "-" * 100 + "\n")
+    out.write("\n" + "-" * 48 + "\n")
     out.write(f"### FILE: {rel}\n")
-    out.write("-" * 100 + "\n")
+    out.write("-" * 48 + "\n")
     try:
         content = read_text_smart(path)
     except Exception as e:  # noqa: BLE001
@@ -339,9 +379,9 @@ def build_dump(root: Path, out_path: Path, exclude_dirs: set[str], exclude_patte
             write_file(out, f, root)
 
         # -------- Приложение: пропущенные --------
-        out.write("\n" + "=" * 100 + "\n")
+        out.write("\n" + "=" * 48 + "\n")
         out.write("  ПРИЛОЖЕНИЕ. ПРОПУЩЕННЫЕ ФАЙЛЫ (бинарные, крупные, служебные)\n")
-        out.write("=" * 100 + "\n")
+        out.write("=" * 48 + "\n")
         if not skipped:
             out.write("<< нет >>\n")
         else:
