@@ -32,7 +32,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join, isAbsolute } from 'node:path';
 
-const MANDATE_RE = /(^|\/)(docs\/)?[^/]*task-spec[^/]*\.md$/i;
+const MANDATE_RE = /((^|\/)(docs\/)?[^/]*task-spec[^/]*\.md|(^|\/)docs\/task-specs\/[^/]+\.md)$/i;
 
 // Сам шаблон обязан состоять из маркеров — ругаться на него значит учить отключать хук.
 const EXEMPT_RE = /(^|\/)templates?\//i;
