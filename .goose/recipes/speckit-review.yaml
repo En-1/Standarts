@@ -19,7 +19,7 @@ extensions:
     name: developer
 settings:
   goose_provider: zai
-  goose_model: glm-5.3
+  goose_model: glm-5.3-flash
   max_turns: 80
 prompt: "Выполни гейт review по инструкциям для текущих изменений проекта."
 instructions: |
