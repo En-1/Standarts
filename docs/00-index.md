@@ -50,6 +50,7 @@
 - [measure-cold-start.sh](../scripts/measure-cold-start.sh) — замер бюджета холодного старта проекта: `sh scripts/measure-cold-start.sh` из корня.
 - [skills-map.md](process/skills-map.md) — какие скиллы подключать и когда; платформенная привязка — [agent-platforms.md](process/agent-platforms.md).
 - [agent-platforms.md](process/agent-platforms.md) — матрица «концепция канона → goose / Codex / Claude Code»; правило нейтральных имён: гейт `verify`, а не `/speckit-verify`; платформенные детали — в аддендумах.
+- [clasp-workflow.md](process/clasp-workflow.md) — GAS-профиль: автономный staging и E2E через `clasp`; `getActive()` контейнерного проекта ≠ null → обёртки только `openById`; кириллица в обёртках (WriteAllText/BOM).
 - [../skills/README.md](../skills/README.md) — обязательные скиллы: готовый набор для копирования в новый проект.
 - [constraints.md](../ai/constraints.md) — ограничения для агента.
 - [allowed-tools.md](../ai/allowed-tools.md) — разрешённые инструменты.
