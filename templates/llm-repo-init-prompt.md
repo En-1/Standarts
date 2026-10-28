@@ -3,6 +3,7 @@
 Универсальная часть промта — общая для всех ИИ-агентов. Агент-специфичные дополнения (про скиллы, конфиг MCP, формат хранения правил) — в отдельных файлах:
 
 - goose → [llm-repo-init-prompt-goose.md](llm-repo-init-prompt-goose.md)
+  - обёртка-мандат для инициационного окна в goose (роль/шаги/порядок «init → закрыть → планирующий чат»): [project-init-opening-goose.md](project-init-opening-goose.md)
 - Claude Code → [llm-repo-init-prompt-claude.md](llm-repo-init-prompt-claude.md)
 - Codex → [llm-repo-init-prompt-codex.md](llm-repo-init-prompt-codex.md)
 
