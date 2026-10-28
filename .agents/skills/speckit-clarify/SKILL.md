@@ -178,3 +178,9 @@ Behavior rules:
 - If quota reached with unresolved high-impact categories remaining, explicitly flag them under Deferred with rationale.
 
 Context for prioritization: the user's request (see User Input above).
+
+## Source of answers (project standard addendum)
+
+- Answers to clarification questions come ONLY from: the owner's reply, the brief/mandate, or existing project documents (spec, calc-assumptions, canon).
+- A question that the brief should have answered (data sources, rules, acceptance criteria) and nobody has answered is NEVER self-answered. Encode it into the spec as `OPEN-<n>: requires owner decision — <question>`, mark affected requirements as blocked, and stop for the owner's decision.
+- Inventing requirements during clarify is a process violation: requirements without a source (owner decision / brief / project doc) do not pass review.
