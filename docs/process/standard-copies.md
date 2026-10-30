@@ -81,6 +81,15 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 дрейфа), папка перенесена в `Projects/!arch/КалькуляторЧЗ`. При возобновлении — развернуть заново из
 стандарта, а не раскатывать в старую копию.
 
+## Волна goose-агентного слоя (Ф5, 2026-10-30)
+
+Миграция Claude Code → goose (канон-чейндж 2026-10-13): агентный слой проектов переведён с
+`.claude/{agents,hooks,skills}` на `.agents/{agents,plugins,skills}` + `.goose/recipes`
+(гейт-рецепты verify/review). Строки режима «зеркало» скиллов в `goose`-мире стали «точно»:
+у SKILL.md нет H1, врезка «КОПИЯ СТАНДАРТА» не ставится. Проектные адаптации агентов перенесены
+в `goose`-формат (фронтматтер `name`/`description`/`model`, без `tools:`/`effort:`) и помечены
+`адаптация@91a2e28`. Исторические каталоги канона `hooks/`, `agents/`, `skills/` удалены (Ф5).
+
 Что решено по спорным файлам:
 
 - опенинг-промпты планирующего чата (`templates/planning-chat-prompt.md` у ФинПлана и loader) —
@@ -119,32 +128,6 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 
 | Канон | Путь в проекте | Режим |
 |---|---|---|
-| `agents/code-reviewer.md` | `.claude/agents/code-reviewer.md` | адаптация |
-| `agents/explorer.md` | `.claude/agents/explorer.md` | адаптация@ab4ee19 |
-| `hooks/guard-src.mjs` | `.claude/hooks/guard-src.mjs` | точно |
-| `hooks/posttool-check.mjs` | `.claude/hooks/posttool-check.mjs` | точно |
-| `hooks/process-set-budget.mjs` | `.claude/hooks/process-set-budget.mjs` | точно |
-| `hooks/read-guard.mjs` | `.claude/hooks/read-guard.mjs` | точно |
-| `hooks/secret-scan.mjs` | `.claude/hooks/secret-scan.mjs` | точно |
-| `hooks/task-spec-complete.mjs` | `.claude/hooks/task-spec-complete.mjs` | точно |
-| `skills/DIVERGENCE.md` | `.claude/skills/DIVERGENCE.md` | зеркало |
-| `skills/gitlab-issue/SKILL.md` | `.claude/skills/gitlab-issue/SKILL.md` | адаптация@ab4ee19 |
-| `skills/speckit-analyze/SKILL.md` | `.claude/skills/speckit-analyze/SKILL.md` | зеркало |
-| `skills/speckit-checklist/SKILL.md` | `.claude/skills/speckit-checklist/SKILL.md` | зеркало |
-| `skills/speckit-clarify/SKILL.md` | `.claude/skills/speckit-clarify/SKILL.md` | зеркало |
-| `skills/speckit-constitution/SKILL.md` | `.claude/skills/speckit-constitution/SKILL.md` | зеркало |
-| `skills/speckit-git-commit/SKILL.md` | `.claude/skills/speckit-git-commit/SKILL.md` | зеркало |
-| `skills/speckit-git-feature/SKILL.md` | `.claude/skills/speckit-git-feature/SKILL.md` | зеркало |
-| `skills/speckit-git-initialize/SKILL.md` | `.claude/skills/speckit-git-initialize/SKILL.md` | зеркало |
-| `skills/speckit-git-remote/SKILL.md` | `.claude/skills/speckit-git-remote/SKILL.md` | зеркало |
-| `skills/speckit-git-validate/SKILL.md` | `.claude/skills/speckit-git-validate/SKILL.md` | зеркало |
-| `skills/speckit-implement/SKILL.md` | `.claude/skills/speckit-implement/SKILL.md` | зеркало |
-| `skills/speckit-init-env/SKILL.md` | `.claude/skills/speckit-init-env/SKILL.md` | зеркало |
-| `skills/speckit-plan/SKILL.md` | `.claude/skills/speckit-plan/SKILL.md` | зеркало |
-| `skills/speckit-review/SKILL.md` | `.claude/skills/speckit-review/SKILL.md` | адаптация@ab4ee19 |
-| `skills/speckit-specify/SKILL.md` | `.claude/skills/speckit-specify/SKILL.md` | зеркало |
-| `skills/speckit-tasks/SKILL.md` | `.claude/skills/speckit-tasks/SKILL.md` | зеркало |
-| `skills/speckit-verify/SKILL.md` | `.claude/skills/speckit-verify/SKILL.md` | адаптация@ab4ee19 |
 | `ai/allowed-tools.md` | `ai/allowed-tools.md` | адаптация |
 | `ai/anti-patterns.md` | `ai/anti-patterns.md` | адаптация |
 | `ai/constraints.md` | `ai/constraints.md` | адаптация |
@@ -177,6 +160,12 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `docs/process/discrepancy-triage.md` | `docs/process/discrepancy-triage.md` | зеркало |
 | `templates/calc-assumptions-template.md` | `templates/calc-assumptions-template.md` | зеркало |
 | `templates/discrepancy-triage-prompt.md` | `templates/discrepancy-triage-prompt.md` | зеркало |
+| `.agents/agents/` | `.agents/agents/` | точно |
+| `.agents/agents/code-reviewer.md` | `.agents/agents/code-reviewer.md` | адаптация@91a2e28 |
+| `.agents/agents/explorer.md` | `.agents/agents/explorer.md` | адаптация@91a2e28 |
+| `.agents/plugins/standards-hooks/` | `.agents/plugins/standards-hooks/` | точно |
+| `.agents/skills/` | `.agents/skills/` | точно |
+| `.goose/recipes/` | `.goose/recipes/` | точно |
 
 ## Проект: ФинПлан
 
@@ -184,34 +173,6 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 
 | Канон | Путь в проекте | Режим |
 |---|---|---|
-| `agents/code-reviewer.md` | `.claude/agents/code-reviewer.md` | точно |
-| `agents/explorer.md` | `.claude/agents/explorer.md` | точно |
-| `agents/verifier.md` | `.claude/agents/verifier.md` | точно |
-| `hooks/guard-src.mjs` | `.claude/hooks/guard-src.mjs` | точно |
-| `hooks/posttool-check.mjs` | `.claude/hooks/posttool-check.mjs` | точно |
-| `hooks/process-set-budget.mjs` | `.claude/hooks/process-set-budget.mjs` | точно |
-| `hooks/read-guard.mjs` | `.claude/hooks/read-guard.mjs` | точно |
-| `hooks/secret-scan.mjs` | `.claude/hooks/secret-scan.mjs` | точно |
-| `hooks/settings.example.json` | `.claude/hooks/settings.example.json` | точно |
-| `hooks/task-spec-complete.mjs` | `.claude/hooks/task-spec-complete.mjs` | точно |
-| `skills/DIVERGENCE.md` | `.claude/skills/DIVERGENCE.md` | зеркало |
-| `skills/gitlab-issue/SKILL.md` | `.claude/skills/gitlab-issue/SKILL.md` | адаптация |
-| `skills/speckit-analyze/SKILL.md` | `.claude/skills/speckit-analyze/SKILL.md` | зеркало |
-| `skills/speckit-checklist/SKILL.md` | `.claude/skills/speckit-checklist/SKILL.md` | зеркало |
-| `skills/speckit-clarify/SKILL.md` | `.claude/skills/speckit-clarify/SKILL.md` | зеркало |
-| `skills/speckit-constitution/SKILL.md` | `.claude/skills/speckit-constitution/SKILL.md` | зеркало |
-| `skills/speckit-git-commit/SKILL.md` | `.claude/skills/speckit-git-commit/SKILL.md` | зеркало |
-| `skills/speckit-git-feature/SKILL.md` | `.claude/skills/speckit-git-feature/SKILL.md` | зеркало |
-| `skills/speckit-git-initialize/SKILL.md` | `.claude/skills/speckit-git-initialize/SKILL.md` | зеркало |
-| `skills/speckit-git-remote/SKILL.md` | `.claude/skills/speckit-git-remote/SKILL.md` | зеркало |
-| `skills/speckit-git-validate/SKILL.md` | `.claude/skills/speckit-git-validate/SKILL.md` | зеркало |
-| `skills/speckit-implement/SKILL.md` | `.claude/skills/speckit-implement/SKILL.md` | зеркало |
-| `skills/speckit-init-env/SKILL.md` | `.claude/skills/speckit-init-env/SKILL.md` | зеркало |
-| `skills/speckit-plan/SKILL.md` | `.claude/skills/speckit-plan/SKILL.md` | зеркало |
-| `skills/speckit-review/SKILL.md` | `.claude/skills/speckit-review/SKILL.md` | адаптация |
-| `skills/speckit-specify/SKILL.md` | `.claude/skills/speckit-specify/SKILL.md` | зеркало |
-| `skills/speckit-tasks/SKILL.md` | `.claude/skills/speckit-tasks/SKILL.md` | зеркало |
-| `skills/speckit-verify/SKILL.md` | `.claude/skills/speckit-verify/SKILL.md` | адаптация |
 | `ai/allowed-tools.md` | `ai/allowed-tools.md` | адаптация |
 | `ai/anti-patterns.md` | `ai/anti-patterns.md` | зеркало |
 | `ai/constraints.md` | `ai/constraints.md` | адаптация |
@@ -272,6 +233,10 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `docs/process/discrepancy-triage.md` | `docs/process/discrepancy-triage.md` | зеркало |
 | `templates/calc-assumptions-template.md` | `templates/calc-assumptions-template.md` | зеркало |
 | `templates/discrepancy-triage-prompt.md` | `templates/discrepancy-triage-prompt.md` | зеркало |
+| `.agents/agents/` | `.agents/agents/` | точно |
+| `.agents/plugins/standards-hooks/` | `.agents/plugins/standards-hooks/` | точно |
+| `.agents/skills/` | `.agents/skills/` | точно |
+| `.goose/recipes/` | `.goose/recipes/` | точно |
 
 ## Проект: fin-plan-loader
 
@@ -279,33 +244,6 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 
 | Канон | Путь в проекте | Режим |
 |---|---|---|
-| `agents/code-reviewer.md` | `.claude/agents/code-reviewer.md` | точно |
-| `agents/explorer.md` | `.claude/agents/explorer.md` | точно |
-| `agents/verifier.md` | `.claude/agents/verifier.md` | точно |
-| `hooks/guard-src.mjs` | `.claude/hooks/guard-src.mjs` | точно |
-| `hooks/posttool-check.mjs` | `.claude/hooks/posttool-check.mjs` | точно |
-| `hooks/process-set-budget.mjs` | `.claude/hooks/process-set-budget.mjs` | точно |
-| `hooks/read-guard.mjs` | `.claude/hooks/read-guard.mjs` | точно |
-| `hooks/secret-scan.mjs` | `.claude/hooks/secret-scan.mjs` | точно |
-| `hooks/task-spec-complete.mjs` | `.claude/hooks/task-spec-complete.mjs` | точно |
-| `skills/DIVERGENCE.md` | `.claude/skills/DIVERGENCE.md` | зеркало |
-| `skills/gitlab-issue/SKILL.md` | `.claude/skills/gitlab-issue/SKILL.md` | адаптация |
-| `skills/speckit-analyze/SKILL.md` | `.claude/skills/speckit-analyze/SKILL.md` | зеркало |
-| `skills/speckit-checklist/SKILL.md` | `.claude/skills/speckit-checklist/SKILL.md` | зеркало |
-| `skills/speckit-clarify/SKILL.md` | `.claude/skills/speckit-clarify/SKILL.md` | зеркало |
-| `skills/speckit-constitution/SKILL.md` | `.claude/skills/speckit-constitution/SKILL.md` | зеркало |
-| `skills/speckit-git-commit/SKILL.md` | `.claude/skills/speckit-git-commit/SKILL.md` | зеркало |
-| `skills/speckit-git-feature/SKILL.md` | `.claude/skills/speckit-git-feature/SKILL.md` | зеркало |
-| `skills/speckit-git-initialize/SKILL.md` | `.claude/skills/speckit-git-initialize/SKILL.md` | зеркало |
-| `skills/speckit-git-remote/SKILL.md` | `.claude/skills/speckit-git-remote/SKILL.md` | зеркало |
-| `skills/speckit-git-validate/SKILL.md` | `.claude/skills/speckit-git-validate/SKILL.md` | зеркало |
-| `skills/speckit-implement/SKILL.md` | `.claude/skills/speckit-implement/SKILL.md` | зеркало |
-| `skills/speckit-init-env/SKILL.md` | `.claude/skills/speckit-init-env/SKILL.md` | зеркало |
-| `skills/speckit-plan/SKILL.md` | `.claude/skills/speckit-plan/SKILL.md` | зеркало |
-| `skills/speckit-review/SKILL.md` | `.claude/skills/speckit-review/SKILL.md` | адаптация |
-| `skills/speckit-specify/SKILL.md` | `.claude/skills/speckit-specify/SKILL.md` | зеркало |
-| `skills/speckit-tasks/SKILL.md` | `.claude/skills/speckit-tasks/SKILL.md` | зеркало |
-| `skills/speckit-verify/SKILL.md` | `.claude/skills/speckit-verify/SKILL.md` | адаптация |
 | `ai/allowed-tools.md` | `ai/allowed-tools.md` | зеркало |
 | `ai/anti-patterns.md` | `ai/anti-patterns.md` | зеркало |
 | `ai/constraints.md` | `ai/constraints.md` | зеркало |
@@ -336,3 +274,41 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `docs/process/discrepancy-triage.md` | `docs/process/discrepancy-triage.md` | зеркало |
 | `templates/calc-assumptions-template.md` | `templates/calc-assumptions-template.md` | зеркало |
 | `templates/discrepancy-triage-prompt.md` | `templates/discrepancy-triage-prompt.md` | зеркало |
+| `.agents/agents/` | `.agents/agents/` | точно |
+| `.agents/plugins/standards-hooks/` | `.agents/plugins/standards-hooks/` | точно |
+| `.agents/skills/` | `.agents/skills/` | точно |
+| `.goose/recipes/` | `.goose/recipes/` | точно |
+
+## Проект: План2027 (пилот goose, агентный слой с Ф2/Ф3)
+
+корень: ../План2027
+
+Агентный слой стоит с Ф2/Ф3 (локальные коммиты пилота); строками реестра — с Ф5 (волна
+goose-агентного слоя, 2026-10-30). Проектная конфигурация `.agents/posttool-check.json` —
+не канон, в реестре не значится; локальная память `.goose/memory/` — не канон.
+
+| Канон | Путь в проекте | Режим |
+|---|---|---|
+| `.agents/agents/` | `.agents/agents/` | точно |
+| `.agents/plugins/standards-hooks/` | `.agents/plugins/standards-hooks/` | точно |
+| `.agents/plugins/standards-hooks/scripts/guard-src.mjs` | `.agents/plugins/standards-hooks/scripts/guard-src.mjs` | адаптация@91a2e28 |
+| `.agents/skills/` | `.agents/skills/` | точно |
+| `.goose/recipes/` | `.goose/recipes/` | точно |
+
+Адаптация guard-src: GAS-профиль — исходники `.gs` в корне (нет `src/`), GUARDED_RE расширен
+до `/(^|\/)src\/|\.gs$/`. Сверена руками с каноном на 91a2e28 (Ф5).
+
+## Проект: GoldSprav (light-копия, разведка)
+
+корень: ../GoldSprav
+
+Light-старт (решение владельца 2026-10-27, «вариант C»): без SDD/гейтов/агентного слоя; root-коммит
+`70e93f0`. Дисциплина чатов (cwd проекта, зонды `tmp/util` с `[util]`, правило непрерывности
+памяти, pwsh) и доступ к БД — в `AGENTS.md` проекта. **Триггер полного стандарта** — первый
+воспроизводимый артефакт (скрипт/отчёт/сервис): мета-чат запускает init из канона и переводит
+проект на полный профиль (таблица выше появится вместе со слоем).
+
+| Канон | Путь в проекте | Режим |
+|---|---|---|
+| `.agents/` | `.agents/` | нет |
+| `.goose/recipes/` | `.goose/recipes/` | нет |

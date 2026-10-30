@@ -20,16 +20,16 @@
 
 ```mermaid
 flowchart TD
-    Start(["Идея или баг"]) --> S1["1. Task spec<br/><i>templates/task-spec.md</i><br/><i>/speckit-specify → /speckit-clarify</i>"]
+    Start(["Идея или баг"]) --> S1["1. Task spec<br/><i>templates/task-spec.md</i><br/><i>speckit-specify → speckit-clarify</i>"]
     S1 --> S2{"2. Риск?"}
     S2 -->|Низкий| Short["Короткий маршрут"]
     S2 -->|Средний или высокий| Full["Полный маршрут"]
 
     Short --> S3a["3. Промпт для ИИ<br/><i>templates/llm-task-prompt.md</i>"]
-    Full --> S3b["3. Implementation plan<br/><i>/speckit-plan → /speckit-tasks</i><br/><i>templates/implementation-plan.md</i>"]
+    Full --> S3b["3. Implementation plan<br/><i>speckit-plan → speckit-tasks</i><br/><i>templates/implementation-plan.md</i>"]
     S3b --> S3a
-    S3a --> S4["4. Изменение с ИИ<br/><i>/speckit-implement + стек-скиллы</i>"]
-    S4 --> S5["5. Самопроверка<br/><i>/speckit-analyze</i><br/><i>ai/self-checks.md</i>"]
+    S3a --> S4["4. Изменение с ИИ<br/><i>speckit-implement + стек-скиллы</i>"]
+    S4 --> S5["5. Самопроверка<br/><i>speckit-analyze</i><br/><i>ai/self-checks.md</i>"]
     S5 --> S6["6. Merge Request форк → upstream (по версии)<br/><i>templates/merge-request-template.md</i>"]
     S6 --> S7["7. Тестовый стенд<br/><i>автодеплой из MR-пайплайна</i>"]
     S7 --> S8{"Готовы к проду?"}

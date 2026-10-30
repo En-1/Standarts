@@ -34,7 +34,7 @@
 ```mermaid
 flowchart LR
     subgraph Client["ПК разработчика"]
-        Agent["Claude Code / Desktop"]
+        Agent["goose (Desktop/CLI)"]
     end
 
     subgraph MCPServer["Сервер MCP"]
