@@ -57,6 +57,9 @@ def with_banner(text, canon_rel):
 def main():
     apply = "--apply" in sys.argv
     want = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if apply and not want and "--all" not in sys.argv:
+        sys.exit("пустой want = ВСЕ строки реестра; подтверди флагом --all "
+                 "(урок волны 2026-10-30)")
     rows = chk.expand(chk.parse_registry(
         os.path.join(HERE, "docs", "process", "standard-copies.md")))
     done = 0
