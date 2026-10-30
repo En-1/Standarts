@@ -11,7 +11,7 @@ MCP для чтения сигналов наблюдаемости развор
 ```mermaid
 flowchart LR
     subgraph Dev["ПК разработчика"]
-        CC["Claude Code / Desktop<br/>(подключается по HTTPS)"]
+        CC["goose (extensions)<br/>(подключается по HTTPS)"]
     end
 
     subgraph Server["Сервер компании (Сервер1)"]
@@ -37,7 +37,7 @@ flowchart LR
 
 - **Оба MCP работают на сервере компании** в Docker Compose.
 - **Транспорт** — HTTP/SSE через reverse proxy с TLS и аутентификацией.
-- **Клиенты** (Claude Code / Claude Desktop у разработчиков) подключаются по URL — локально ничего не устанавливают.
+- **Клиенты** (goose у разработчиков — remote extensions) подключаются по URL — локально ничего не устанавливают.
 - **GitLab-токен** — один сервисный аккаунт с read-only правами на нужные группы, хранится только на сервере MCP.
 
 ## Предварительные требования
@@ -268,37 +268,6 @@ extensions:
 Для одноразового подключения без правки конфига:
 `goose session --with-streamable-http-extension "http://10.0.3.71:8990/mcp"`.
 
-### Claude Code (историческая, до Ф5)
-
-
-Разработчик прописывает MCP в локальной конфигурации Claude Code (`~/.claude/claude_code_config.json` или эквивалент) один раз:
-
-```json
-{
-  "mcpServers": {
-    "gitlab": {
-      "transport": "sse",
-      "url": "https://mcp.company.internal/gitlab/sse",
-      "headers": {
-        "Authorization": "Basic <base64-user-pass>"
-      }
-    },
-    "service-catalog": {
-      "transport": "sse",
-      "url": "https://mcp.company.internal/catalog/sse",
-      "headers": {
-        "Authorization": "Basic <base64-user-pass>"
-      }
-    }
-  }
-}
-```
-
-Для Claude Desktop — аналогичный блок в `claude_desktop_config.json`.
-
-В `CLAUDE.md` каждого проекта добавляется упоминание:
-
-```markdown
 ## MCP-инструменты
 
 Проект использует два MCP, развёрнутых на сервере компании:

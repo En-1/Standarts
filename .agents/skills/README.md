@@ -1,21 +1,25 @@
-# Обязательные скиллы
+# Обязательные скиллы (goose)
 
-> **Актуальный канон goose — [`../.agents/skills/`](../.agents/skills/)** (Ф3 миграции,
-> 2026-10-13: те же тела с заменой `$ARGUMENTS` → «аргумент из запроса пользователя»; гейты
-> `speckit-verify`/`speckit-review` уехали в рецепты `../.goose/recipes/`). Ниже — историческая
-> Claude-версия, живёт до Ф5.
+Каталог `.agents/skills/` — канон скиллов goose (историческая Claude-версия каталога `skills/`
+удалена на Ф5 миграции 2026-10-30; тела — те же, с заменой `$ARGUMENTS` → «аргумент из запроса
+пользователя»; гейты `speckit-verify`/`speckit-review` живут рецептами в `.goose/recipes/`).
+Расхождения с пиновым upstream spec-kit — [DIVERGENCE.md](DIVERGENCE.md).
 
-Каталог содержит полный набор скиллов, которые подключаются к **каждому** проекту. Стековые скиллы (Go, React, 1С, DB и т.п.) здесь не живут — они подключаются по ситуации, см. [docs/process/skills-map.md](../docs/process/skills-map.md).
+Набор подключается к **каждому** проекту. Стековые скиллы (Go, React, 1С, DB и т.п.) здесь не
+живут — они подключаются по ситуации, см. [docs/process/skills-map.md](../../docs/process/skills-map.md).
 
 ## Как подключить в новый проект
 
-Скопируйте содержимое в `.claude/skills/` нового проекта (или целевого каталога, откуда Claude Code подхватывает скиллы на вашей машине):
+Скопируйте каталог в `.agents/skills/` проекта (goose подхватывает скиллы оттуда автоматически;
+загрузка в окне — по имени скилла):
 
 ```bash
-cp -r skills/* <new-project>/.claude/skills/
+cp -r .agents/skills/* <new-project>/.agents/skills/
 ```
 
-После копирования скиллы становятся доступны как `/speckit-*`, `/gitlab-issue`, и автоматически используются в рамках spec-driven потока.
+Раскатка обновлений в действующие проекты — реестром
+[standard-copies.md](../../docs/process/standard-copies.md) (режим «точно»: у SKILL.md нет H1,
+врезка «КОПИЯ СТАНДАРТА» не ставится).
 
 ## Состав (15 скиллов)
 
@@ -24,7 +28,7 @@ cp -r skills/* <new-project>/.claude/skills/
 | Скилл | Когда вызывать |
 |---|---|
 | [speckit-constitution](speckit-constitution/SKILL.md) | Один раз при старте проекта — зафиксировать принципы. |
-| [speckit-init-env](speckit-init-env/SKILL.md) | Один раз при старте проекта (или при добавлении нового инструмента в стек) — создать/проверить ignore-файлы. Не часть `/speckit.implement`. |
+| [speckit-init-env](speckit-init-env/SKILL.md) | Один раз при старте проекта (или при добавлении нового инструмента в стек) — создать/проверить ignore-файлы. |
 | [speckit-specify](speckit-specify/SKILL.md) | Старт каждой новой фичи — превратить описание в `spec.md`. |
 | [speckit-clarify](speckit-clarify/SKILL.md) | После `specify` — до 5 уточняющих вопросов в `spec.md`. |
 | [speckit-plan](speckit-plan/SKILL.md) | После `clarify` — `research.md` с выбором стека, `data-model.md`, контракты. |
@@ -51,8 +55,13 @@ cp -r skills/* <new-project>/.claude/skills/
 
 ## Что должно быть подключено дополнительно
 
-- **GitLab MCP** и **Service Catalog MCP** — развёрнуты на сервере компании, см. [docs/process/mcp-installation.md](../docs/process/mcp-installation.md). MCP — это не скиллы; они подключаются через `claude_code_config.json`.
-- **Стековые скиллы** — отдельно, по результатам `speckit-plan`. Полный список — в [docs/process/skills-map.md](../docs/process/skills-map.md) в разделе «Специализированные скиллы по стеку».
+- **MCP GitLab** и **Service Catalog MCP** — развёрнуты на сервере компании, подключаются в goose
+  как remote extensions; см. [docs/process/mcp-installation.md](../../docs/process/mcp-installation.md).
+- **Гейт-рецепты** `speckit-verify` / `speckit-review` — `.goose/recipes/` (не скиллы); запуск —
+  обвязкой `scripts/run-gate.ps1`.
+- **Стековые скиллы** — отдельно, по результатам `speckit-plan`. Полный список — в
+  [docs/process/skills-map.md](../../docs/process/skills-map.md), раздел «Специализированные
+  скиллы по стеку».
 
 ## Обновление набора
 

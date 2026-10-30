@@ -84,36 +84,33 @@ uvx --from git+https://github.com/github/spec-kit.git@292eaa6c specify init .
 
 Полная карта скиллов и правила подключения — в [skills-map.md](process/skills-map.md).
 
-Если в проекте используется локальный каталог Claude Code со скиллами, скопируйте обязательный набор из этого репозитория в `.claude/skills/` проекта:
+Скопируйте агентный слой goose в проект (скиллы, субагенты, плагин хуков, гейт-рецепты):
 
 ```bash
-cp -r skills/* .claude/skills/
+cp -r .agents/skills/*    <new-project>/.agents/skills/
+cp -r .agents/agents/*    <new-project>/.agents/agents/
+cp -r .agents/plugins/*   <new-project>/.agents/plugins/
+cp -r .goose/recipes/*    <new-project>/.goose/recipes/
 ```
 
-Состав обязательного набора и правила обновления — в [../skills/README.md](../skills/README.md).
-
-Также скопируйте обязательных субагентов и хуки и подключите хуки в настройках Claude Code:
-
-```bash
-cp -r agents/* .claude/agents/
-cp -r hooks/*  .claude/hooks/
-# затем слейте hooks/settings.example.json в .claude/settings.json проекта (секция "hooks")
-```
-
-Состав — в [../agents/README.md](../agents/README.md) и [../hooks/README.md](../hooks/README.md). Агенты и хуки активируются в новой сессии Claude Code.
+Состав скиллов — [../.agents/skills/README.md](../.agents/skills/README.md); субагентов —
+[../.agents/agents/README.md](../.agents/agents/README.md); хуков —
+[../.agents/plugins/standards-hooks/README.md](../.agents/plugins/standards-hooks/README.md).
+Слой активируется в новой сессии goose; раскатка обновлений — реестром
+[standard-copies.md](process/standard-copies.md).
 
 После `specify init` сразу запустите онбординг-цепочку:
 
 ```
-/speckit-constitution     → цели, принципы, границы
-/speckit-specify «…»       → первая фича в specs/NNN-*/spec.md
-/speckit-clarify           → до 5 точечных вопросов, ответы зашиваются в spec
-/speckit-plan              → research.md с обоснованным выбором стека
+speckit-constitution  → цели, принципы, границы
+speckit-specify «…»    → первая фича в specs/NNN-*/spec.md
+speckit-clarify        → до 5 точечных вопросов, ответы зашиваются в spec
+speckit-plan           → research.md с обоснованным выбором стека
 ```
 
 После этого стек зафиксирован — можно подключать специализированные скиллы.
 
-### 3. Создать `CLAUDE.md` в корне
+### 3. Создать `AGENTS.md` + `.goosehints` в корне
 
 Файл с правилами проекта для ИИ-агента. Минимум:
 
@@ -123,7 +120,7 @@ cp -r hooks/*  .claude/hooks/
 - правило «не хранить секреты» и «не запускать прод-выкладку самостоятельно»;
 - ссылка на шаблон задачи — `templates/task-spec.md`.
 
-`CLAUDE.md` — это быстрый контекст, который читается агентом при старте. Держите его коротким.
+`AGENTS.md` + `.goosehints` — быстрый контекст, который goose читает при старте (`.goosehints` — короткие подсказки, `AGENTS.md` — маршруты и правила). Держите их короткими.
 
 ### 4. Перенести базовый набор из стандарта
 
@@ -190,7 +187,7 @@ docker compose -f docker-compose.dev.yml up -d
 
 - работаем в `main` форка; `git push` уходит в форк; CI форка не деплоит (`.fork_guard`);
 - в upstream `main` — только через MR из форка, при обновлении версии; прямых коммитов нет;
-- перед MR — гейты `/speckit-analyze` и те, что нужны по предмету изменения (`/speckit-verify` при смене чисел, `/speckit-review` при правках кода) + прогон проверок; вердикты — закоммиченными файлами в `docs/gates/` (см. [process/quality-gates.md](process/quality-gates.md));
+- перед MR — гейт `speckit-analyze` и те, что нужны по предмету изменения (`speckit-verify` при смене чисел, `speckit-review` при правках кода) + прогон проверок; вердикты — закоммиченными файлами в `docs/gates/` (см. [process/quality-gates.md](process/quality-gates.md));
 - прод-деплой только руками — защищённым `manual job` из upstream `main`;
 - синхронизация форка: `git fetch upstream && git merge upstream/main`.
 
@@ -200,7 +197,7 @@ docker compose -f docker-compose.dev.yml up -d
 
 - [ ] В README понятно, что это за проект.
 - [ ] Есть карта документов (`docs/00-index.md`).
-- [ ] Есть `CLAUDE.md` с правилами для ИИ.
+- [ ] Есть `AGENTS.md` (+ `.goosehints`) с правилами для ИИ.
 - [ ] Есть профиль проекта и профиль выкладки.
 - [ ] Есть заполненный `docs/service-catalog-entry.yml` с техническими полями и бизнес-смыслом: `business_value`, `audience`, `use_cases`, `functional_scope`, `out_of_scope`.
 - [ ] Есть шаблоны `task-spec`, `implementation-plan`, `merge-request`.

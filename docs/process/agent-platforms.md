@@ -6,9 +6,9 @@
 инициализации, но не тексты процессов.
 
 > **Статусы платформ** (решение 2026-10-13, [journal/openings/canon-change-2026-10-13.md](../../journal/openings/canon-change-2026-10-13.md)):
-> **goose — первичная** платформа (модели GLM-5.3 / GLM-5.3-Flash от Z.ai, подписка Z.AI
-> Coding Plan); **Codex — вторичная**; **Claude Code — историческая**, совместимость не
-> требуется, после раскатки (Ф5) её артефакты удаляются из канона. Факты по goose
+> **goose — первичная** платформа (модели GLM-5.3 / GLM-5.3-Flash от Z.ai, корпоративный
+> аккаунт Z.AI); **Codex — вторичная**; **Claude Code — удалена** (Ф5, 2026-10-30: артефакты
+> и аддендум инициализации удалены из канона, упоминания перештампованы на нейтральные имена). Факты по goose
 > верифицированы по goose-docs.ai 2026-10-13 (goose 1.53.0).
 
 ## Правило нейтральных имён
@@ -31,19 +31,19 @@
 
 ## Матрица концепций
 
-| Концепция канона | goose (первичная) | Codex (вторичная) | Claude Code (историческая, до Ф5) |
-|---|---|---|---|
-| Инструкции проекта | `AGENTS.md` + `.goosehints` (дефолт `CONTEXT_FILE_NAMES`; вложенные `.goosehints` подгружаются по мере доступа) | `AGENTS.md` | `CLAUDE.md` |
-| Каталог скиллов | `.agents/skills/` (`SKILL.md`, фронтматтер `name`+`description`; загрузка по имени; goose также обнаруживает `.claude/skills/`) | каталога нет — ссылки на документы стандарта из `AGENTS.md` | `.claude/skills/` |
-| Параметризованные команды | recipes: `parameters` (`key`/`input_type`/`requirement`) + `settings` (модель, расширения); `$ARGUMENTS` нет | — | слэш-команды с `$ARGUMENTS` |
-| Субагенты | `.agents/agents/*.md` (фронтматтер `name`/`description`/`model`); ключ `tools:` не поддерживается — права через Tool Permissions и состав расширений субагента; делегирование = изолированная сессия со своей моделью; работают только в autonomous-режиме | — | `.claude/agents/*.md` (фронтматтер + `tools:`) |
-| Хуки-энфорсмент | плагин `.agents/plugins/<имя>/`: `plugin.json` + `hooks/hooks.json` + скрипты; события PreToolUse/PostToolUse/SessionStart/SessionEnd; `matcher` — regex; `on_failure` allow/block; исполнение `sh -c` (Windows — Git Bash в PATH) | — | `.claude/hooks/` + секция `hooks` в `.claude/settings.json` |
-| Усилие размышлений | уровень размышлений (thinking): `off`/`low`/`medium`/`high`/`max`; свойство сессии, задаётся на старте с моделью (`GOOSE_THINKING_EFFORT`; `/model` в сессии; `model:` у агента) | — | эффорт сессии (Low/Medium/High) |
-| Модели | GLM-5.3 / GLM-5.3-Flash; провайдер `zai` (Anthropic-совместимый endpoint, корпоративный аккаунт Z.AI; уровень размышлений `GOOSE_THINKING_EFFORT`) | модели OpenAI | Sonnet / Opus (Anthropic) |
-| MCP-инструменты | extensions: remote streamable HTTP в конфиге goose (GitLab `http://10.0.3.71:8990/mcp`, Service Catalog `http://10.0.3.71:8991/mcp`) | `~/.codex/config.toml` (`rmcp_client`) | `~/.claude/claude_code_config.json` |
-| Экономика | квота корпоративного аккаунта Z.AI | своя подписка | 5-часовой лимит, окно 200k |
-| Транскрипты и замеры | `goose session export` | — | `~/.claude/projects/<slug>/*.jsonl` |
-| Компакция окна | авто при `min(80% окна, 225k токенов)`; `GOOSE_AUTO_COMPACT_THRESHOLD` / `GOOSE_AUTO_COMPACT_TOKEN_LIMIT`; шаблон компакции кастомизируется | — | авто-компакция Claude |
+| Концепция канона | goose (первичная) | Codex (вторичная) |
+|---|---|---|
+| Инструкции проекта | `AGENTS.md` + `.goosehints` (дефолт `CONTEXT_FILE_NAMES`; вложенные `.goosehints` подгружаются по мере доступа) | `AGENTS.md` |
+| Каталог скиллов | `.agents/skills/` (`SKILL.md`, фронтматтер `name`+`description`; загрузка по имени; goose также обнаруживает `.claude/skills/`) | каталога нет — ссылки на документы стандарта из `AGENTS.md` |
+| Параметризованные команды | recipes: `parameters` (`key`/`input_type`/`requirement`) + `settings` (модель, расширения); `$ARGUMENTS` нет | — |
+| Субагенты | `.agents/agents/*.md` (фронтматтер `name`/`description`/`model`); ключ `tools:` не поддерживается — права через Tool Permissions и состав расширений субагента; делегирование = изолированная сессия со своей моделью; работают только в autonomous-режиме | — |
+| Хуки-энфорсмент | плагин `.agents/plugins/<имя>/`: `plugin.json` + `hooks/hooks.json` + скрипты; события PreToolUse/PostToolUse/SessionStart/SessionEnd; `matcher` — regex; `on_failure` allow/block; исполнение `sh -c` (Windows — Git Bash в PATH) | — |
+| Усилие размышлений | уровень размышлений (thinking): `off`/`low`/`medium`/`high`/`max`; свойство сессии, задаётся на старте с моделью (`GOOSE_THINKING_EFFORT`; `/model` в сессии; `model:` у агента) | — |
+| Модели | GLM-5.3 / GLM-5.3-Flash; провайдер `zai` (Anthropic-совместимый endpoint, корпоративный аккаунт Z.AI; уровень размышлений `GOOSE_THINKING_EFFORT`) | модели OpenAI |
+| MCP-инструменты | extensions: remote streamable HTTP в конфиге goose (GitLab `http://10.0.3.71:8990/mcp`, Service Catalog `http://10.0.3.71:8991/mcp`) | `~/.codex/config.toml` (`rmcp_client`) |
+| Экономика | квота корпоративного аккаунта Z.AI | своя подписка |
+| Транскрипты и замеры | `goose session export` | — |
+| Компакция окна | авто при `min(80% окна, 225k токенов)`; `GOOSE_AUTO_COMPACT_THRESHOLD` / `GOOSE_AUTO_COMPACT_TOKEN_LIMIT`; канонический шаблон — [templates/compaction.md](../../templates/compaction.md), станционная установка — [workstation-rebuild-goose.md](workstation-rebuild-goose.md) | — |
 
 ## Ограничения платформ, о которых канон обязан помнить
 
@@ -90,13 +90,16 @@
   сетевую устойчивость headless-прогонов даёт обвязка запуска (`scripts/run-gate.ps1`).
 - Правила выбора модели и уровня размышлений, цена смены, наследование субагентами —
   [model-and-effort.md](model-and-effort.md); карта скиллов — [skills-map.md](skills-map.md);
-  состав субагентов — [../../agents/README.md](../../agents/README.md).
+  состав субагентов — [../../.agents/agents/README.md](../../.agents/agents/README.md).
 
-## Уход платформы
+## Уход платформы (исполнено для Claude Code — Ф5, 2026-10-30)
 
 При выводе платформы из канона: колонка матрицы удаляется, аддендум инициализации
-удаляется, упоминания в текстах заменяются на нейтральные имена. Для Claude Code список
-удаляемых артефактов зафиксирован решением 3 канон-чейнджа 2026-10-13
-(`workstation-backup.md`, `scripts/backup-claude-workstation.ps1`,
-`hooks/settings.example.json`, `measure-*` под транскрипты Claude,
-`llm-repo-init-prompt-claude.md`) и исполняется на Ф5 после раскатки.
+удаляется, упоминания в текстах заменяются на нейтральные имена. Для Claude Code исполнено
+решением 3 канон-чейнджа 2026-10-13: удалены `workstation-backup.md` (заменён
+[workstation-rebuild-goose.md](workstation-rebuild-goose.md)),
+`scripts/backup-claude-workstation.ps1`, `hooks/settings.example.json`,
+`measure-window-cost.py`/`measure-phase-split.py` (замеры — экспорт сессий goose),
+`llm-repo-init-prompt-claude.md`, а также исторические каталоги `hooks/`, `agents/`,
+`skills/` (канон — `.agents/*` + `.goose/recipes/`; README перенесены в `.agents/skills/`
+и `.agents/agents/`).

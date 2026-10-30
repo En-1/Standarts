@@ -1,9 +1,9 @@
 # Агенты (субагенты)
 
-Каталог `agents/` — **исторический (Claude Code, до Ф5)**; канон goose — [`../.agents/agents/`](../.agents/agents/)
-(те же роли, фронтматтер `name`/`description`/`model`, модели GLM-5.3 / GLM-5.3-Flash). Копируются в
-`.agents/agents/` проекта как есть; активируются в новой сессии; платформенная привязка —
-[../docs/process/agent-platforms.md](../docs/process/agent-platforms.md).
+Каталог `.agents/agents/` — канон субагентов goose (фронтматтер `name`/`description`/`model`,
+модели GLM-5.3 / GLM-5.3-Flash; историческая Claude-версия `agents/` удалена на Ф5 миграции
+2026-10-30). Копируются в `.agents/agents/` проекта как есть; активируются в новой сессии;
+платформенная привязка — [../../docs/process/agent-platforms.md](../../docs/process/agent-platforms.md).
 
 ## Права и лимит инструментов окна
 

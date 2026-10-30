@@ -121,7 +121,7 @@ Given that feature description, do this:
       - [ ] Success criteria are measurable
       - [ ] Success criteria are technology-agnostic (no implementation details)
       - [ ] All acceptance scenarios are defined
-      - [ ] Edge cases are identified
+      - [ ] Edge cases are identified — explicitly enumerated per requirement (empty/zero/null inputs, range boundaries, locale formats, quoting/escapes, idempotent re-runs); an unstated edge case counts as not identified
       - [ ] Scope is clearly bounded
       - [ ] Dependencies and assumptions identified
 

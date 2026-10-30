@@ -37,7 +37,6 @@
 - [environments.md](process/environments.md) — среды dev/test/prod и Docker.
 - [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — универсальный промпт для LLM.
 - [llm-repo-init-prompt-goose.md](../templates/llm-repo-init-prompt-goose.md) — дополнение для goose (первичная платформа).
-- [llm-repo-init-prompt-claude.md](../templates/llm-repo-init-prompt-claude.md) — дополнение для Claude Code.
 - [llm-repo-init-prompt-codex.md](../templates/llm-repo-init-prompt-codex.md) — дополнение для Codex.
 - [docker-compose.dev.template.yml](../templates/docker-compose.dev.template.yml) — dev-стек (по умолчанию только app, БД опционально).
 - [env.example.template](../templates/env.example.template) — шаблон переменных окружения.
@@ -49,9 +48,9 @@
 - [agent-workflow.template.md](../templates/agent-workflow.template.md) — работа в одном окне: поток фичи, закрытый мандат, входной набор и бюджет холодного старта.
 - [measure-cold-start.sh](../scripts/measure-cold-start.sh) — замер бюджета холодного старта проекта: `sh scripts/measure-cold-start.sh` из корня.
 - [skills-map.md](process/skills-map.md) — какие скиллы подключать и когда; платформенная привязка — [agent-platforms.md](process/agent-platforms.md).
-- [agent-platforms.md](process/agent-platforms.md) — матрица «концепция канона → goose / Codex / Claude Code»; правило нейтральных имён: гейт `verify`, а не `/speckit-verify`; платформенные детали — в аддендумах.
+- [agent-platforms.md](process/agent-platforms.md) — матрица «концепция канона → goose / Codex»; правило нейтральных имён: гейт `verify`, а не `/speckit-verify`; платформенные детали — в аддендумах.
 - [clasp-workflow.md](process/clasp-workflow.md) — GAS-профиль: автономный staging и E2E через `clasp`; `getActive()` контейнерного проекта ≠ null → обёртки только `openById`; кириллица в обёртках (WriteAllText/BOM).
-- [../skills/README.md](../skills/README.md) — обязательные скиллы: готовый набор для копирования в новый проект.
+- [../.agents/skills/README.md](../.agents/skills/README.md) — обязательные скиллы goose: готовый набор для копирования в новый проект.
 - [constraints.md](../ai/constraints.md) — ограничения для агента.
 - [allowed-tools.md](../ai/allowed-tools.md) — разрешённые инструменты.
 - [self-checks.md](../ai/self-checks.md) — самопроверка перед сдачей.
@@ -84,7 +83,8 @@
 - [service-discovery.md](process/service-discovery.md) — поиск существующих сервисов и переиспользование вместо дублирования.
 - [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности (первоисточник).
-- [workstation-backup.md](process/workstation-backup.md) — бэкап рабочего состояния Claude Code: топология чатов, память, субагенты; архив вместо удаления.
+- [workstation-rebuild-goose.md](process/workstation-rebuild-goose.md) — восстановление рабочей станции под goose: ENV-набор GOOSE_*, конфиг/промпты/секреты, бэкап.
+- [compaction.md](../templates/compaction.md) — канонический шаблон авто-компакции goose (мандат/границы/вердикты в сводке).
 - [service-development-infographic.png](assets/service-development-infographic.png) — бизнес-инфографика пути нового сервиса.
 - [service-deployment-architecture.svg](assets/service-deployment-architecture.svg) — техническая схема production-деплоя.
 - [patterns/pattern-catalog.md](patterns/pattern-catalog.md) — каталог шаблонов решений.

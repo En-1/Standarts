@@ -64,7 +64,7 @@ Spec-kit из коробки умеет экспортировать задач�
 ## Агенты (всегда)
 
 Живут в `.agents/agents/` канона стандарта и копируются в проект как есть (фронтматтер
-`name`/`description`/`model`; см. [../../agents/README.md](../../agents/README.md)). Вызываются оркестратором; проверяющих запускают гейты выше.
+`name`/`description`/`model`; см. [../../.agents/agents/README.md](../../.agents/agents/README.md)). Вызываются оркестратором; проверяющих запускают гейты выше.
 
 | Агент | Модель | Роль |
 |---|---|---|
@@ -76,7 +76,7 @@ Spec-kit из коробки умеет экспортировать задач�
 
 ## Хуки-энфорсмент (всегда)
 
-Подключаются плагином в `.agents/plugins/` (события и структура — [agent-platforms.md](agent-platforms.md); состав и сборка — [../../hooks/README.md](../../hooks/README.md)).
+Подключаются плагином в `.agents/plugins/` (события и структура — [agent-platforms.md](agent-platforms.md); состав и сборка — [../../.agents/plugins/standards-hooks/README.md](../../.agents/plugins/standards-hooks/README.md)).
 
 | Хук | Что делает |
 |---|---|
@@ -202,13 +202,13 @@ Spec-kit из коробки умеет экспортировать задач�
 - **Канон goose — `.agents/skills/` репозитория стандарта** (фронтматтер `name`+`description`, тела
   вендоренного spec-kit с патчами — [DIVERGENCE](../../.agents/skills/DIVERGENCE.md)). В проект
   копируются целиком: `cp -r .agents/skills/* <проект>/.agents/skills/`. Команда `specify init .`
-  разворачивает `.specify/` (шаблоны, скрипты), но кладёт скиллы в Claude-структуру `.claude/skills/` —
+  разворачивает `.specify/` (шаблоны, скрипты), но кладёт скиллы в платформенную структуру (у Claude Code — `.claude/skills/`; канон goose — `.agents/skills/`) —
   после ре-инита применить патчи DIVERGENCE и перенести тела в `.agents/skills/`.
 - **Гейт-рецепты** — `.goose/recipes/` канона (`speckit-verify.yaml`, `speckit-review.yaml`), копируются в
   `<проект>/.goose/recipes/`.
 - **Агенты и хуки** — `.agents/agents/` и плагин `.agents/plugins/standards-hooks/` канона, копируются
-  как есть (структура плагина — [agent-platforms.md](agent-platforms.md); см. `agents/README.md`,
-  `hooks/README.md`).
+  как есть (структура плагина — [agent-platforms.md](agent-platforms.md); см. [`.agents/agents/README.md`](../../.agents/agents/README.md),
+  [`.agents/plugins/standards-hooks/README.md`](../../.agents/plugins/standards-hooks/README.md)).
 - **Результаты работы скиллов** (spec.md, plan.md, tasks.md, research.md) — коммитятся в репозиторий проекта и проходят стандартный MR-процесс.
 
 ## Правила подключения

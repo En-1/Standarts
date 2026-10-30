@@ -20,7 +20,7 @@ flowchart LR
         IDE["IDE"]
         GitCli["Git"]
         DockerPC["Docker или корпоративная<br/>контейнерная среда"]
-        ClaudePC["Claude Code<br/>ядровые + стек-скиллы"]
+        AgentPC["goose (агент)<br/>ядровые + стек-скиллы"]
         SpecKit["spec-kit CLI"]
         subgraph DevStack["docker compose dev"]
             AppDev["app:dev"]
