@@ -21,8 +21,8 @@
 - [стартовый промпт фазы](../templates/phase-opening-prompt.md) — вход следующего окна при плановом разрезе (`docs/handoff/<NNN>-opening.md`); пишется тем же коммитом, что и заморозка.
 - [planning handoff](../templates/planning-handoff-template.md) — записка передачи планирующего контура (`docs/process/planning-handoff.md`); ведётся непрерывно.
 - [planning chat prompt](../templates/planning-chat-prompt.md) — стартовый промпт планирующего чата и правила его ротации.
-- [risk-classification.md](process/risk-classification.md) — риск, что требуется на каждом уровне, маршрут задачи, модель и уровень размышлений.
-- [model-and-effort.md](process/model-and-effort.md) — почему модели такие, кто и когда переключает, цена переключения, что наследуют субагенты.
+- [risk-classification.md](process/risk-classification.md) — риск, что требуется на каждом уровне, маршрут задачи, модель и уровень размышлений (goose), маршрут делегата (Hermes).
+- [model-and-effort.md](process/model-and-effort.md) — почему модели такие, кто и когда переключает, цена переключения, что наследуют субагенты; Hermes — базовый режим `default` и маршруты `model_map`.
 - [standard-copies.md](process/standard-copies.md) — реестр копий стандарта в проектах и режимы сверки; правка канона не закрыта, пока не раскатана по этому реестру (`scripts/check-standard-copies.py`).
 - [delivery-lifecycle.md](process/delivery-lifecycle.md) — доставка по шагам и объём артефактов по риску.
 - [quality-gates.md](process/quality-gates.md) — какие гейты нужны, конечный цикл прогонов, вердикт как файл.
@@ -38,6 +38,7 @@
 - [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — универсальный промпт для LLM.
 - [llm-repo-init-prompt-goose.md](../templates/llm-repo-init-prompt-goose.md) — дополнение для goose (первичная платформа).
 - [llm-repo-init-prompt-codex.md](../templates/llm-repo-init-prompt-codex.md) — дополнение для Codex.
+- `templates/llm-repo-init-prompt-hermes.md` — дополнение для Hermes (параллельная платформа). **Планируется** (итерация И2 плана `hermes-migration`); ссылка добавляется при создании файла.
 - [docker-compose.dev.template.yml](../templates/docker-compose.dev.template.yml) — dev-стек (по умолчанию только app, БД опционально).
 - [env.example.template](../templates/env.example.template) — шаблон переменных окружения.
 - [service-catalog-entry.template.yml](../templates/service-catalog-entry.template.yml) — шаблон проектного файла `docs/service-catalog-entry.yml`.
@@ -48,7 +49,7 @@
 - [agent-workflow.template.md](../templates/agent-workflow.template.md) — работа в одном окне: поток фичи, закрытый мандат, входной набор и бюджет холодного старта.
 - [measure-cold-start.sh](../scripts/measure-cold-start.sh) — замер бюджета холодного старта проекта: `sh scripts/measure-cold-start.sh` из корня.
 - [skills-map.md](process/skills-map.md) — какие скиллы подключать и когда; платформенная привязка — [agent-platforms.md](process/agent-platforms.md).
-- [agent-platforms.md](process/agent-platforms.md) — матрица «концепция канона → goose / Codex»; правило нейтральных имён: гейт `verify`, а не `/speckit-verify`; платформенные детали — в аддендумах.
+- [agent-platforms.md](process/agent-platforms.md) — матрица «концепция канона → goose / Codex / Hermes»; правило нейтральных имён: гейт `verify`, а не `/speckit-verify`; платформенные детали — в аддендумах; там же — параллельная работа goose + Hermes (одна ветка — один агент, передача чистым коммитом, делегирование из планирующего чата).
 - [clasp-workflow.md](process/clasp-workflow.md) — GAS-профиль: автономный staging и E2E через `clasp`; `getActive()` контейнерного проекта ≠ null → обёртки только `openById`; кириллица в обёртках (WriteAllText/BOM).
 - [../.agents/skills/README.md](../.agents/skills/README.md) — обязательные скиллы goose: готовый набор для копирования в новый проект.
 - [constraints.md](../ai/constraints.md) — ограничения для агента.
@@ -84,6 +85,8 @@
 - [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности (первоисточник).
 - [workstation-rebuild-goose.md](process/workstation-rebuild-goose.md) — восстановление рабочей станции под goose: ENV-набор GOOSE_*, конфиг/промпты/секреты, бэкап.
+- `docs/process/workstation-rebuild-hermes.md` — восстановление станции Hermes в Linux-контейнере (маршруты, предохранители делегатов, `SOUL.md`). **Планируется** (итерация И3 плана `hermes-migration`); ссылка добавляется при создании файла.
+- `.hermes/README.md` — карта Hermes-слоя канона (скиллы гейтов `speckit-verify`/`speckit-review`, `SOUL.md`, паритет с `.goose/recipes/`). **Планируется** (итерация И2); ссылка добавляется при создании файла.
 - [compaction.md](../templates/compaction.md) — канонический шаблон авто-компакции goose (мандат/границы/вердикты в сводке).
 - [service-development-infographic.png](assets/service-development-infographic.png) — бизнес-инфографика пути нового сервиса.
 - [service-deployment-architecture.svg](assets/service-deployment-architecture.svg) — техническая схема production-деплоя.
