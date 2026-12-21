@@ -93,10 +93,19 @@ cp -r .agents/plugins/*   <new-project>/.agents/plugins/
 cp -r .goose/recipes/*    <new-project>/.goose/recipes/
 ```
 
+Для Hermes — только гейт-скиллы слоя `.hermes/` (общие `.agents/skills/`, `.agents/agents/` и плагин он читает
+напрямую; при работе только на Hermes строка с `.goose/recipes/` не нужна):
+
+```bash
+cp -r .hermes/skills/*    <new-project>/.hermes/skills/
+hermes skills trust       <new-project>      # без доверия корню проектные скиллы не видны
+```
+
 Состав скиллов — [../.agents/skills/README.md](../.agents/skills/README.md); субагентов —
 [../.agents/agents/README.md](../.agents/agents/README.md); хуков —
-[../.agents/plugins/standards-hooks/README.md](../.agents/plugins/standards-hooks/README.md).
-Слой активируется в новой сессии goose; раскатка обновлений — реестром
+[../.agents/plugins/standards-hooks/README.md](../.agents/plugins/standards-hooks/README.md);
+слой Hermes — [../.hermes/README.md](../.hermes/README.md).
+Слой активируется в новой сессии goose (для Hermes — после доверия корню); раскатка обновлений — реестром
 [standard-copies.md](process/standard-copies.md).
 
 После `specify init` сразу запустите онбординг-цепочку:
@@ -121,6 +130,14 @@ speckit-plan           → research.md с обоснованным выборо�
 - ссылка на шаблон задачи — `templates/task-spec.md`.
 
 `AGENTS.md` + `.goosehints` — быстрый контекст, который goose читает при старте (`.goosehints` — короткие подсказки, `AGENTS.md` — маршруты и правила). Держите их короткими.
+
+`AGENTS.md` — платформенно-нейтральный: его читают и goose, и Hermes (специфика — матрица
+[agent-platforms.md](process/agent-platforms.md)). Ограничения, общие для обеих платформ: ≤ 20 000 символов
+(`wc -m`) — переносимый пол (у Hermes лимит динамический, свыше файл грузится «голова и хвост»); без
+скрытых HTML-комментариев, примеров команд чтения секретных файлов и английской фразы-отмены ранее данных
+указаний даже в запрете — сканер Hermes блокирует по ней файл целиком (русская формулировка допустима).
+Для Hermes файл `.hermes.md` не заводится — его наличие перекрывает `AGENTS.md`. Проверка при инициализации:
+`wc -m AGENTS.md`.
 
 ### 4. Перенести базовый набор из стандарта
 
@@ -197,7 +214,8 @@ docker compose -f docker-compose.dev.yml up -d
 
 - [ ] В README понятно, что это за проект.
 - [ ] Есть карта документов (`docs/00-index.md`).
-- [ ] Есть `AGENTS.md` (+ `.goosehints`) с правилами для ИИ.
+- [ ] Есть `AGENTS.md` (+ `.goosehints` для goose; без `.hermes.md` для Hermes) с правилами для ИИ; `wc -m AGENTS.md` ≤ 20 000.
+- [ ] Для Hermes: скопированы `.hermes/skills/`, корень проекта доверен (`hermes skills list` показывает `speckit-verify`, `speckit-review`).
 - [ ] Есть профиль проекта и профиль выкладки.
 - [ ] Есть заполненный `docs/service-catalog-entry.yml` с техническими полями и бизнес-смыслом: `business_value`, `audience`, `use_cases`, `functional_scope`, `out_of_scope`.
 - [ ] Есть шаблоны `task-spec`, `implementation-plan`, `merge-request`.

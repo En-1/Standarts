@@ -38,7 +38,7 @@
 - [llm-repo-init-prompt.md](../templates/llm-repo-init-prompt.md) — универсальный промпт для LLM.
 - [llm-repo-init-prompt-goose.md](../templates/llm-repo-init-prompt-goose.md) — дополнение для goose (первичная платформа).
 - [llm-repo-init-prompt-codex.md](../templates/llm-repo-init-prompt-codex.md) — дополнение для Codex.
-- `templates/llm-repo-init-prompt-hermes.md` — дополнение для Hermes (параллельная платформа). **Планируется** (итерация И2 плана `hermes-migration`); ссылка добавляется при создании файла.
+- [llm-repo-init-prompt-hermes.md](../templates/llm-repo-init-prompt-hermes.md) — дополнение для Hermes (параллельная платформа): `AGENTS.md` без `.hermes.md`, слой `.hermes/skills/`, гейты `inline`, контейнерная станция.
 - [docker-compose.dev.template.yml](../templates/docker-compose.dev.template.yml) — dev-стек (по умолчанию только app, БД опционально).
 - [env.example.template](../templates/env.example.template) — шаблон переменных окружения.
 - [service-catalog-entry.template.yml](../templates/service-catalog-entry.template.yml) — шаблон проектного файла `docs/service-catalog-entry.yml`.
@@ -86,7 +86,7 @@
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности (первоисточник).
 - [workstation-rebuild-goose.md](process/workstation-rebuild-goose.md) — восстановление рабочей станции под goose: ENV-набор GOOSE_*, конфиг/промпты/секреты, бэкап.
 - `docs/process/workstation-rebuild-hermes.md` — восстановление станции Hermes в Linux-контейнере (маршруты, предохранители делегатов, `SOUL.md`). **Планируется** (итерация И3 плана `hermes-migration`); ссылка добавляется при создании файла.
-- `.hermes/README.md` — карта Hermes-слоя канона (скиллы гейтов `speckit-verify`/`speckit-review`, `SOUL.md`, паритет с `.goose/recipes/`). **Планируется** (итерация И2); ссылка добавляется при создании файла.
+- [../.hermes/README.md](../.hermes/README.md) — карта Hermes-слоя канона: станционный `SOUL.md`, скиллы гейтов `speckit-verify`/`speckit-review`, установка в проект и на станцию, правило паритета с `.goose/recipes/`.
 - [compaction.md](../templates/compaction.md) — канонический шаблон авто-компакции goose (мандат/границы/вердикты в сводке).
 - [service-development-infographic.png](assets/service-development-infographic.png) — бизнес-инфографика пути нового сервиса.
 - [service-deployment-architecture.svg](assets/service-deployment-architecture.svg) — техническая схема production-деплоя.
