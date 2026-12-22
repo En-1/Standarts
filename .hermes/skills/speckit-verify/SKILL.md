@@ -40,13 +40,14 @@ metadata:
    проекта; каталог — по станционному документу `docs/process/workstation-rebuild-hermes.md`, пока его
    нет — `_scratch/gates/` рабочего пространства станции), в чат — только `git diff --stat`.
 3. **Наблюдательные проверки** — CLI-режим `--gate`, вывод собирается в вердикт (пусто = замечаний нет).
-   Аргументы позиционные: `--gate <cwd> <путь-к-файлу/дифу>` (argv[3] и argv[4]); у
-   process-set-budget четвёртого нет. Пропущенный путь — скрипт молча завершается с кодом 0:
-   это ложное «чисто», прогон без аргументов проверкой не считать:
-   - `node .agents/plugins/standards-hooks/scripts/task-spec-complete.mjs --gate . <task-spec-мандаты инкремента>`;
-   - `node .agents/plugins/standards-hooks/scripts/process-set-budget.mjs --gate .`;
-   - `node .agents/plugins/standards-hooks/scripts/posttool-check.mjs --gate . <изменённые файлы>`
-     (нет конфига `.agents/posttool-check.json` — скрипт молчит, это норма).
+   Аргументы позиционные: `--gate <cwd> <путь>` (argv[3], argv[4]; у process-set-budget четвёртого нет):
+   - `task-spec-complete.mjs --gate <cwd> <путь-к-task-spec>` — **по одному вызову на каждый** мандат
+     инкремента; диф и несколько путей не передавать: скрипт читает только `argv[4]`, пустой или
+     не-мандатный путь — тихий `exit 0` (ложное «чисто»), такой прогон проверкой не считать;
+   - `process-set-budget.mjs --gate <cwd>`;
+   - `posttool-check.mjs --gate <cwd> [<изменённый файл>]` — путь можно опустить: без него скрипт
+     легально прогоняет все пары конфига `.agents/posttool-check.json` (допустимый основной режим);
+     нет конфига — скрипт молчит, это норма.
    «БРИФ НЕПОЛОН» / «ПРЕДОХРАНИТЕЛЬ ПРОЦЕССНОГО НАБОРА» — must-fix гейта.
 4. **Маршрут делегата.** `hermes delegation config --show`: подкоманда есть и маршрут `review` задан —
    вызывай `delegate_task` с `option: review` (glm-5.4 · high; в конфиге станции). Подкоманды нет — плагин
