@@ -39,7 +39,10 @@ metadata:
    предмета» для вердикта. Диф — **файлом** во временном каталоге гейта станции (вне рабочего дерева
    проекта; каталог — по станционному документу `docs/process/workstation-rebuild-hermes.md`, пока его
    нет — `_scratch/gates/` рабочего пространства станции), в чат — только `git diff --stat`.
-3. **Наблюдательные проверки** — CLI-режим `--gate`, вывод собирается в вердикт (пусто = замечаний нет):
+3. **Наблюдательные проверки** — CLI-режим `--gate`, вывод собирается в вердикт (пусто = замечаний нет).
+   Аргументы позиционные: `--gate <cwd> <путь-к-файлу/дифу>` (argv[3] и argv[4]); у
+   process-set-budget четвёртого нет. Пропущенный путь — скрипт молча завершается с кодом 0:
+   это ложное «чисто», прогон без аргументов проверкой не считать:
    - `node .agents/plugins/standards-hooks/scripts/task-spec-complete.mjs --gate . <task-spec-мандаты инкремента>`;
    - `node .agents/plugins/standards-hooks/scripts/process-set-budget.mjs --gate .`;
    - `node .agents/plugins/standards-hooks/scripts/posttool-check.mjs --gate . <изменённые файлы>`
