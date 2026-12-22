@@ -118,6 +118,56 @@ grep -L '^model:' .agents/agents/*.md   # в проекте: пусто (мод�
 делегат `fast` возвращается в том же ходе (не в фон) — признак `gateway_mode: inline`. Если подкоманды
 `hermes delegation …` нет — плагин не загрузился, станция в режиме `default`.
 
+## Хуки: мост к каноническим `standards-hooks` (включение — отдельным шагом)
+
+Блокирующие хуки goose (`guard-src`, `secret-scan`) на станции подключаются мостом канона
+`.hermes/hooks/standards-hooks-bridge.mjs` — одной записью на все проекты (проект мост определяет по
+пути цели; в репозитории без `.agents/plugins/standards-hooks/scripts/` — `exit 0`). Контракт
+`shell_hooks`: stdin JSON `{tool_name, tool_input, cwd, …}`, блокировка — stdout `{"action":"block",
+"message"}` и `exit 2`, иное — fail-open.
+
+Блок для `config.yaml` (пока **не включён**: включать после закрытия параллельных сессий в проектах —
+новая запись действует для новых сессий):
+
+```yaml
+hooks:
+  pre_tool_call:
+    - matcher: "^(write_file|patch|terminal)$"
+      command: node /opt/data/workspace/projects/standards/.hermes/hooks/standards-hooks-bridge.mjs
+      timeout: 15
+      fail_closed: false
+```
+
+Проверка без правки конфига — вручную и через CLI Hermes (CLI читает `config.yaml`, поэтому работает
+только после включения блока):
+
+```sh
+# ручной прогон: чистая правка → exit 0; секрет в content → exit 2 + {"action":"block"}
+echo '{"hook_event_name":"pre_tool_call","tool_name":"write_file","tool_input":{"path":"/opt/data/workspace/projects/standards/docs/x.md","content":"ok"}}' \
+  | node /opt/data/workspace/projects/standards/.hermes/hooks/standards-hooks-bridge.mjs; echo "exit=$?"
+hermes hooks list                                  # запись pre_tool_call видна
+hermes hooks doctor                                # exec, allowlist, mtime, синтетический прогон
+hermes hooks test pre_tool_call --for-tool write_file --payload-file payload.json
+```
+
+Каждая пара `(event, command)` требует одноразового согласия — по точной строке команды
+(`~/.hermes/shell-hooks-allowlist.json`): в TTY-сессии запрос на первом вызове; в Desktop/шлюзе —
+`hermes hooks` запроса показать не может, согласие даётся запуском с `--accept-hooks` или
+`HERMES_ACCEPT_HOOKS=1`. «Хук не срабатывает» — почти всегда отсутствие согласия: смотреть
+`hermes hooks doctor`.
+
+Красный/зелёный прогон моста перед включением (кейсы и ожидаемые коды):
+
+| Кейс | Ожидание |
+|---|---|
+| `write_file` в `docs/`, чистый текст | `exit 0` |
+| `write_file` / `patch` с паролем, токеном или кредами в URL | `exit 2`, сообщение «похоже на секрет» |
+| `patch` в `src/` без `.specify/feature.json` и `.specify/task-spec.active` | `exit 2`, сообщение «spec-driven» |
+| та же правка при активном task-spec | `exit 0` |
+| read-only инструмент (`read_file`, `search_files`), битый/пустой stdin | `exit 0`, без запуска скриптов |
+| репозиторий без `.agents/plugins/standards-hooks/` | `exit 0` |
+| `terminal` с секретом в команде / чистая команда | `exit 2` / `exit 0` |
+
 ## Стартовые промпты новых сессий
 
 Полные шаблоны — [../../templates/process-chat-prompt.md](../../templates/process-chat-prompt.md) (мета-чат)

@@ -2,7 +2,7 @@
 
 Каталог `.hermes/` — платформенный слой Hermes (параллельная платформа; матрица и статусы —
 [agent-platforms.md](../docs/process/agent-platforms.md)). Здесь живёт только то, что не имеет смысла в
-goose-слое: станционная идентичность и гейт-скиллы. Общие артефакты — `.agents/skills/`, `.agents/agents/`,
+goose-слое: станционная идентичность, гейт-скиллы и мост хуков. Общие артефакты — `.agents/skills/`, `.agents/agents/`,
 скрипты плагина `standards-hooks` — Hermes читает напрямую, дублей здесь нет.
 
 | Файл | Назначение | Куда попадает |
@@ -10,6 +10,7 @@ goose-слое: станционная идентичность и гейт-ск
 | [SOUL.md](SOUL.md) | Источник станционной идентичности: карта места, дисциплина сессии и git, секреты, маршруты делегатов, экономия контекста, память | станция — явной копией в `$HERMES_HOME/SOUL.md` после merge канона в `main` (не симлинк); в проекты не копируется |
 | [skills/speckit-verify/SKILL.md](skills/speckit-verify/SKILL.md) | Гейт `verify` на Hermes: делегат `verifier` по маршруту `review`, наблюдательные скрипты, вердикт | проекты — каталог `.hermes/skills/` (реестр копий, режим «точно») |
 | [skills/speckit-review/SKILL.md](skills/speckit-review/SKILL.md) | Гейт `review` на Hermes: делегат `code-reviewer` по маршруту `review`, находки по группам | то же |
+| [hooks/standards-hooks-bridge.mjs](hooks/standards-hooks-bridge.mjs) | Мост `shell_hooks` → канонические PreToolUse-скрипты проекта (`secret-scan.mjs`, `guard-src.mjs`) | станция — одной записью `hooks.pre_tool_call` в `config.yaml`; в проекты не копируется |
 
 Чего здесь нет и не должно быть: конфигурации станции (живёт вне репозитория), `.hermes.md` (запрещён —
 перекрывает `AGENTS.md` проекта), памяти проектов (станционная память — общая на все проекты, в неё пишутся
@@ -43,8 +44,28 @@ goose-слое: станционная идентичность и гейт-ск
 `SOUL.md` — предупреждение, в `AGENTS.md` — замена на `[BLOCKED: …]`; критерий — 0 предупреждений.
 Содержание сканер-безопасно по построению: без скрытых HTML-комментариев, без примеров команд чтения
 секретных файлов, без английской фразы-отмены ранее данных указаний даже в запрете (сканер ловит её и в
-негативной формулировке — русская формулировка не детектируется). Полная настройка станции —
-`docs/process/workstation-rebuild-hermes.md` (в плане `hermes-migration`).
+негативной формулировке — русская формулировка не детектируется). Полная настройка станции — [workstation-rebuild-hermes.md](../docs/process/workstation-rebuild-hermes.md)
+(станционные пути — только там).
+
+## Мост хуков: `shell_hooks` → скрипты `standards-hooks`
+
+На goose блокирующие хуки (`guard-src`, `secret-scan`) подключает `hooks/hooks.json` плагина; Hermes
+этот файл не читает — его место занимает [hooks/standards-hooks-bridge.mjs](hooks/standards-hooks-bridge.mjs),
+одна станционная запись `hooks.pre_tool_call` на все проекты (блок и проверка —
+[workstation-rebuild-hermes.md](../docs/process/workstation-rebuild-hermes.md)).
+
+- Принимает JSON-событие `pre_tool_call`; read-only инструменты пропускает с `exit 0` без чтения файлов.
+- Проект определяется **по пути цели** (`tool_input.path` / `working_dir` / `cwd`): вверх до каталога с
+  `.agents/plugins/standards-hooks/scripts/`; в чужом репозитории — `exit 0`. Скрипты не дублируются:
+  мост зовёт те же файлы, что и goose.
+- `write_file` / `patch` → оба скрипта (текст — `content` / `new_string`); `terminal` → только
+  `secret-scan` по тексту команды (пути из shell-строки не извлекаются — то же покрытие, что на goose).
+- Отказ скрипта (`exit 2`) → `{"action":"block","message": …}` и `exit 2`; любая другая ошибка — allow
+  (fail-open, как `on_failure: allow` в `hooks.json`). Без npm-зависимостей; каталог скриптов
+  перекрывается `STANDARDS_HOOKS_DIR`.
+
+Правка моста — вместе с проверкой его на красном/зелёном (кейсы — в станционном документе);
+наблюдательные скрипты (PostToolUse) мост не переносит — их на Hermes гоняет скилл `speckit-verify`.
 
 ## Правило паритета с `.goose/recipes/`
 
