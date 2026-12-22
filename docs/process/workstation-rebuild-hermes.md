@@ -1,0 +1,157 @@
+# Настройка и восстановление станции Hermes
+
+Станция Hermes — удалённый Linux-контейнер (хостинг aiHost). Документ фиксирует: что лежит где, какие
+ключи `config.yaml` держат станцию в рабочем состоянии, что владелец настраивает сам, а что — только
+администраторы aiHost, и как проверить станцию после пересборки. Утверждённая сетка маршрутов и
+умолчания родительских сессий — [model-and-effort.md](model-and-effort.md) (раздел «Hermes: базовый
+режим `default` и маршруты `model_map`»); здесь — только станционные пути и значения. Восстановление
+goose-станции — [workstation-rebuild-goose.md](workstation-rebuild-goose.md).
+
+Факты проверены на станции 21–22.12.2026: плагин `advanced-delegation` 1.2.1, `gateway_mode: inline`,
+пресет `standards-glm54`.
+
+## Где что лежит
+
+`HERMES_HOME` = `/opt/data`.
+
+| Что | Путь | Пояснение |
+|---|---|---|
+| Конфиг станции | `/opt/data/config.yaml` | провайдер, модель, делегирование, доверие скиллов, MCP; секретов не содержит |
+| Секреты | `/opt/data/.env` | права 600; в `config.yaml` — только `${VAR}` / `key_env` |
+| Станционная идентичность | `/opt/data/SOUL.md` | копия `.hermes/SOUL.md` канона (не симлинк), см. ниже |
+| Скиллы профиля | `/opt/data/skills/` | в т. ч. `standards-canon-meta-chat` с `markdown-checks.py` |
+| Плагины | `/opt/data/plugins/` | read-only маунт от aiHost |
+| Состояние | `/opt/data/state.db`, `kanban.db`, `sessions/`, `logs/` | метрики — `session_model_usage` в `state.db` |
+| Рабочее пространство | `/opt/data/workspace/` | `projects/`, `_exchange/{in,out}`, `_env` (700), `_data`, `_scratch` |
+| SSH | `/opt/data/.ssh/` (700) | ключ, `known_hosts`; `core.sshCommand` задан в глобальном git config |
+
+GitLab доступен только по SSH (HTTPS 443 закрыт). Демона Docker в контейнере нет — `docker compose`
+не работает; тесты — в venv проекта на хосте контейнера (`python3` + pip, `node` + npm), без глобальных
+установок; `pwsh` нет — `run-gate.ps1` на этой станции не применяется.
+
+## Ключевые параметры `config.yaml`
+
+| Ключ | Значение | Зачем |
+|---|---|---|
+| `auxiliary.background_review.enabled` | `false` | фоновый куратор выключен: он писал факты проекта в `MEMORY.md` (проба И0, P0b) |
+| `delegation.gateway_mode` | `inline` | делегат возвращается в ходе владельца; читается **на старте сессии** — заданный посреди сессии не действует |
+| `delegation.backend` | `model_map` | маршруты делегатов (блок ниже) |
+| `delegation.max_iterations` | `80` | глобальный лимит на делегата; лёгким маршрутам (`fast`, `coder-light`) меньший лимит задают в мандате |
+| `delegation.child_timeout_seconds` | `600` | кап бездействия делегата |
+| `delegation.max_summary_chars` | `6000` | длинный результат — файлом в `~/.hermes/cache/delegation/`; полный отчёт делегат пишет файлом сам |
+| `model.context_length` | `1000000` | окно главной сессии |
+| `model.provider` / `model.default` | `custom:aigw` / `glm-5.4@Finotdel2_GLM` | `model.default` обязан быть реальным ID шлюза, иначе headless CLI падает с 403 |
+| `skills.trusted_project_dirs` | `/opt/data/workspace/projects/<имя>` для каждого проекта + `/opt/data/workspace/projects/standards` | без корня проекта в списке проектные скиллы не грузятся |
+| `skills.external_dirs` | `/opt/aihost-skills` | внешний каталог aiHost; пустым не является — при пересборке сверить с тем, что реально смонтировано |
+| `approvals.mode` | `smart` | подтверждение опасных команд |
+| `plugins.enabled` | `advanced-delegation` | единственный включённый плагин |
+
+`agent.reasoning_effort` в конфиге не задан — уровень главной сессии берётся из профиля/выбора при
+старте; умолчания — в `model-and-effort.md`.
+
+### Блок `delegation.backends.model_map`
+
+Четыре маршрута (сетка утверждена по калибровке Т0–Т4), без `default`:
+
+| Маршрут | `model` | `reasoning_effort` |
+|---|---|---|
+| `fast` | `glm-5.3-flash@Finotdel2_GLM` | `medium` |
+| `coder-light` | `glm-5.4@Finotdel2_GLM` | `low` |
+| `coder-deep` | `glm-5.4@Finotdel2_GLM` | `high` |
+| `review` | `glm-5.4@Finotdel2_GLM` | `high` |
+
+У всех `provider: custom:aigw`. `glm-5.3-flashx` в сетку не включать — модель отсутствует в подписке
+шлюза (HTTP 429).
+
+Правила:
+
+- Маршруты меняются **только правкой этого блока в `config.yaml`**: `hermes delegation config` умеет лишь
+  `--show`; новые маршруты видны живой сессии без рестарта. Перед правкой — бэкап конфига.
+- После правки — сохранить пресет: `hermes delegation preset save <имя>` (действующий —
+  `standards-glm54`, виден в `hermes delegation preset list`). Пресет восстанавливает весь набор при
+  пересборке станции.
+- `gateway_mode` и `backend` действуют для новых сессий: после восстановления конфига открыть новую.
+
+## Ограничения aiHost: что сам, что через администраторов
+
+| Что | Кто | Почему |
+|---|---|---|
+| `/opt/data/config.yaml`, `.env`, `SOUL.md`, `skills/`, `cron/`, рабочее пространство, git/SSH | владелец (через агент станции) | домашний каталог доступен на запись |
+| `/opt/data/plugins/` — установка, обновление, удаление плагинов (`advanced-delegation` и др.) | **администраторы aiHost** | каталог смонтирован read-only; у агента нет прав на запись — проба И0, P1 |
+| `security-guidance` и прочие платформенные плагины, меняющие поведение модели | **администраторы aiHost** | тот же read-only каталог; запрос — только при необходимости, с обоснованием |
+| `/opt/aihost-skills` (внешний каталог скиллов) | aiHost | чужой маунт; содержимое не редактировать |
+
+Следствие: без плагина `advanced-delegation` станция падает в режим `default` (делегаты наследуют модель
+и уровень сессии) — тогда сессия с гейтами идёт на `high` ([model-and-effort.md](model-and-effort.md)).
+
+## Временные файлы и `_scratch`
+
+- Диф-файлы гейтов (`git diff <SHA>..<SHA>` за диапазон заморозки) и вывод наблюдательных скриптов —
+  в `/opt/data/workspace/_scratch/gates/`; очищаются **после коммита вердикта** (скиллы `speckit-verify`,
+  `speckit-review`).
+- Всё, что лежит в `_scratch`, живёт до ближайшей 24-часовой очистки: **постоянные утилиты там не
+  хранить**. `markdown-checks.py` и `registry-blast-radius.py` живут в
+  `/opt/data/skills/software-development/standards-canon-meta-chat/scripts/`; новые утилиты — в скилл
+  профиля (`skill_manage`, `write_file`), а не в `_scratch`.
+- Бэкапы `config.yaml` перед правками — тоже временные: после проверки конфига список маршрутов
+  зафиксирован пресетом, бэкап можно удалить.
+
+## Установка `SOUL.md` и проверка станции
+
+`SOUL.md` на станцию — **явным копированием** из канона (не симлинком: станция не привязана к активной
+ветке репозитория). Копировать после merge изменений канона в `main`; правки — только через канон.
+
+```sh
+cp /opt/data/workspace/projects/standards/.hermes/SOUL.md /opt/data/SOUL.md
+cmp /opt/data/SOUL.md /opt/data/workspace/projects/standards/.hermes/SOUL.md && echo SAME
+```
+
+Проверка после настройки или пересборки (все команды — на станции):
+
+```sh
+hermes delegation config --show      # Mode: Model routes, пресет standards-glm54, 4 маршрута с моделями и уровнями
+hermes delegation preset list        # standards-glm54 (active)
+grep -L '^model:' .agents/agents/*.md   # в проекте: пусто (модели субагентов goose объявлены)
+```
+
+Затем в **новой** сессии, открытой в корне проекта: `skills_list` содержит `speckit-*`, а read-only
+делегат `fast` возвращается в том же ходе (не в фон) — признак `gateway_mode: inline`. Если подкоманды
+`hermes delegation …` нет — плагин не загрузился, станция в режиме `default`.
+
+## Стартовые промпты новых сессий
+
+Полные шаблоны — [../../templates/process-chat-prompt.md](../../templates/process-chat-prompt.md) (мета-чат)
+и [../../templates/planning-chat-prompt.md](../../templates/planning-chat-prompt.md) (планирующий чат);
+ниже — короткая станционная обвязка к ним. Модель и уровень сессии — на старте, по умолчаниям из
+[model-and-effort.md](model-and-effort.md); посреди сессии не менять.
+
+**Мета-чат** (открыть в `projects/standards`):
+
+```
+Это мета-чат по стандартам (projects/standards). Роль и правила — templates/process-chat-prompt.md;
+очередь и ограничения — journal/meta-chat-handoff.md, план Hermes — journal/hermes-migration-plan-2026-12-18.md.
+Станция: делегаты — маршруты model_map (fast / coder-light / coder-deep / review), гейты и пишущие
+делегаты — inline. Один предмет — один коммит; commit + push в origin по норме SOUL.md.
+Начни с git status -sb и краткого состояния очереди, дальше — по моему заданию.
+```
+
+**Планирующий чат** (открыть в `projects/<проект>`):
+
+```
+Это планирующий чат по <проект>. Роль и правила — templates/planning-chat-prompt.md стандарта;
+состояние — docs/planning-handoff.md проекта. Приоритетный режим — делегирование: разведка — fast,
+локальные правки — coder-light, многофайловое — coder-deep; гейты verify/review — делегатом review,
+строго inline. Одно окно — одна ветка; commit + push в origin по норме SOUL.md.
+Начни с git status -sb и последней записи planning-handoff.
+```
+
+## Бэкап и восстановление
+
+- **Версионируется (вне репозитория):** `config.yaml` без секретов, список маршрутов (пресет
+  `standards-glm54`), `trusted_project_dirs`, allowlist хуков.
+- **Отдельно, под 600:** `.env`, `.ssh/`.
+- **Не версионируется:** `state.db`, `kanban.db`, `sessions/`, `logs/`, `_scratch`.
+
+Регламент: образ и плагины (aiHost) → каркас `workspace/` → SSH и git → `config.yaml` и секреты → клоны
+проектов по путям `trusted_project_dirs` → волна реестра
+([standard-copies.md](standard-copies.md)) → `SOUL.md` копией и `cmp` → проверки выше в новой сессии.

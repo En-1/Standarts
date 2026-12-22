@@ -21,7 +21,7 @@
 - [стартовый промпт фазы](../templates/phase-opening-prompt.md) — вход следующего окна при плановом разрезе (`docs/handoff/<NNN>-opening.md`); пишется тем же коммитом, что и заморозка.
 - [planning handoff](../templates/planning-handoff-template.md) — записка передачи планирующего контура (`docs/process/planning-handoff.md`); ведётся непрерывно.
 - [planning chat prompt](../templates/planning-chat-prompt.md) — стартовый промпт планирующего чата и правила его ротации.
-- [risk-classification.md](process/risk-classification.md) — риск, что требуется на каждом уровне, маршрут задачи, модель и уровень размышлений (goose), маршрут делегата (Hermes).
+- [risk-classification.md](process/risk-classification.md) — риск, что требуется на каждом уровне, маршрут задачи, модель и уровень размышлений (goose), маршрут делегата и умолчания родительских сессий (Hermes).
 - [model-and-effort.md](process/model-and-effort.md) — почему модели такие, кто и когда переключает, цена переключения, что наследуют субагенты; Hermes — базовый режим `default` и маршруты `model_map`.
 - [standard-copies.md](process/standard-copies.md) — реестр копий стандарта в проектах и режимы сверки; правка канона не закрыта, пока не раскатана по этому реестру (`scripts/check-standard-copies.py`).
 - [delivery-lifecycle.md](process/delivery-lifecycle.md) — доставка по шагам и объём артефактов по риску.
@@ -85,7 +85,7 @@
 - [mcp-installation.md](process/mcp-installation.md) — развёртывание GitLab MCP и Service Catalog MCP на сервере компании.
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности (первоисточник).
 - [workstation-rebuild-goose.md](process/workstation-rebuild-goose.md) — восстановление рабочей станции под goose: ENV-набор GOOSE_*, конфиг/промпты/секреты, бэкап.
-- `docs/process/workstation-rebuild-hermes.md` — восстановление станции Hermes в Linux-контейнере (маршруты, предохранители делегатов, `SOUL.md`). **Планируется** (итерация И3 плана `hermes-migration`); ссылка добавляется при создании файла.
+- [workstation-rebuild-hermes.md](process/workstation-rebuild-hermes.md) — настройка и восстановление станции Hermes в Linux-контейнере: параметры `config.yaml`, утверждённая сетка маршрутов `model_map` и пресет, предохранители делегатов, доверие скиллов, копия `SOUL.md`, ограничения aiHost, стартовые промпты.
 - [../.hermes/README.md](../.hermes/README.md) — карта Hermes-слоя канона: станционный `SOUL.md`, скиллы гейтов `speckit-verify`/`speckit-review`, установка в проект и на станцию, правило паритета с `.goose/recipes/`.
 - [compaction.md](../templates/compaction.md) — канонический шаблон авто-компакции goose (мандат/границы/вердикты в сводке).
 - [service-development-infographic.png](assets/service-development-infographic.png) — бизнес-инфографика пути нового сервиса.
