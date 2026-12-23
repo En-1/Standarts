@@ -86,7 +86,7 @@
 - [security-baseline.md](process/security-baseline.md) — базовые требования безопасности (первоисточник).
 - [workstation-rebuild-goose.md](process/workstation-rebuild-goose.md) — восстановление рабочей станции под goose: ENV-набор GOOSE_*, конфиг/промпты/секреты, бэкап.
 - [workstation-rebuild-hermes.md](process/workstation-rebuild-hermes.md) — настройка и восстановление станции Hermes в Linux-контейнере: параметры `config.yaml`, утверждённая сетка маршрутов `model_map` и пресет, предохранители делегатов, доверие скиллов, копия `SOUL.md`, ограничения aiHost, стартовые промпты.
-- [../.hermes/README.md](../.hermes/README.md) — карта Hermes-слоя канона: станционный `SOUL.md`, скиллы гейтов `speckit-verify`/`speckit-review`, установка в проект и на станцию, правило паритета с `.goose/recipes/`.
+- [../.hermes/README.md](../.hermes/README.md) — карта Hermes-слоя канона: станционный `SOUL.md`, скиллы гейтов `speckit-verify`/`speckit-review` и цикл гейтов `speckit-gate-loop`, установка в проект и на станцию, правило паритета с `.goose/recipes/`.
 - [compaction.md](../templates/compaction.md) — канонический шаблон авто-компакции goose (мандат/границы/вердикты в сводке).
 - [service-development-infographic.png](assets/service-development-infographic.png) — бизнес-инфографика пути нового сервиса.
 - [service-deployment-architecture.svg](assets/service-deployment-architecture.svg) — техническая схема production-деплоя.
