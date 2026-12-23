@@ -215,7 +215,7 @@ docker compose -f docker-compose.dev.yml up -d
 - [ ] В README понятно, что это за проект.
 - [ ] Есть карта документов (`docs/00-index.md`).
 - [ ] Есть `AGENTS.md` (+ `.goosehints` для goose; без `.hermes.md` для Hermes) с правилами для ИИ; `wc -m AGENTS.md` ≤ 20 000.
-- [ ] Для Hermes: скопированы `.hermes/skills/`, корень проекта доверен (`hermes skills list` показывает `speckit-verify`, `speckit-review`).
+- [ ] Для Hermes: скопированы `.hermes/skills/`, корень проекта доверен (`skills.trusted_project_dirs`); в новой сессии от корня проекта видны `speckit-verify`, `speckit-review`, `speckit-gate-loop` (`hermes skills list` показывает только станционные скиллы — станционный документ).
 - [ ] Есть профиль проекта и профиль выкладки.
 - [ ] Есть заполненный `docs/service-catalog-entry.yml` с техническими полями и бизнес-смыслом: `business_value`, `audience`, `use_cases`, `functional_scope`, `out_of_scope`.
 - [ ] Есть шаблоны `task-spec`, `implementation-plan`, `merge-request`.

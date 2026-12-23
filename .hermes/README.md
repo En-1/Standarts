@@ -20,9 +20,11 @@ goose-слое: станционная идентичность, гейт-ски
 ## Как Hermes находит скиллы проекта
 
 Доверие выдаётся **по корню репозитория**: `hermes skills trust <корень проекта>` → подгружаются
-`./.hermes/skills` и `./.agents/skills`; без доверия проектные скиллы не видны вовсе (`hermes skills list`
-это показывает). Отзыв — `hermes skills untrust`. Скилл загружается по имени (`name` фронтматтера),
-параметры — из текста запроса.
+`./.hermes/skills` и `./.agents/skills`; без доверия проектные скиллы не видны вовсе. Проверка — в
+**новой** сессии, открытой в корне проекта: список скиллов сессии содержит `speckit-*` с пометкой
+`[project]`. CLI `hermes skills list` показывает только станционные скиллы профиля — проектных в нём нет
+(проверено 23.12), по нему проектные скиллы не сверяют. Отзыв — `hermes skills untrust`. Скилл
+загружается по имени (`name` фронтматтера), параметры — из текста запроса.
 
 ## Установка в проект
 
@@ -30,8 +32,10 @@ goose-слое: станционная идентичность, гейт-ски
    [03-initialize-new-repo.md](../docs/03-initialize-new-repo.md)); Hermes читает `.agents/skills/` напрямую.
 2. Слой Hermes — только скиллы гейтов: `cp -r .hermes/skills/* <project>/.hermes/skills/`.
 3. `SOUL.md` и этот README в проект не копируются (станционный и справочный).
-4. Доверие корню проекта на станции: `hermes skills trust <project>`; проверка — `hermes skills list`
-   показывает `speckit-verify`, `speckit-review` и `speckit-gate-loop`.
+4. Доверие корню проекта на станции: `hermes skills trust <project>` (корень попадает в
+   `skills.trusted_project_dirs` конфига станции). Проектные `.hermes/skills/` подхватываются в сессию,
+   открытую в корне проекта: `speckit-verify`, `speckit-review`, `speckit-gate-loop` с пометкой `[project]`.
+   CLI `hermes skills list` показывает только станционные скиллы профиля — проектных в нём нет.
 
 Сборка проекта под Hermes целиком — аддендум
 [llm-repo-init-prompt-hermes.md](../templates/llm-repo-init-prompt-hermes.md) к универсальному промпту.

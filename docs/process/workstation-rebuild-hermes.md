@@ -114,7 +114,11 @@ hermes delegation preset list        # standards-glm54 (active)
 grep -L '^model:' .agents/agents/*.md   # в проекте: пусто (модели субагентов goose объявлены)
 ```
 
-Затем в **новой** сессии, открытой в корне проекта: `skills_list` содержит `speckit-*`, а read-only
+Затем в **новой** сессии, открытой в корне проекта: список скиллов сессии содержит `speckit-*` с пометкой
+`[project]` — это и есть проверка `skills.trusted_project_dirs` (каталог и корень сессии фиксируются на
+старте: доверение или новую сессию — до проверки). CLI `hermes skills list` показывает **только станционные
+скиллы профиля** (`builtin` / `local` / `external`), проектных `.hermes/skills/` в нём нет — по нему
+доверие не сверяют (проверено 23.12 из корня канона с корнем в списке доверия). Далее — read-only
 делегат `fast` возвращается в том же ходе (не в фон) — признак `gateway_mode: inline`. Если подкоманды
 `hermes delegation …` нет — плагин не загрузился, станция в режиме `default`.
 
@@ -206,6 +210,10 @@ hermes hooks test pre_tool_call --for-tool write_file --payload-file payload.jso
 - **`env -u PYTHONPATH .venv/bin/python`** — python проектного `.venv` наследует `PYTHONPATH` окружения
   станции (Hermes, Python 3.14) и падает на чужих пакетах; запуск тестов проекта — всегда со снятой
   переменной. То же для `pytest`, `pip`.
+- **`/tmp` агенту недоступен на запись** (каталог принадлежит root; `touch /tmp/_probe` → Permission
+  denied, 23.12). Временные файлы — только в `_scratch`: `TMPDIR` станции указывает на
+  `/opt/data/cache/scratch` (очистка через 24 ч простоя), файлы гейтов — `/opt/data/workspace/_scratch/`
+  (раздел выше). Путь `/tmp/…` в команде или мандате делегата — ошибка, заменяется путём в `_scratch`.
 - Демон Docker в контейнере недоступен — `docker compose` не работает; `pwsh` нет.
 
 ## Бэкап и восстановление

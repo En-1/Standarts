@@ -58,7 +58,7 @@ Hermes читает `AGENTS.md` цепочкой от git-корня до раб
 3. **`.agents/plugins/standards-hooks/`** — плагин хуков копируется как есть (общий артефакт): его
    наблюдательные скрипты гейт `verify` вызывает в CLI-режиме `--gate`; блокирующие скрипты на Hermes
    подключаются shell-хуками конфига станции (`docs/process/agent-platforms.md`, «Хуки-энфорсмент»).
-4. **`.hermes/skills/`** — скиллы гейтов из `.hermes/skills/` стандарта (`speckit-verify`, `speckit-review`);
+4. **`.hermes/skills/`** — скиллы гейтов из `.hermes/skills/` стандарта (`speckit-verify`, `speckit-review`, `speckit-gate-loop`);
    паритет с гейт-рецептами goose — правило в `.hermes/README.md` стандарта.
 5. Не создаются: `.hermes.md`, каталоги `.claude/*`; `.goose/` и `.goosehints` — только по аддендуму goose,
    когда проект работает и на goose.

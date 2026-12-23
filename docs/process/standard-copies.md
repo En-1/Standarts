@@ -122,6 +122,19 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
   известный блокированный пункт (E-13/E-14/E-15), теперь он виден прогоном, а не памятью.
   Снят 2026-09-29 вместе с проектом.
 
+## Волна Hermes-слоя (И5, 2026-12)
+
+Миграция на платформу Hermes параллельно с goose (план `journal/hermes-migration-plan-2026-12-18.md`, §10):
+в проект идёт **только** `.hermes/skills/` — гейт-скиллы `speckit-verify`, `speckit-review` и цикл
+`speckit-gate-loop` (режим «точно»: у SKILL.md нет H1, врезка не ставится — как у `.agents/skills/`).
+`.hermes/SOUL.md` и `.hermes/README.md` станционные и справочные — в проекты не копируются, строк не имеют.
+
+**Состояние: строки реестра заведены 23.12 на ветке `hermes-migration` (канон), раскатки ещё не было** —
+до волны И5 (с Windows-станции, после merge в `main`) прогон по этим строкам показывает «копии нет на диске»
+у КалькуляторОПТ, ФинПлана, fin-plan-loader и План2027 — это ожидаемый долг волны, а не новое расхождение.
+Условие видимости в проекте — корень проекта в `skills.trusted_project_dirs` станции
+([workstation-rebuild-hermes.md](workstation-rebuild-hermes.md)).
+
 ## Проект: КалькуляторОПТ
 
 корень: ../КалькуляторОПТ
@@ -166,6 +179,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `.agents/plugins/standards-hooks/` | `.agents/plugins/standards-hooks/` | точно |
 | `.agents/skills/` | `.agents/skills/` | точно |
 | `.goose/recipes/` | `.goose/recipes/` | точно |
+| `.hermes/skills/` | `.hermes/skills/` | точно |
 
 ## Проект: ФинПлан
 
@@ -237,6 +251,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `.agents/plugins/standards-hooks/` | `.agents/plugins/standards-hooks/` | точно |
 | `.agents/skills/` | `.agents/skills/` | точно |
 | `.goose/recipes/` | `.goose/recipes/` | точно |
+| `.hermes/skills/` | `.hermes/skills/` | точно |
 
 ## Проект: fin-plan-loader
 
@@ -278,6 +293,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `.agents/plugins/standards-hooks/` | `.agents/plugins/standards-hooks/` | точно |
 | `.agents/skills/` | `.agents/skills/` | точно |
 | `.goose/recipes/` | `.goose/recipes/` | точно |
+| `.hermes/skills/` | `.hermes/skills/` | точно |
 
 ## Проект: План2027 (пилот goose, агентный слой с Ф2/Ф3)
 
@@ -294,6 +310,7 @@ goose-агентного слоя, 2026-10-30). Проектная конфиг�
 | `.agents/plugins/standards-hooks/scripts/guard-src.mjs` | `.agents/plugins/standards-hooks/scripts/guard-src.mjs` | адаптация@91a2e28 |
 | `.agents/skills/` | `.agents/skills/` | точно |
 | `.goose/recipes/` | `.goose/recipes/` | точно |
+| `.hermes/skills/` | `.hermes/skills/` | точно |
 
 Адаптация guard-src: GAS-профиль — исходники `.gs` в корне (нет `src/`), GUARDED_RE расширен
 до `/(^|\/)src\/|\.gs$/`. Сверена руками с каноном на 91a2e28 (Ф5).
@@ -312,3 +329,4 @@ Light-старт (решение владельца 2026-10-27, «вариант
 |---|---|---|
 | `.agents/` | `.agents/` | нет |
 | `.goose/recipes/` | `.goose/recipes/` | нет |
+| `.hermes/skills/` | `.hermes/skills/` | нет |
