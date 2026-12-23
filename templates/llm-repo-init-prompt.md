@@ -5,19 +5,20 @@
 - goose → [llm-repo-init-prompt-goose.md](llm-repo-init-prompt-goose.md)
   - обёртка-мандат для инициационного окна в goose (роль/шаги/порядок «init → закрыть → планирующий чат»): [project-init-opening-goose.md](project-init-opening-goose.md)
 - Codex → [llm-repo-init-prompt-codex.md](llm-repo-init-prompt-codex.md)
+- Hermes → [llm-repo-init-prompt-hermes.md](llm-repo-init-prompt-hermes.md)
 
 Скопируйте универсальную часть ниже + блок «Специфика агента» из соответствующего файла, заполните поля в квадратных скобках и передайте LLM.
 
 ---
 
-Ты работаешь как [goose | Codex] и должен подготовить новый репозиторий проекта по стандарту.
+Ты работаешь как [goose | Codex | Hermes] и должен подготовить новый репозиторий проекта по стандарту.
 
 ## Контекст
 
 - Название проекта: [название]
 - Тип проекта: [web | backend | web+backend | mobile | integration]
 - Краткая цель проекта: [1-3 предложения]
-- Агент: [goose | Codex]
+- Агент: [goose | Codex | Hermes]
 - GitLab repository URL: [HTTPS или SSH URL пустого репозитория]
 - Модель работы: два контура (личный форк origin + upstream); ветка develop не используется
 - Нужны ли БД в локальной среде: [нет | postgres | clickhouse | postgres+clickhouse | другое — указать]
@@ -68,9 +69,9 @@
       Если агент — Codex (без скиллов), описанные шаги выполняются по `templates/llm-task-prompt.md` и `templates/task-spec.md` в той же последовательности.
    5. **Как отправить MR.** Куда мерджить (`origin/main → upstream/main` при обновлении версии), какой шаблон взять (`templates/merge-request-template.md`), какой чек-лист пройти (`templates/review-checklist.md`); готовность всего проекта — `templates/project-readiness.md`. После push в `origin` модель должна явно напомнить: «Создайте запрос на слияние (форк → upstream) и дождитесь проверки архитектора». MR-пайплайн деплоит кандидата на тестовый стенд; прод-деплой из upstream `main` — отдельный ручной шаг.
    6. **Модель работы (два контура).** Краткое описание: `origin` = личный форк (работаем в `main`), `upstream` = общий боевой; значимое → upstream через MR при обновлении версии; upstream `main` защищён. Полная схема — `docs/process/gitlab-repositories-and-deploy.md`.
-   7. **Где что лежит** — карта верхнего уровня: `docs/` (что читать), `ai/` (правила для модели), `templates/` (шаблоны), `src/` (исходники), `tests/` (тесты), `.agents/skills/` (goose) или `AGENTS.md` (инструкции агента), `specs/` (создаётся автоматически при `/speckit-specify`).
+   7. **Где что лежит** — карта верхнего уровня: `docs/` (что читать), `ai/` (правила для модели), `templates/` (шаблоны), `src/` (исходники), `tests/` (тесты), `.agents/skills/` (goose и Hermes; у Hermes — ещё `.hermes/skills/`) или `AGENTS.md` (инструкции агента), `specs/` (создаётся автоматически при `/speckit-specify`).
    8. **Главное правило безопасности.** Секреты не коммитятся, прод-выкладку запускать самостоятельно нельзя — только через защищённый manual job из `main`.
-4. Создай главный файл инструкций для выбранного агента (`AGENTS.md` + `.goosehints` для goose, `AGENTS.md` для Codex). Файл **жёстко** фиксирует SDD-маршрут: модель не имеет права начинать кодинг без spec и plan. Обязательные разделы файла в указанном порядке:
+4. Создай главный файл инструкций для выбранного агента (`AGENTS.md` + `.goosehints` для goose, `AGENTS.md` для Codex и Hermes; для Hermes файл `.hermes.md` не создавай — он перекрывает `AGENTS.md`). Файл **жёстко** фиксирует SDD-маршрут: модель не имеет права начинать кодинг без spec и plan. Обязательные разделы файла в указанном порядке:
 
    1. **Что за проект** — 1-2 предложения.
    2. **Маршрут разработки — Спецификация → План → Разработка (обязателен для любой новой задачи).**
@@ -84,14 +85,15 @@
    4. **Модель работы (два контура).** Работаем в `main` форка (`origin`); значимое → upstream через MR при обновлении версии; upstream `main` защищён, прод-деплой из upstream `main` ручным job-ом; CI форка не деплоит (`.fork_guard`).
    5. **Обязательные ссылки:** `docs/01-start-here.md`, `ai/constraints.md`, `ai/self-checks.md`, `templates/task-spec.md`, `templates/llm-task-prompt.md`, `templates/review-checklist.md`, `templates/project-readiness.md`, `docs/process/service-discovery.md`.
    6. **Правила безопасности.** Секреты не хранить в репозитории; прод-выкладку самостоятельно не запускать; не модифицировать настройки MCP — конфигурацию задаёт корпоративный архитектор ПО.
-   7. **Установленные скиллы.** Перечисли что и зачем (для goose — что лежит в `.agents/skills/`; для Codex — на какие документы стандарта опирается агент).
+   7. **Установленные скиллы.** Перечисли что и зачем (для goose — что лежит в `.agents/skills/`; для Codex — на какие документы стандарта опирается агент; для Hermes — `.agents/skills/` и `.hermes/skills/`).
 
-   Файл должен быть коротким и структурированным — это быстрый контекст агента, а не дублирование документации. Содержательные правила живут в `ai/` и `docs/`; `CLAUDE.md`/`AGENTS.md` ссылается на них.
+   Файл должен быть коротким и структурированным — это быстрый контекст агента, а не дублирование документации. Содержательные правила живут в `ai/` и `docs/`; `CLAUDE.md`/`AGENTS.md` ссылается на них. Ограничения для Hermes: ≤ 20 000 символов (`wc -m` — переносимый пол; свыше Hermes грузит «голова и хвост», середина теряется); без скрытых HTML-комментариев, примеров команд чтения секретных файлов и английской фразы-отмены ранее данных указаний даже в запрете — сканер Hermes блокирует по ней файл целиком (русская формулировка допустима).
 5. Создай каталог `docs` с базовыми документами: индекс, профиль проекта, профиль выкладки, запись каталога, архитектурный brief. Архитектурный brief создай по [templates/architecture-brief-template.md](architecture-brief-template.md) — это короткая обзорная карточка для архитектурного контроля (границы, входящие/исходящие интеграции, данные, security classification). Дублировать сюда содержимое profile-файлов не нужно — brief фокусируется именно на архитектурном надзоре.
 6. Создай каталог `ai` с ограничениями, самопроверкой и форматом ответа (можно скопировать из стандарта, если правила универсальны).
 7. Добавь шаблоны задач, плана, MR и релиза.
 8. Установи скиллы под выбранного агента:
    - для goose скопируй обязательный набор скиллов в `.agents/skills/`, субагентов в `.agents/agents/`, плагин хуков в `.agents/plugins/`, гейт-рецепты в `.goose/recipes/` — по аддендуму [llm-repo-init-prompt-goose.md](llm-repo-init-prompt-goose.md) — и перечисли их в результате;
+   - для Hermes скопируй тот же общий слой (`.agents/skills/`, `.agents/agents/`, `.agents/plugins/`) и гейт-скиллы в `.hermes/skills/` — по аддендуму [llm-repo-init-prompt-hermes.md](llm-repo-init-prompt-hermes.md) — и перечисли их в результате;
    - для Codex зафиксируй правила работы и карту скиллов в `AGENTS.md`, а если в проекте есть локальный каталог скиллов Codex, подключи его по принятой в проекте схеме.
 9. Подготовь `.gitlab-ci.yml` и `CODEOWNERS` по шаблонам стандарта. Модель — два контура (форк + upstream, см. `docs/process/gitlab-repositories-and-deploy.md`); в CI обязателен `.fork_guard`, чтобы форк не собирал общий образ и не деплоил. Production-деплой — отдельный manual job только из upstream `main`. **Гринфилд:** пока стек не выбран (`speckit-plan`), гейты `check`/`test` не должны падать — гейтируй их `rules: exists` на `scripts/ci/*.sh` (зелёно, пока скрипта нет; блокирующими станут, когда `/speckit-plan` их создаст; см. `docs/process/testing-baseline.md`, раздел «Гринфилд»). В зависимости от значения поля «Контур развёртывания» из контекста:
     - **внутренний:** используй `templates/service-int-runner/gitlab-ci.yml` и `templates/service-int-runner/docker-compose.yml` как основу. Не добавляй `docker:27-dind`, `push` job, registry login и ссылки на `CI_REGISTRY_IMAGE`: в этом контуре образ собирается и запускается в локальном Docker daemon хоста раннера. Проверь, что все job'ы наследуют `tags: [int_service]`, а обязательные переменные (`PUBLIC_BASE_DOMAIN` и секреты проекта из `docs/deployment-profile.md`) проверяются fail-fast до `docker compose up`.
@@ -117,7 +119,7 @@
 
 ```text
 README.md
-AGENTS.md (+ .goosehints для goose)
+AGENTS.md (+ .goosehints для goose; для Hermes — без .hermes.md, ≤ 20 000 символов)
 docs/
   00-index.md
   project-profile.md
@@ -133,7 +135,8 @@ ai/
   escalation-rules.md
 src/                # весь прикладной исходный код; для монорепо — apps/<имя>/src/, services/<имя>/src/
 tests/              # модульные и интеграционные тесты, отдельно от src/
-.agents/            # goose: skills/, agents/, plugins/ (аддендум llm-repo-init-prompt-goose.md)
+.agents/            # goose и Hermes: skills/, agents/, plugins/ (аддендумы llm-repo-init-prompt-goose.md, llm-repo-init-prompt-hermes.md)
+.hermes/            # Hermes: skills/ — гейт-скиллы speckit-verify, speckit-review
 
 templates/
 Dockerfile
