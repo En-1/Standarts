@@ -165,6 +165,11 @@ hermes hooks test pre_tool_call --for-tool write_file --payload-file payload.jso
 запрос на первом вызове; в Desktop/шлюзе запроса нет: согласие даётся запуском с `--accept-hooks`,
 `HERMES_ACCEPT_HOOKS=1` или `hooks_auto_accept: true`. «Хук не срабатывает» — почти всегда отсутствие
 согласия: смотреть `hermes hooks doctor` (покажет allowlist, mtime и синтетический прогон).
+**Mtime-drift после checkout/merge канона:** `git checkout` / `merge` пересоздаёт файл моста с новым
+mtime, и `hermes hooks doctor` сигналит «script modified since approval» даже при неизменном содержимом
+(наблюдено 23.12 при merge `hermes-migration`). Лечение: сверить blob (`git rev-parse <ветка>:<путь моста>`
+равен blob согласованной версии), затем `hermes hooks revoke <команда>` и заново подтвердить согласие —
+запись в `shell-hooks-allowlist.json` обновится с новым mtime.
 
 Красный/зелёный прогон моста перед включением (кейсы и ожидаемые коды):
 
