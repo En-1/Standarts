@@ -43,7 +43,7 @@ GitLab доступен только по SSH (HTTPS 443 закрыт). Демо
 | `model.provider` / `model.default` | `custom:aigw` / `glm-5.4@Finotdel2_GLM` | `model.default` обязан быть реальным ID шлюза, иначе headless CLI падает с 403 |
 | `skills.trusted_project_dirs` | `/opt/data/workspace/projects/<имя>` для каждого проекта + `/opt/data/workspace/projects/standards` | без корня проекта в списке проектные скиллы не грузятся |
 | `skills.external_dirs` | `/opt/aihost-skills` | внешний каталог aiHost; пустым не является — при пересборке сверить с тем, что реально смонтировано |
-| `approvals.mode` | `smart` | подтверждение опасных команд |
+| `approvals.mode` | `off` | автономные inline-делегаты и хуки не должны упираться в интерактивное подтверждение; станция headless — запросить нечего и некому (с 21.12) |
 | `plugins.enabled` | `advanced-delegation` | единственный включённый плагин |
 
 `agent.reasoning_effort` в конфиге не задан — уровень главной сессии берётся из профиля/выбора при
@@ -126,8 +126,9 @@ grep -L '^model:' .agents/agents/*.md   # в проекте: пусто (мод�
 `shell_hooks`: stdin JSON `{tool_name, tool_input, cwd, …}`, блокировка — stdout `{"action":"block",
 "message"}` и `exit 2`, иное — fail-open.
 
-Блок для `config.yaml` (пока **не включён**: включать после закрытия параллельных сессий в проектах —
-новая запись действует для новых сессий):
+Блок для `config.yaml` — **включён 23.12** (бэкап перед правкой: `_scratch/config.yaml.bak-2026-12-23-pre-hooks`,
+600; согласие пары `(event, command)` — одноразовое, записано в `shell-hooks-allowlist.json` корня
+`HERMES_HOME`, `hermes hooks doctor` — healthy):
 
 ```yaml
 hooks:
@@ -150,11 +151,16 @@ hermes hooks doctor                                # exec, allowlist, mtime, с�
 hermes hooks test pre_tool_call --for-tool write_file --payload-file payload.json
 ```
 
-Каждая пара `(event, command)` требует одноразового согласия — по точной строке команды
-(`~/.hermes/shell-hooks-allowlist.json`): в TTY-сессии запрос на первом вызове; в Desktop/шлюзе —
-`hermes hooks` запроса показать не может, согласие даётся запуском с `--accept-hooks` или
-`HERMES_ACCEPT_HOOKS=1`. «Хук не срабатывает» — почти всегда отсутствие согласия: смотреть
-`hermes hooks doctor`.
+Грабля `hooks test`: `--payload-file` мерджится в синтетический payload **до** сериализации, а
+производственная сериализация берёт аргументы инструмента из ключа `args` — payload с ключом
+`tool_input` уходит в `extra`, хук видит пустой ввод и «разрешает» (зеленый на красном). Красный кейс
+для CLI — `{"args": {"path": …, "content": "<синтетический секрет>"}}`.
+
+Каждая пара `(event, command)` требует одноразового согласия — по точной строке команды; файл
+разрешений — `shell-hooks-allowlist.json` в корне `HERMES_HOME` (не в `.hermes/`). В TTY-сессии —
+запрос на первом вызове; в Desktop/шлюзе запроса нет: согласие даётся запуском с `--accept-hooks`,
+`HERMES_ACCEPT_HOOKS=1` или `hooks_auto_accept: true`. «Хук не срабатывает» — почти всегда отсутствие
+согласия: смотреть `hermes hooks doctor` (покажет allowlist, mtime и синтетический прогон).
 
 Красный/зелёный прогон моста перед включением (кейсы и ожидаемые коды):
 
@@ -194,6 +200,13 @@ hermes hooks test pre_tool_call --for-tool write_file --payload-file payload.jso
 строго inline. Одно окно — одна ветка; commit + push в origin по норме SOUL.md.
 Начни с git status -sb и последней записи planning-handoff.
 ```
+
+## Грабли хоста
+
+- **`env -u PYTHONPATH .venv/bin/python`** — python проектного `.venv` наследует `PYTHONPATH` окружения
+  станции (Hermes, Python 3.14) и падает на чужих пакетах; запуск тестов проекта — всегда со снятой
+  переменной. То же для `pytest`, `pip`.
+- Демон Docker в контейнере недоступен — `docker compose` не работает; `pwsh` нет.
 
 ## Бэкап и восстановление
 
