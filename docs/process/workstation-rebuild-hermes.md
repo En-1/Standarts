@@ -44,6 +44,7 @@ GitLab доступен только по SSH (HTTPS 443 закрыт). Демо
 | `skills.trusted_project_dirs` | `/opt/data/workspace/projects/<имя>` для каждого проекта + `/opt/data/workspace/projects/standards` | без корня проекта в списке проектные скиллы не грузятся |
 | `skills.external_dirs` | `/opt/aihost-skills` | внешний каталог aiHost; пустым не является — при пересборке сверить с тем, что реально смонтировано |
 | `approvals.mode` | `off` | автономные inline-делегаты и хуки не должны упираться в интерактивное подтверждение; станция headless — запросить нечего и некому (с 21.12) |
+| `platform_toolsets.cli` | включает `terminal` | локальный гейтвей и Desktop берут список платформы `cli` (он же продублирован в `tui`); `terminal` добавлен 24.12 — до этого оболочка была только через `code_execution` (`execute_code`), тогда как канон и матчер хука рассчитаны на `terminal`; вступает после перезапуска гейтвея |
 | `plugins.enabled` | `advanced-delegation` | единственный включённый плагин |
 
 `agent.reasoning_effort` в конфиге не задан — уровень главной сессии берётся из профиля/выбора при
