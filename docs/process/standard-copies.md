@@ -195,9 +195,9 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `ai/output-format.md` | `ai/output-format.md` | зеркало |
 | `ai/self-checks.md` | `ai/self-checks.md` | адаптация |
 | `docs/00-glossary-ru.md` | `docs/00-glossary-ru.md` | зеркало |
-| `docs/00-index.md` | `docs/00-index.md` | адаптация@a2b3d6d |
+| `docs/00-index.md` | `docs/00-index.md` | адаптация@29dcc6c |
 | `docs/01-start-here.md` | `docs/01-start-here.md` | зеркало |
-| `docs/02-visual-map.md` | `docs/02-visual-map.md` | зеркало |
+| `docs/02-visual-map.md` | `docs/02-visual-map.md` | адаптация@29dcc6c |
 | `docs/04-control-tips.md` | `docs/04-control-tips.md` | зеркало |
 | `docs/language-policy.md` | `docs/language-policy.md` | зеркало |
 | `docs/service-catalog-entry.yml` | `docs/service-catalog-entry.yml` | адаптация |
@@ -209,7 +209,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `docs/process/delivery-lifecycle.md` | `docs/process/delivery-lifecycle.md` | зеркало |
 | `docs/process/environments.md` | `docs/process/environments.md` | зеркало |
 | `docs/process/gitlab-issues-milestones.md` | `docs/process/gitlab-issues-milestones.md` | зеркало |
-| `docs/process/gitlab-repositories-and-deploy.md` | `docs/process/gitlab-repositories-and-deploy.md` | зеркало |
+| `docs/process/gitlab-repositories-and-deploy.md` | `docs/process/gitlab-repositories-and-deploy.md` | адаптация@29dcc6c |
 | `docs/process/gitlab-token-policy.md` | `docs/process/gitlab-token-policy.md` | зеркало |
 | `docs/process/mcp-installation.md` | `docs/process/mcp-installation.md` | зеркало |
 | `docs/process/model-and-effort.md` | `docs/process/model-and-effort.md` | зеркало |
@@ -238,7 +238,7 @@ fin-plan-loader рядом нет файлов стандарта, поэтом�
 | `templates/llm-review-prompt.md` | `templates/llm-review-prompt.md` | зеркало |
 | `templates/llm-task-prompt.md` | `templates/llm-task-prompt.md` | зеркало |
 | `templates/merge-request-template.md` | `templates/merge-request-template.md` | зеркало |
-| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | зеркало |
+| `templates/planning-chat-prompt.md` | `templates/planning-chat-prompt.md` | адаптация@29dcc6c |
 | `templates/planning-handoff-template.md` | `templates/planning-handoff-template.md` | зеркало |
 | `templates/project-readiness.md` | `templates/project-readiness.md` | зеркало |
 | `templates/release-readiness.md` | `templates/release-readiness.md` | зеркало |
