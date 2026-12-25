@@ -41,7 +41,7 @@ GitLab доступен только по SSH (HTTPS 443 закрыт). Демо
 | `delegation.max_summary_chars` | `6000` | длинный результат — файлом в `~/.hermes/cache/delegation/`; полный отчёт делегат пишет файлом сам |
 | `model.context_length` | `1000000` | окно главной сессии; видит его только агент — для отображения и вспомогательных клиентов то же значение дублируется в `model_overrides` (Грабли хоста) |
 | `model.provider` / `model.default` | `custom:aigw` / `glm-5.4@Finotdel2_GLM` | `model.default` обязан быть реальным ID шлюза, иначе headless CLI падает с 403 |
-| `skills.trusted_project_dirs` | `/opt/data/workspace/projects/<имя>` для каждого проекта + `/opt/data/workspace/projects/standards` | без корня проекта в списке проектные скиллы не грузятся |
+| `skills.trusted_project_dirs` | `/opt/data/workspace/projects/<имя>` для каждого проекта + `/opt/data/workspace/projects/standards`; на 25.12 — `standards`, `fin-plan-loading`, `finplan` (доверен 25.12) и `_scratch/probe-repo` | без корня проекта в списке проектные скиллы не грузятся. Проект одновременно заводится в Projects Desktop (`desktop_project create <имя> <путь>` → `projects.db`), как `standards` и `fin-plan-loading`; доверение проверяется только в новой сессии, открытой в корне проекта |
 | `skills.external_dirs` | `/opt/aihost-skills` | внешний каталог aiHost; пустым не является — при пересборке сверить с тем, что реально смонтировано |
 | `approvals.mode` | `off` | автономные inline-делегаты и хуки не должны упираться в интерактивное подтверждение; станция headless — запросить нечего и некому (с 21.12) |
 | `platform_toolsets.cli` | включает `terminal` | локальный гейтвей и Desktop берут список платформы `cli` (он же продублирован в `tui`); `terminal` добавлен 24.12 — до этого оболочка была только через `code_execution` (`execute_code`), тогда как канон и матчер хука рассчитаны на `terminal`; вступает после перезапуска гейтвея |
@@ -87,6 +87,7 @@ GitLab доступен только по SSH (HTTPS 443 закрыт). Демо
 | `/opt/data/plugins/` — установка, обновление, удаление плагинов (`advanced-delegation` и др.) | **администраторы aiHost** | каталог смонтирован read-only; у агента нет прав на запись — проба И0, P1 |
 | `security-guidance` и прочие платформенные плагины, меняющие поведение модели | **администраторы aiHost** | тот же read-only каталог; запрос — только при необходимости, с обоснованием |
 | `/opt/aihost-skills` (внешний каталог скиллов) | aiHost | чужой маунт; содержимое не редактировать |
+| Системные пакеты образа (`apt`: unixODBC, ODBC-драйверы, `bzip2`) | **администраторы aiHost — общий образ не меняют** (решение 25.12) | у агента нет `root`/`sudo`; обход для unixODBC — пользовательский префикс micromamba в `_env/` («Грабли хоста») |
 
 Следствие: без плагина `advanced-delegation` станция падает в режим `default` (делегаты наследуют модель
 и уровень сессии) — тогда сессия с гейтами идёт на `high` ([model-and-effort.md](model-and-effort.md)).
@@ -236,6 +237,16 @@ mtime, и `hermes hooks doctor` сигналит «script modified since approva
 - **Хелперы — один раз, вывод — в файл.** Логин/curl и другие повторяющиеся команды — скриптом в
   `_scratch`, вызов короткой строкой: фрагмент авторизации, вставленный в каждый вызов, оплачивается
   каждым шагом окна. Выдача инструментов больше 25 строк — файлом, в чат — выжимка ≤ 25 строк.
+- **unixODBC без root — префикс micromamba в `_env/`.** `pyodbc` из pip собирается, но падает на
+  `libodbc.so.2`: unixODBC в образе нет, образ не меняют. Бинарник — `_env/bin/micromamba` (2.10;
+  архив от `micro.mamba.pm/api/micromamba/linux-64/latest` распаковывать python-модулем `tarfile` —
+  `bzip2` в образе нет), `MAMBA_ROOT_PREFIX=/opt/data/workspace/_env/micromamba-root`. Окружение
+  ФинПлана (25.12): `micromamba create -p _env/finplan-odbc -c conda-forge python=3.13 unixodbc pyodbc`,
+  затем `pip install` зависимостей проекта **без строки `pyodbc`** — пин `>=5.1,<6` закрыт сборкой
+  conda-forge 5.5.0, `pip` её не перезаписывает. В проекте `.venv` — симлинк на префикс; шаблон
+  `.venv/` в `.gitignore` симлинк не покрывает, поэтому `.venv` внесён в `.git/info/exclude`. Запуск —
+  `env -u PYTHONPATH -u LD_LIBRARY_PATH` (`LD_LIBRARY_PATH` не нужен: у сборки rpath префикса). Юнит-набор
+  ФинПлана идёт зелёным; живые тесты к BI требуют MS ODBC Driver 18 — таким способом его не ставили.
 - Демон Docker в контейнере недоступен — `docker compose` не работает; `pwsh` нет.
 
 ## Бэкап и восстановление
