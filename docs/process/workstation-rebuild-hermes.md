@@ -237,16 +237,30 @@ mtime, и `hermes hooks doctor` сигналит «script modified since approva
 - **Хелперы — один раз, вывод — в файл.** Логин/curl и другие повторяющиеся команды — скриптом в
   `_scratch`, вызов короткой строкой: фрагмент авторизации, вставленный в каждый вызов, оплачивается
   каждым шагом окна. Выдача инструментов больше 25 строк — файлом, в чат — выжимка ≤ 25 строк.
-- **unixODBC без root — префикс micromamba в `_env/`.** `pyodbc` из pip собирается, но падает на
+- **ODBC-стек без root — префикс micromamba в `_env/`.** `pyodbc` из pip собирается, но падает на
   `libodbc.so.2`: unixODBC в образе нет, образ не меняют. Бинарник — `_env/bin/micromamba` (2.10;
   архив от `micro.mamba.pm/api/micromamba/linux-64/latest` распаковывать python-модулем `tarfile` —
   `bzip2` в образе нет), `MAMBA_ROOT_PREFIX=/opt/data/workspace/_env/micromamba-root`. Окружение
   ФинПлана (25.12): `micromamba create -p _env/finplan-odbc -c conda-forge python=3.13 unixodbc pyodbc`,
   затем `pip install` зависимостей проекта **без строки `pyodbc`** — пин `>=5.1,<6` закрыт сборкой
   conda-forge 5.5.0, `pip` её не перезаписывает. В проекте `.venv` — симлинк на префикс; шаблон
-  `.venv/` в `.gitignore` симлинк не покрывает, поэтому `.venv` внесён в `.git/info/exclude`. Запуск —
-  `env -u PYTHONPATH -u LD_LIBRARY_PATH` (`LD_LIBRARY_PATH` не нужен: у сборки rpath префикса). Юнит-набор
-  ФинПлана идёт зелёным; живые тесты к BI требуют MS ODBC Driver 18 — таким способом его не ставили.
+  `.venv/` в `.gitignore` симлинк не покрывает, поэтому `.venv` внесён в `.git/info/exclude`.
+- **Драйвер MS ODBC 18 — в userspace.** Образ — Debian 13, в `packages.microsoft.com/debian/13/prod`
+  лежит `msodbcsql18_18.7.1.1-1_amd64.deb`; `dpkg-deb -x` без root в `_env/msodbcsql18` (библиотека —
+  `opt/microsoft/msodbcsql18/lib64/libmsodbcsql-18.7.so.1.1`), недостающих `.so` нет: `libodbcinst` берётся
+  из префикса, `libkrb5` — из образа. `LD_LIBRARY_PATH` не нужен (rpath префикса). Файл драйверов —
+  `_env/odbc/odbcinst.ini`; `etc/` префикса unixODBC не читает (собран с `/etc/odbcinst.ini`, а `/etc`
+  без root недоступен), поэтому `ODBCSYSINI` задаёт `zz-odbc-sysini.pth` в `site-packages` префикса —
+  на старте интерпретатора, обёртки не нужны. Запуск — `env -u PYTHONPATH .venv/bin/pytest …`.
+- **Учётные данные ФинПлана — `_env/finplan.env` (600).** Сгенерирован скриптом из `config.yaml`
+  (`mcp_servers.mssql_src` → `MSSQL_*`, `mcp_servers.mssql` → `FINPLAN_REGISTER_*`), без ручной
+  пересылки; в проекте `.env` — симлинк на него (`conftest` зовёт `load_dotenv()`). У логина BI база по
+  умолчанию `master` — `MSSQL_DATABASE` обязателен. Подключение — `Encrypt=yes` под TDS 8, штатным
+  `src.db.connection`. Канон живьём на станции (25.12): `pytest -m "not data_dependent" -n auto` —
+  **1248 passed за 1 ч 19 мин** (канон 1247/1/0: единственный skip — `test_ci_config.py:248`, на
+  Linux он проходит); самый долгий тест — 20 мин (`test_two_periods_run_without_code_changes`), лимит
+  CI на job — 1 ч 30 мин. `data_dependent` запускается тем же способом. Учётная запись без
+  `VIEW SERVER STATE` — чужие сессии и ожидания на сервере не видны.
 - Демон Docker в контейнере недоступен — `docker compose` не работает; `pwsh` нет.
 
 ## Бэкап и восстановление
